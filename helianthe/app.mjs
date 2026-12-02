@@ -65,6 +65,15 @@ const terrainCards = ['Radiance', 'Verdant', 'Flow', 'Symbiosis'].map(terrain =>
   tags: [],
 }));
 terrainCards.push({
+  id: 'terrain:card-back',
+  title: 'Card Back',
+  card_type: 'Terrain',
+  terrain: 'none',
+  fullArtTerrain: true,
+  fullArtUrl: new URL('./assets/Terrain_Card_Back.png', import.meta.url).href,
+  tags: [],
+});
+terrainCards.push({
   id: 'terrain:center',
   title: 'Center Card',
   card_type: 'Terrain',
