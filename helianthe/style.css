@@ -222,6 +222,7 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar #back-to-decks 
 #decks-view.deck-detail-open .deck-detail-toolbar #duplicate-deck { grid-column: 2; grid-row: 1; }
 #decks-view.deck-detail-open .deck-detail-toolbar #download-all-cards { grid-column: 1; grid-row: 2; }
 #decks-view.deck-detail-open .deck-detail-toolbar #delete-deck { grid-column: 2; grid-row: 2; }
+#decks-view.deck-detail-open .deck-detail-toolbar #deck-print-hint { grid-column: 1; grid-row: 3; margin: 0; text-align: center; font-size: .875rem; line-height: 1.25; white-space: normal; }
 #decks-view.deck-detail-open .deck-detail-toolbar #deck-download-status { grid-column: 1 / -1; margin: 0; font-size: .75rem; white-space: normal; }
 #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary { display: grid; grid-template-columns: minmax(0, 1fr); justify-self: center; width: min(100%, 350px); min-width: 0; min-height: 0; gap: .15rem; margin: 0; padding: .4rem .6rem; box-sizing: border-box; }
 #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .1rem .35rem; min-width: 0; }
