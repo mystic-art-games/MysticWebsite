@@ -348,7 +348,7 @@ body.dark-mode .play-deck-field.is-locked select { border-color: #596d5d; backgr
 .play-opponent-card-flight.is-face-down,
 .play-draw-flight-back {
   border: 0;
-  background: url('./assets/Terrain_Card_Back.png?v=box-4') center / 100% 100% no-repeat, var(--play-card-back-and-log-bg);
+  background: url('./assets/Terrain_Card_Back.png?v=box-5') center / 100% 100% no-repeat, var(--play-card-back-and-log-bg);
 }
 .play-game-zone .play-deck-stack {
   border: 2px solid #8aa99a;
