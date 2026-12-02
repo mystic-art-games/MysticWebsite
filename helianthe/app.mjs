@@ -70,7 +70,7 @@ terrainCards.push({
   card_type: 'Terrain',
   terrain: 'none',
   fullArtTerrain: true,
-  fullArtUrl: new URL('./assets/Terrain_Card_Back.png', import.meta.url).href,
+  fullArtUrl: new URL('./assets/Terrain_Card_Back.png?v=box-1', import.meta.url).href,
   tags: [],
 });
 terrainCards.push({
