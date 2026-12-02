@@ -2202,7 +2202,6 @@ body.dark-mode .guide-workspace.about-workspace > .guide-panel {
 body.dark-mode .guide-workspace .about-content { background: transparent; }
 
 @media (min-width: 1100px) {
-  #factions-view.guide-workspace.about-workspace { max-width: 1500px; }
   #factions-view .faction-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
   #factions-view .faction-card { padding: .95rem; }
   #factions-view .faction-card-head { gap: .6rem; }
@@ -2292,9 +2291,6 @@ body.dark-mode .about-subtabs { border-color: #ffffff28; }
 body.dark-mode .about-subtabs button { color: #e5eee0; }
 body.dark-mode .about-subtabs button:hover { background: #ffffff14; }
 body.dark-mode .about-subtabs button[aria-selected="true"] { background: #dbeadb; color: #153f34; }
-@media (min-width: 1100px) {
-  .about-hub:has(#factions-view:not([hidden])) { max-width: 1500px; }
-}
 @media (max-width: 850px) {
   .about-hub { flex: 1 1 auto; width: calc(100% - 1rem); height: auto; margin: .5rem auto; border-radius: 18px; }
   .about-subtabs { gap: .25rem; padding: .55rem; }
