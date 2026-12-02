@@ -2,6 +2,8 @@ import { extendedEventRules, extendedKinds, extendedEventStep } from './play-ext
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=13';
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
+import { patronDisplayName } from './patrons.mjs?v=faction-visions-5';
+
 const terrainFullArtUrl = terrain => new URL(`./assets/Terrain_${terrain}_Full_Art.png`, import.meta.url).href;
 const defaultTableName = hostName => `${Array.from(String(hostName ?? '').trim() || 'Player').slice(0, 52).join("")}'s Table`;
 
@@ -2573,7 +2575,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (!inLobby) renderGame();
   }
   function renderGamePatron(seat, patronName) {
-    const card = patronName ? (getPatronCard?.(patronName) || { title: patronName, card_type: 'Patron' }) : null;
+    const card = patronName ? (getPatronCard?.(patronName) || { title: patronDisplayName(patronName), card_type: 'Patron' }) : null;
     const preview = patronPreviews[seat];
     preview.card = card;
     renderTurnPhase();
@@ -5139,7 +5141,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const deck = getDecks().find(item => String(item.id) === $('deck').value);
     const patron = $('deck-patron');
     patron.hidden = !deck;
-    patron.textContent = deck ? deck.patron_name || 'Patron unavailable' : '';
+    patron.textContent = deck ? patronDisplayName(deck.patron_name) || 'Patron unavailable' : '';
     $('deck-trigger').replaceChildren(
       makeDeckFactionLabel(deck?.name || 'No decks available', getPatronFactionIcon(deck?.patron_name))
     );
@@ -5216,7 +5218,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       if (own) hasSeat = true;
       else {
         const patronName = room[`${seat}_deck_id`] ? room[`${seat}_patron_name`] || deck?.patron_name : '';
-        const label = patronName || (room[`${seat}_deck_id`] ? 'Patron unavailable' : 'No deck selected');
+        const label = patronDisplayName(patronName) || (room[`${seat}_deck_id`] ? 'Patron unavailable' : 'No deck selected');
         row.querySelector('.play-player-details > span').replaceChildren(
           makeDeckFactionLabel(label, getPatronFactionIcon(patronName))
         );

@@ -2,9 +2,9 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=ideas-1';
 import { renderCard, drawFullArtCard, downloadCardPNG } from './card-renderer.mjs?v=play-card-density-7';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
-import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, updatePatronVision } from './patrons.mjs?v=faction-visions-4';
+import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, updatePatronVision, patronDisplayName, patronStorageName } from './patrons.mjs?v=faction-visions-5';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=tags-3';
-import { createPlayView } from './play.mjs?v=play-314';
+import { createPlayView } from './play.mjs?v=play-315';
 
 const clickSound = new Audio(new URL('./assets/Click.mp3', import.meta.url));
 clickSound.volume = 0.22;
@@ -45,7 +45,7 @@ const DELETED_PATRON_CARDS_KEY = 'helianthe-deleted-patron-cards';
 const PATRON_TERRAIN = { Flowbound: 'Flow', Brightworks: 'Radiance', Dreamwardens: 'Symbiosis', Verdant: 'Verdant' };
 let patronCards = PATRONS.map(patron => ({
   id: `patron:${patron.name}`,
-  title: patron.name,
+  title: patronDisplayName(patron.name),
   card_type: 'Patron',
   terrain: PATRON_TERRAIN[patron.faction],
   testing_status: 'draft',
@@ -93,6 +93,7 @@ try {
       updated = true;
     }
     Object.assign(card, override || {});
+    card.title = patronDisplayName(card.title);
   }
   if (updated) localStorage.setItem(PATRON_CARD_OVERRIDES_KEY, JSON.stringify(overrides));
 } catch {}
@@ -213,13 +214,13 @@ function ownerName(id) {
 }
 
 function availablePatrons() {
-  const custom = state.cards.filter(card => card.card_type === 'Patron').map(card => ({ name: card.title, terrain: card.terrain }));
+  const custom = state.cards.filter(card => card.card_type === 'Patron').map(card => ({ name: patronStorageName(card.title), terrain: card.terrain }));
   const customNames = new Set(custom.map(patron => patron.name.toLowerCase()));
   return [...PATRONS.filter(patron => !customNames.has(patron.name.toLowerCase())), ...custom];
 }
 
 function patronCardByName(name) {
-  return state.cards.find(card => card.card_type === 'Patron' && card.title.toLowerCase() === name?.toLowerCase())
+  return state.cards.find(card => card.card_type === 'Patron' && card.title.toLowerCase() === patronDisplayName(name)?.toLowerCase())
     || patronCards.find(card => card.patron?.name === name);
 }
 
@@ -229,7 +230,9 @@ function patronByName(name) {
   return availablePatrons().find(patron => {
     const fullName = patron.name.toLowerCase();
     const shortName = patron.name.split(',')[0].trim().toLowerCase();
-    return fullName === normalized || shortName === normalized;
+    const displayName = patronDisplayName(patron.name).toLowerCase();
+    return fullName === normalized || shortName === normalized
+      || displayName === normalized || displayName.split(',')[0] === normalized;
   }) || null;
 }
 
@@ -267,7 +270,7 @@ function refreshDeckPatronOptions() {
   const select = $('#deck-form').elements.patron_name;
   const selected = patronByName(select.value)?.name || DEFAULT_PATRON_NAME;
   select.replaceChildren();
-  for (const patron of availablePatrons()) select.append(new Option(patron.name, patron.name));
+  for (const patron of availablePatrons()) select.append(new Option(patronDisplayName(patron.name), patron.name));
   select.value = selected;
   if (patronPicker) syncPatronPicker(select);
 }
@@ -338,10 +341,10 @@ function syncPatronPicker(select) {
   }
   const selectedName = document.createElement('span');
   selectedName.className = 'patron-picker-name';
-  selectedName.textContent = selected?.name || 'No Patron';
+  selectedName.textContent = patronDisplayName(selected?.name) || 'No Patron';
   selectedName.style.color = patronPickerColor(selected);
   trigger.append(selectedName);
-  trigger.setAttribute('aria-label', `Patron: ${selected?.name || 'No Patron'}`);
+  trigger.setAttribute('aria-label', `Patron: ${patronDisplayName(selected?.name) || 'No Patron'}`);
   trigger.disabled = select.disabled;
   menu.replaceChildren();
   for (const patron of availablePatrons()) {
@@ -359,7 +362,7 @@ function syncPatronPicker(select) {
     }
     const name = document.createElement('span');
     name.className = 'patron-picker-name';
-    name.textContent = patron?.name || 'No Patron';
+    name.textContent = patronDisplayName(patron?.name) || 'No Patron';
     name.style.color = patronPickerColor(patron);
     option.append(name);
     option.addEventListener('click', () => {
@@ -378,7 +381,7 @@ function deckPatronElement(deck, className = 'deck-patron') {
   const patron = patronByName(deck?.patron_name);
   const label = document.createElement('span');
   label.className = `${className}${patron ? ` ${patronFactionClass(patron.faction)}` : ''}`;
-  label.textContent = patron ? patron.name : 'No Patron';
+  label.textContent = patron ? patronDisplayName(patron.name) : 'No Patron';
   return label;
 }
 
@@ -2145,7 +2148,9 @@ function selectProfile(profile) {
 
 async function reloadCollections() {
   [state.cards, state.decks, state.profiles] = await Promise.all([api.listCards(), api.listDecks(), api.listProfiles()]);
-  state.cards = resolveLegacyCardAuthors(state.cards, state.profiles);
+  state.cards = resolveLegacyCardAuthors(state.cards, state.profiles).map(card => (
+    card.card_type === 'Patron' ? { ...card, title: patronDisplayName(card.title) } : card
+  ));
   refreshDeckPatronOptions();
   const savedPatrons = savedDeckPatrons();
   const missingOwnPatrons = state.decks.filter(deck => !deck.patron_name && deck.owner_id === state.user?.id);

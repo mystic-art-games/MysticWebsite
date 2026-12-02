@@ -17,6 +17,18 @@ export function updatePatronVision(effect, patron) {
   return text;
 }
 
+// Keep the stored name for decks and Play rules that reference it.
+const VERDANT_PATRON_NAME = 'Zhyr, Stitcher of the Wild';
+const VERDANT_PATRON_LABEL = 'Alder, Gardener of Ruins';
+
+export function patronDisplayName(name) {
+  return name === VERDANT_PATRON_NAME ? VERDANT_PATRON_LABEL : name;
+}
+
+export function patronStorageName(name) {
+  return name === VERDANT_PATRON_LABEL ? VERDANT_PATRON_NAME : name;
+}
+
 export const PATRONS = [
   { name: 'Aeryn, Keeper of the Currents', faction: 'Flowbound', credo: 'No community should become an island.', ability: '' },
   { name: 'Kaelor, The First Spark', faction: 'Brightworks', credo: 'Stagnation is extinction in disguise.', ability: '' },
@@ -25,5 +37,5 @@ export const PATRONS = [
   { name: 'Nox, Dreamtender', faction: 'Dreamwardens', credo: 'Memory is the root of wisdom.', ability: '' },
   { name: 'Solen, Architect of Dawn', faction: 'Brightworks', credo: 'Let the city shine without burning.', ability: 'Once per turn, after a Radiance Node is shaped or has its Crisis removed, add 1 Lumen to it if it has fewer than 5, or draw 1 card instead.' },
   { name: 'Thalos, Tidekeeper of the Deep', faction: 'Flowbound', credo: 'Return the water cleaner than you found it.', ability: '' },
-  { name: 'Zhyr, Stitcher of the Wild', faction: 'Verdant', credo: 'Every scar can become soil.', ability: '' },
+  { name: VERDANT_PATRON_NAME, faction: 'Verdant', credo: 'Every scar can become soil.', ability: '' },
 ].map(patron => ({ ...patron, scoring: FACTION_VISIONS[patron.faction] }));
