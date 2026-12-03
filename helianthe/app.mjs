@@ -1,8 +1,8 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
-import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=ideas-1';
+import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=patron-sync-1';
 import { renderCard, drawFullArtCard, downloadCardPNG } from './card-renderer.mjs?v=play-card-density-7';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
-import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, updatePatronVision, patronDisplayName, patronStorageName } from './patrons.mjs?v=faction-visions-5';
+import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=patron-sync-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=tags-3';
 import { createPlayView } from './play.mjs?v=play-315';
 
@@ -43,7 +43,7 @@ const DECK_PATRONS_KEY = 'helianthe-deck-patrons';
 const PATRON_CARD_OVERRIDES_KEY = 'helianthe-patron-card-overrides';
 const DELETED_PATRON_CARDS_KEY = 'helianthe-deleted-patron-cards';
 const PATRON_TERRAIN = { Flowbound: 'Flow', Brightworks: 'Radiance', Dreamwardens: 'Symbiosis', Verdant: 'Verdant' };
-let patronCards = PATRONS.map(patron => ({
+const defaultPatronCards = PATRONS.map(patron => ({
   id: `patron:${patron.name}`,
   title: patronDisplayName(patron.name),
   card_type: 'Patron',
@@ -55,6 +55,9 @@ let patronCards = PATRONS.map(patron => ({
   tags: seedTagsForCard(patron.name),
   patron,
 }));
+let patronSyncVersion = 0;
+let sharedPatronOverrides = null;
+let patronCards = defaultPatronCards;
 const terrainCards = ['Radiance', 'Verdant', 'Flow', 'Symbiosis'].map(terrain => ({
   id: `terrain:${terrain.toLowerCase()}`,
   title: terrain,
@@ -82,26 +85,90 @@ terrainCards.push({
   fullArtUrl: new URL('./assets/Center_Card.png', import.meta.url).href,
   tags: [],
 });
-try {
-  const overrides = JSON.parse(localStorage.getItem(PATRON_CARD_OVERRIDES_KEY) || '{}');
-  let updated = false;
-  for (const card of patronCards) {
-    const override = overrides[card.id];
-    if (override && override.rules_revision !== PATRON_RULES_REVISION) {
-      override.effect = updatePatronVision(override.effect || card.effect, card.patron);
-      override.rules_revision = PATRON_RULES_REVISION;
-      updated = true;
-    }
-    Object.assign(card, override || {});
-    card.title = patronDisplayName(card.title);
-  }
-  if (updated) localStorage.setItem(PATRON_CARD_OVERRIDES_KEY, JSON.stringify(overrides));
-} catch {}
 for (const text of document.querySelectorAll('[data-faction-vision]')) text.textContent = FACTION_VISIONS[text.dataset.factionVision];
-try {
-  const deletedPatrons = new Set(JSON.parse(localStorage.getItem(DELETED_PATRON_CARDS_KEY) || '[]'));
-  patronCards = patronCards.filter(card => !deletedPatrons.has(card.id));
-} catch {}
+
+function readLegacyPatronData(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+  catch { return fallback; }
+}
+
+function updatePatronImportButton() {
+  $('#import-ready-patrons').hidden = !state.isAdmin || !sharedPatronOverrides
+    || FIRST_BOX_PATRON_IDS.every(id => sharedPatronOverrides.has(id));
+}
+
+function refreshPatronCards() {
+  if (sharedPatronOverrides) {
+    patronCards = applyPatronOverrides(defaultPatronCards, sharedPatronOverrides);
+  } else {
+    const overrides = new Map(Object.entries(readLegacyPatronData(PATRON_CARD_OVERRIDES_KEY, {})));
+    const deleted = readLegacyPatronData(DELETED_PATRON_CARDS_KEY, []);
+    patronCards = applyPatronOverrides(defaultPatronCards, overrides, Array.isArray(deleted) ? deleted : []);
+  }
+  updatePatronImportButton();
+}
+
+async function saveSharedPatron(patronId, patch) {
+  if (!sharedPatronOverrides) throw new Error('Shared Patron storage is unavailable. Try again after the database migration.');
+  const saved = await api.savePatronOverride(patronId, patch);
+  patronSyncVersion++;
+  sharedPatronOverrides.set(saved.patron_id, saved);
+  refreshPatronCards();
+  play.refreshCollections();
+  return patronCards.find(card => card.id === patronId);
+}
+
+refreshPatronCards();
+
+function patronImportStatus(message) {
+  const notice = $('#patron-import-status');
+  notice.textContent = message;
+  notice.hidden = !message;
+}
+
+async function importReadyPatrons(rows) {
+  const button = $('#import-ready-patrons');
+  if (!state.isAdmin || !sharedPatronOverrides || button.disabled) return;
+  button.disabled = true;
+  patronImportStatus('Checking existing Patron artwork…');
+  try {
+    const missing = rows.filter(row => !sharedPatronOverrides.has(row.patron_id));
+    await Promise.all(missing.map(async row => {
+      try { await api.fetchArtwork(row.artwork_id); }
+      catch { throw new Error(`The uploaded artwork for ${row.title} could not be found. Import stopped.`); }
+    }));
+    const added = missing.length ? await api.importPatronOverrides(missing) : [];
+    await reloadCollections();
+    if (state.card?.patron && !state.cardFormDirty && $('#card-field-modal').hidden) {
+      selectCard(patronCards.find(card => card.id === state.card.id) || state.cards[0] || patronCards[0]);
+    }
+    if (state.deck) void renderDeckPatron(patronByName(state.deck.patron_name));
+    patronImportStatus(added.length ? 'Ready Patrons imported. Existing shared cards were kept.' : 'The shared Patron cards already exist.');
+  } catch (cause) {
+    patronImportStatus(cause.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$('#import-ready-patrons').addEventListener('click', () => {
+  if (!state.isAdmin || !sharedPatronOverrides) return;
+  try {
+    void importReadyPatrons(firstBoxPatronImportRows(readLegacyPatronData(PATRON_CARD_OVERRIDES_KEY, {})));
+  } catch {
+    patronImportStatus('Choose the JSON export from the Chrome session that has all four Ready Patrons.');
+    $('#patron-import-file').click();
+  }
+});
+
+$('#patron-import-file').addEventListener('change', async event => {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  input.value = '';
+  if (!file || !state.isAdmin || !sharedPatronOverrides) return;
+  try { await importReadyPatrons(firstBoxPatronImportRows(JSON.parse(await file.text()))); }
+  catch (cause) { patronImportStatus(cause.message); }
+});
 
 function applyTheme(dark) {
   document.documentElement.classList.toggle('dark-mode', dark);
@@ -910,11 +977,8 @@ async function toggleCardTestingStatus(card) {
     if (shownCard?.id === card.id) $(selector).disabled = true;
   }
   try {
-    if (card.patron) {
-      const overrides = JSON.parse(localStorage.getItem(PATRON_CARD_OVERRIDES_KEY) || '{}');
-      overrides[card.id] = { ...(overrides[card.id] || {}), testing_status: nextStatus };
-      localStorage.setItem(PATRON_CARD_OVERRIDES_KEY, JSON.stringify(overrides));
-    } else await api.saveCardStatus(state.user.id, card.id, nextStatus);
+    if (card.patron) await saveSharedPatron(card.id, { testing_status: nextStatus });
+    else await api.saveCardStatus(state.user.id, card.id, nextStatus);
     for (const item of [...state.cards, ...patronCards, state.card, state.deckPreviewCard]) {
       if (item?.id === card.id) item.testing_status = nextStatus;
     }
@@ -1029,6 +1093,10 @@ function canEditCard(card) {
   if (!state.user) return false;
   if (!card) return true;
   return state.isAdmin || card.author_ids?.includes(state.user.id);
+}
+
+function canDeleteCard(card) {
+  return Boolean(card && !card.fullArtTerrain && state.user && (state.isAdmin || (!card.patron && card.owner_id === state.user.id)));
 }
 
 function closeCardEditDenied() {
@@ -1289,7 +1357,7 @@ function renderPreview() {
       $('#preview-note').textContent = state.artworkLoading ? 'Loading artwork…' : state.artworkError || (result.clipped ? 'Text is too long — shorten the effect before exporting.' : '');
       downloadButton.classList.remove('is-rendering');
       downloadButton.disabled = skipArtwork || result.clipped;
-      $('#delete-card').disabled = !state.card || !state.user || (!state.card.patron && state.card.owner_id !== state.user.id && !state.isAdmin);
+      $('#delete-card').disabled = !canDeleteCard(state.card);
     })
     .catch(cause => {
       if (serial !== state.renderSerial) return;
@@ -1436,7 +1504,7 @@ function selectCard(card, { openMobile = false } = {}) {
   $('#card-canvas').tabIndex = terrainPreview ? -1 : 0;
   $('#card-canvas').setAttribute('aria-label', terrainPreview ? `${card.title} Terrain full art` : 'Card preview');
   $('#delete-card').hidden = terrainPreview || !state.user;
-  $('#delete-card').disabled = terrainPreview;
+  $('#delete-card').disabled = !canDeleteCard(card);
   updateAddToDeckButtons(card);
   state.cardFormDirty = false;
   state.cardAuthorEdited = false;
@@ -1843,10 +1911,10 @@ async function renderDeckPatron(patron, { clearPrevious = false } = {}) {
   const deleteButton = $('#patron-delete-card');
   const patronCard = patron ? patronCardByName(patron.name) : null;
   updateTestingStatusButton('#deck-patron-test-status', patronCard, true);
-  const keepExistingPreview = Boolean(patron && !clearPrevious && !shell.classList.contains('is-empty') && canvas.style.visibility !== 'hidden');
+  const keepExistingPreview = Boolean(patronCard && !clearPrevious && !shell.classList.contains('is-empty') && canvas.style.visibility !== 'hidden');
   updateAddToDeckButtons(null);
   const serial = ++state.deckPatronSerial;
-  shell.className = `deck-patron-preview-shell patron-faction-${(patron?.faction || 'none').toLowerCase().replaceAll(/[^a-z]+/g, '-')}${patron ? '' : ' is-empty'}`;
+  shell.className = `deck-patron-preview-shell patron-faction-${(patron?.faction || 'none').toLowerCase().replaceAll(/[^a-z]+/g, '-')}${patronCard ? '' : ' is-empty'}`;
   updateDeckPreviewEditHint();
   canvas.tabIndex = -1;
   canvas.setAttribute('aria-disabled', 'true');
@@ -1856,7 +1924,6 @@ async function renderDeckPatron(patron, { clearPrevious = false } = {}) {
   downloadButton.disabled = true;
   deleteButton.classList.toggle('is-rendering', Boolean(keepExistingPreview && (!deleteButton.disabled || deleteButton.classList.contains('is-rendering'))));
   deleteButton.disabled = true;
-  if (!patron) return;
   if (!patronCard) return;
   let artworkUrl = '';
   if (patronCard.artwork_id) {
@@ -1879,7 +1946,7 @@ async function renderDeckPatron(patron, { clearPrevious = false } = {}) {
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-disabled', 'false');
   downloadButton.disabled = result.clipped;
-  deleteButton.disabled = !state.user;
+  deleteButton.disabled = !canDeleteCard(patronCard);
 }
 
 async function showDeckCardPreview(card) {
@@ -1931,7 +1998,7 @@ async function showDeckCardPreview(card) {
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-disabled', 'false');
   downloadButton.disabled = result.clipped;
-  deleteButton.disabled = !state.user || (!card.patron && card.owner_id !== state.user.id && !state.isAdmin);
+  deleteButton.disabled = !canDeleteCard(card);
 }
 
 async function selectDeck(deck) {
@@ -2147,7 +2214,13 @@ function selectProfile(profile) {
 }
 
 async function reloadCollections() {
-  [state.cards, state.decks, state.profiles] = await Promise.all([api.listCards(), api.listDecks(), api.listProfiles()]);
+  const patronVersion = ++patronSyncVersion;
+  const [cards, decks, profiles, patronRows] = await Promise.all([api.listCards(), api.listDecks(), api.listProfiles(), api.listPatronOverrides()]);
+  [state.cards, state.decks, state.profiles] = [cards, decks, profiles];
+  if (patronVersion === patronSyncVersion) {
+    sharedPatronOverrides = patronRows && new Map(patronRows.map(row => [row.patron_id, row]));
+    refreshPatronCards();
+  }
   state.cards = resolveLegacyCardAuthors(state.cards, state.profiles).map(card => (
     card.card_type === 'Patron' ? { ...card, title: patronDisplayName(card.title) } : card
   ));
@@ -2187,6 +2260,7 @@ function startRealtimeSync() {
       await reloadCollections();
       if (selectedId && !state.cardFormDirty && $('#card-field-modal').hidden) selectCard([...state.cards, ...patronCards].find(card => card.id === selectedId) || state.cards[0] || patronCards[0]);
       else renderCardList();
+      if (state.deck) void renderDeckPatron(patronByName(state.deck.patron_name));
     } catch (cause) { status(cause.message, true); }
   };
   const refreshProfiles = async () => {
@@ -2222,13 +2296,14 @@ function startRealtimeSync() {
       }
     } catch (cause) { status(cause.message, true); }
   };
-  state.realtimeChannel = client.channel('helianthe-workspace')
+  const channel = client.channel('helianthe-workspace')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cards' }, refreshCards)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, refreshProfiles)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'decks' }, refreshDecks)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'deck_cards' }, refreshDecks)
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ideas' }, () => { if (!$('#ideas-view').hidden) void loadIdeas(); })
-    .subscribe();
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ideas' }, () => { if (!$('#ideas-view').hidden) void loadIdeas(); });
+  if (sharedPatronOverrides) channel.on('postgres_changes', { event: '*', schema: 'public', table: 'patron_card_overrides' }, refreshCards);
+  state.realtimeChannel = channel.subscribe();
 }
 
 function stopRealtimeSync() {
@@ -2268,6 +2343,7 @@ function updateAuthenticatedControls() {
   }
   $('#card-edit-hint').hidden = !signedIn || Boolean(state.card?.fullArtTerrain);
   $('#delete-card').hidden = !signedIn || Boolean(state.card?.fullArtTerrain);
+  updatePatronImportButton();
   updateDeckPreviewEditHint();
   updateTestingStatusButton('#card-test-status', state.card);
   updateTestingStatusButton('#deck-card-test-status', state.deckPreviewCard, true);
@@ -2765,7 +2841,7 @@ for (const [buttonId, getCard] of [
 }
 $('#delete-card').addEventListener('click', async () => {
   const card = state.card;
-  if (!card || !state.user) return;
+  if (!canDeleteCard(card)) return;
   $('#delete-card-description').textContent = `Delete “${card.title}”? This cannot be undone.`;
   $('#delete-card-modal').hidden = false;
   document.body.classList.add('auth-modal-open');
@@ -2783,7 +2859,7 @@ $('#cancel-delete-card').addEventListener('click', closeDeleteCardModal);
 
 $('#confirm-delete-card').addEventListener('click', async () => {
   const card = state.card;
-  if (!card || !state.user) return closeDeleteCardModal();
+  if (!canDeleteCard(card)) return closeDeleteCardModal();
   const artworkId = card.artwork_id;
   const deleteButton = $('#delete-card');
   const confirmButton = $('#confirm-delete-card');
@@ -2791,12 +2867,8 @@ $('#confirm-delete-card').addEventListener('click', async () => {
   deleteButton.disabled = true;
   confirmButton.disabled = true;
   try {
-    if (card.patron) {
-      const deletedPatrons = new Set(JSON.parse(localStorage.getItem(DELETED_PATRON_CARDS_KEY) || '[]'));
-      deletedPatrons.add(card.id);
-      localStorage.setItem(DELETED_PATRON_CARDS_KEY, JSON.stringify([...deletedPatrons]));
-      patronCards = patronCards.filter(item => item.id !== card.id);
-    } else await api.deleteCard(state.user.id, card.id, state.isAdmin);
+    if (card.patron) await saveSharedPatron(card.id, { deleted: true });
+    else await api.deleteCard(state.user.id, card.id, state.isAdmin);
     deleted = true;
     if (!card.patron) state.cards = state.cards.filter(item => item.id !== card.id);
     if (state.deckPreviewCard?.id === card.id) void showDeckCardPreview(null);
@@ -2812,9 +2884,9 @@ $('#confirm-delete-card').addEventListener('click', async () => {
     status(cause.message, true);
   } finally {
     confirmButton.disabled = false;
-    deleteButton.disabled = !state.card || !state.user || (!state.card.patron && state.card.owner_id !== state.user.id && !state.isAdmin);
+    deleteButton.disabled = !canDeleteCard(state.card);
   }
-  if (artworkId && deleted) {
+  if (artworkId && deleted && !card.patron) {
     await api.deleteArtwork(artworkId).catch(error => console.error('Artwork cleanup failed', error));
   }
 });
@@ -2868,24 +2940,15 @@ async function saveCardForm() {
     const previousArtworkId = state.card?.artwork_id || null;
     let card;
     if (state.card?.patron) {
-      const authorIds = values.author_ids;
+      if (!sharedPatronOverrides) throw new Error('Shared Patron storage is unavailable. Try again after the database migration.');
+      const patronId = state.card.id;
       const artwork = file ? await api.uploadArtwork(file) : null;
-      const updates = { title: values.title, terrain: values.terrain, testing_status: values.testing_status, effect: values.effect, tags: values.tags, author_ids: authorIds, author: values.author, artwork_id: artwork?.id || previousArtworkId, rules_revision: PATRON_RULES_REVISION };
-      try {
-        const overrides = JSON.parse(localStorage.getItem(PATRON_CARD_OVERRIDES_KEY) || '{}');
-        overrides[state.card.id] = updates;
-        localStorage.setItem(PATRON_CARD_OVERRIDES_KEY, JSON.stringify(overrides));
-      } catch (cause) {
-        if (artwork) await api.deleteArtwork(artwork.id).catch(console.error);
-        throw cause;
-      }
-      Object.assign(state.card, updates);
-      card = state.card;
+      const { title, terrain, effect, tags, author_ids, author } = values;
+      card = await saveSharedPatron(patronId, {
+        title, terrain, effect, tags, author_ids, author, rules_revision: PATRON_RULES_REVISION,
+        ...(artwork ? { artwork_id: artwork.id } : {}),
+      });
       if (artwork) artworkUrlCache.set(artwork.id, URL.createObjectURL(file));
-      if (artwork && previousArtworkId && previousArtworkId !== artwork.id) {
-        try { await api.deleteArtwork(previousArtworkId); }
-        catch (cause) { cleanupWarning = cause.message; console.error('Old artwork cleanup failed', cause); }
-      }
     } else {
       card = state.card
         ? await api.saveCard(state.user.id, state.card.id, values)

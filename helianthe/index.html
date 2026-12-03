@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="./style.css?v=helianthe-ui-218">
   <link rel="stylesheet" href="./play.css?v=play-269">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script type="module" src="./app.mjs?v=helianthe-ui-436"></script>
+  <script type="module" src="./app.mjs?v=helianthe-ui-437"></script>
 </head>
 <body>
   <script>document.body.classList.toggle('dark-mode', document.documentElement.classList.contains('dark-mode'));</script>
@@ -151,7 +151,13 @@
 
   <main id="cards-view" class="workspace" hidden>
     <div class="cards-toolbar">
-      <div class="panel-head"><h1>Cards</h1><button id="new-card" class="action-add-save" type="button" hidden>Add New Card</button></div>
+      <div class="panel-head">
+        <h1>Cards</h1>
+        <button id="new-card" class="action-add-save" type="button" hidden>Add New Card</button>
+        <button id="import-ready-patrons" type="button" hidden>Import Ready Patrons</button>
+        <input id="patron-import-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p id="patron-import-status" role="status" hidden></p>
       <section id="cards-summary" class="deck-summary cards-summary" aria-label="All cards summary"></section>
     </div>
     <aside class="panel sidebar cards-sidebar">

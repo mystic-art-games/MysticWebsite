@@ -197,6 +197,30 @@ export function createCommunityApi(client) {
       throw new Error('Could not load cards.');
     },
 
+    async listPatronOverrides() {
+      const response = await client.from('patron_card_overrides').select();
+      if (['PGRST205', '42P01'].includes(response.error?.code)) return null;
+      return result(response);
+    },
+
+    async savePatronOverride(patronId, patch) {
+      const update = () => client.from('patron_card_overrides').update(patch).eq('patron_id', patronId).select().maybeSingle();
+      const saved = result(await update());
+      if (saved) return saved;
+      const inserted = await client.from('patron_card_overrides').insert({ ...patch, patron_id: patronId }).select().single();
+      if (inserted.error?.code === '23505') {
+        const concurrent = result(await update());
+        if (concurrent) return concurrent;
+        throw new Error('Only a Patron author or designated administrator can edit this card.');
+      }
+      return result(inserted);
+    },
+
+    async importPatronOverrides(rows) {
+      return result(await client.from('patron_card_overrides')
+        .upsert(rows, { onConflict: 'patron_id', ignoreDuplicates: true, defaultToNull: false }).select());
+    },
+
     async createCard(userId, values) {
       if (!userId) throw new Error('Sign in first.');
       const row = { ...cardInput(values), owner_id: userId };
