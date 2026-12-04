@@ -673,16 +673,16 @@ body.dark-mode .card-filters select option:checked { background: #285944; }
 .card-kind-icon { background-position: center; background-size: contain; background-repeat: no-repeat; }
 .card-kind-icon.kind-terrain { box-sizing: border-box; width: 1.25rem; height: 1.6rem; border: 2px solid #4d7569; border-radius: 2px; background: linear-gradient(135deg, #93ad83, #5b849c 55%, #d8b46d); }
 .terrain-art-thumbnail { display: block; width: 1.18rem; height: 1.65rem; object-fit: cover; }
-.card-kind-icon.kind-entity.terrain-symbiosis { background-image: url('./assets/Type_Entity_Symbiosis_Arcane.png'); }
-.card-kind-icon.kind-entity.terrain-flow { background-image: url('./assets/Type_Entity_Flow_Arcane.png'); }
-.card-kind-icon.kind-entity.terrain-verdant { background-image: url('./assets/Type_Entity_Verdant_Arcane.png'); }
-.card-kind-icon.kind-entity.terrain-radiance { background-image: url('./assets/Type_Entity_Radiance_Arcane.png'); }
-.card-kind-icon.kind-entity.terrain-event { background-image: url('./assets/Type_Entity_Nomads_Arcane.png'); }
-.card-kind-icon.kind-event.terrain-symbiosis { background-image: url('./assets/Type_Event_Symbiosis_Arcane.png'); }
-.card-kind-icon.kind-event.terrain-flow { background-image: url('./assets/Type_Event_Flow_Arcane.png'); }
-.card-kind-icon.kind-event.terrain-verdant { background-image: url('./assets/Type_Event_Verdant_Arcane.png'); }
-.card-kind-icon.kind-event.terrain-radiance { background-image: url('./assets/Type_Event_Radiance_Arcane.png'); }
-.card-kind-icon.kind-event.terrain-event { background-image: url('./assets/Type_Event_Nomads_Arcane.png'); }
+.card-kind-icon.kind-entity.terrain-symbiosis { background-image: url('./assets/Type_Entity_Symbiosis.svg'); }
+.card-kind-icon.kind-entity.terrain-flow { background-image: url('./assets/Type_Entity_Flow.svg'); }
+.card-kind-icon.kind-entity.terrain-verdant { background-image: url('./assets/Type_Entity_Verdant.svg'); }
+.card-kind-icon.kind-entity.terrain-radiance { background-image: url('./assets/Type_Entity_Radiance.svg'); }
+.card-kind-icon.kind-entity.terrain-event { background-image: url('./assets/Type_Entity_Nomads.svg'); }
+.card-kind-icon.kind-event.terrain-symbiosis { background-image: url('./assets/Type_Event_Symbiosis.svg'); }
+.card-kind-icon.kind-event.terrain-flow { background-image: url('./assets/Type_Event_Flow.svg'); }
+.card-kind-icon.kind-event.terrain-verdant { background-image: url('./assets/Type_Event_Verdant.svg'); }
+.card-kind-icon.kind-event.terrain-radiance { background-image: url('./assets/Type_Event_Radiance.svg'); }
+.card-kind-icon.kind-event.terrain-event { background-image: url('./assets/Type_Event_Nomads.svg'); }
 .card-kind-icon.kind-patron.terrain-symbiosis { background-image: url('./assets/Type_Patron_Symbiosis_Arcane.png'); }
 .card-kind-icon.kind-patron.terrain-flow { background-image: url('./assets/Type_Patron_Flow_Arcane.png'); }
 .card-kind-icon.kind-patron.terrain-verdant { background-image: url('./assets/Type_Patron_Verdant_Arcane.png'); }
