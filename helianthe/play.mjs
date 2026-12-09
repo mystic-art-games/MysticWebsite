@@ -1,4 +1,4 @@
-import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=20';
+import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=21';
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=13';
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
@@ -3577,8 +3577,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       const key = `${targetX},${targetY}`;
       const first = extendedEventStep(rule[1], [], { board: room?.board || {} });
       const choice = first?.options.find(option => option.value.type === 'cell' && option.value.key === key);
-      if (!choice) { blockedPlayNotice(`Choose ${rule[2]}.`); return; }
-      event.selected.push(choice.value);
+      if (choice) event.selected.push(choice.value);
+      else if (rule[1] !== 'terrestrial_reorientation') { blockedPlayNotice(`Choose ${rule[2]}.`); return; }
     }
     continueExtendedEvent(event);
   }

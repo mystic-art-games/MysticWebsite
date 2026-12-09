@@ -72,10 +72,6 @@ function adjacentSymbiosisGroup(board, start) {
   return seen;
 }
 
-const canRelocateEntanglementToNeighbor = (node, key, symbiosis) =>
-  ['Flow', 'Verdant', 'Radiance'].includes(node.terrain)
-  && adjacent(key, symbiosis) && !node.entanglements?.includes(symbiosis);
-
 function boardStep(label, board, predicate) {
   return { label, options: visibleCells(board).filter(({ key, node }) => predicate(node, key)).map(({ key, label: text }) => ({ label: text, value: { type: 'cell', key } })) };
 }
@@ -266,10 +262,12 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
       const existingLink = (key, node, other) => node.terrain === 'Symbiosis'
         && node.entanglements?.includes(other.key) && other.node.entanglements?.includes(key)
         && ['Flow', 'Verdant', 'Radiance'].includes(other.node.terrain) && adjacent(key, other.key);
+      const newNeighbors = destination => neighbors.filter(({ key, node }) =>
+        ['Flow', 'Verdant', 'Radiance'].includes(node.terrain) && adjacent(key, destination)
+        && !node.entanglements?.includes(destination)
+        && !board[destination]?.entanglements?.includes(key));
       const destinations = key => [...adjacentSymbiosisGroup(board, key)].filter(destination =>
-        neighbors.some(other =>
-          !board[destination].entanglements?.includes(other.key)
-          && canRelocateEntanglementToNeighbor(other.node, other.key, destination)));
+        newNeighbors(destination).length > 0);
       if (count === 0) {
         const options = neighbors.flatMap(({ key, node }) => {
           const linked = neighbors.filter(other => existingLink(key, node, other));
@@ -281,13 +279,12 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
       const link = selected[0];
       if (link.type !== 'entanglement'
         || !neighbors.some(other => other.key === link.neighbor && existingLink(link.source, board[link.source] || {}, other))) return null;
-      if (count === 1) {
-        const eligible = destinations(link.source);
-        return boardStep('Choose Symbiosis Terrain in the same group', board, (_, key) => eligible.includes(key));
+      const eligible = destinations(link.source);
+      if (count === 1) return boardStep('Choose Symbiosis Terrain in the same group', board, (_, key) => eligible.includes(key));
+      if (count === 2 && eligible.includes(cells[0])) {
+        const targets = new Set(newNeighbors(cells[0]).map(({ key }) => key));
+        return boardStep('Choose an adjacent non-Symbiosis Terrain to Entangle', board, (_, key) => targets.has(key));
       }
-      if (count === 2) return boardStep('Choose an adjacent non-Symbiosis Terrain to Entangle', board,
-        (node, key) => !board[cells[0]]?.entanglements?.includes(key)
-          && canRelocateEntanglementToNeighbor(node, key, cells[0]));
       return null;
     }
     case 'waterish_doppelganger':
