@@ -29,7 +29,7 @@ const terrainColors = { Symbiosis: '#784997', Flow: '#428da7', Verdant: '#68a66c
 const factionSymbols = {
   Symbiosis: 'Faction_Symbiosis.png',
   Flow: 'Faction_Flow.png?v=two-waves',
-  Verdant: 'Faction_Verdant.png?v=verdant-sprout',
+  Verdant: 'Faction_Verdant.png?v=verdant-soft',
   Radiance: 'Faction_Radiance.png',
 };
 const cardFont = 'Alegreya';
