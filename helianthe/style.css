@@ -946,21 +946,29 @@ body.dark-mode .card-test-status-button[data-status="ready"]:hover:not(:disabled
   filter: invert(1);
 }
 .delete-card-button, .add-to-deck-button {
+  position: relative;
   width: 2.35rem;
   padding: .45rem;
   overflow: hidden;
   color: transparent !important;
   font-size: 0;
 }
-.delete-card-button::before, .add-to-deck-button::before {
+.delete-card-button { --card-action-angle: 45deg; }
+:is(.delete-card-button, .add-to-deck-button)::before,
+:is(.delete-card-button, .add-to-deck-button)::after {
   content: '';
-  width: 100%;
-  height: 100%;
-  background:
-    linear-gradient(#fff, #fff) center / 90% 2px no-repeat,
-    linear-gradient(#fff, #fff) center / 2px 90% no-repeat;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.05rem;
+  height: 2.5px;
+  border-radius: 999px;
+  background: #fff;
+  transform: translate(-50%, -50%) rotate(var(--card-action-angle, 0deg));
 }
-.delete-card-button::before { transform: rotate(45deg); }
+:is(.delete-card-button, .add-to-deck-button)::after {
+  transform: translate(-50%, -50%) rotate(calc(var(--card-action-angle, 0deg) + 90deg));
+}
 .deck-preview-actions { width: 100%; justify-content: center; }
 .deck-preview-actions > button { white-space: nowrap; }
 .card-preview-actions #download-png { margin-top: 0; }
