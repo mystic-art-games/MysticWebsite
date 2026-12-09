@@ -1,4 +1,4 @@
-import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=21';
+import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=22';
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=13';
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
@@ -357,6 +357,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     'Festival of New Canopies': ['draw 2 cards, then discard 1 card.', 'draw_two_discard_one', ''],
   };
   const printedEventEffects = {
+    'Dematerialize': [['choose any unprotected entity in the world and trigger its "when place" effect. then dissolve it.', 'dematerialize', 'an unprotected Entity']],
     'Festival of New Canopies': [['draw 2 cards. discard 2 cards.', 'draw_two_discard_two', '']],
     'Spark of Invention': [['recall any event from archive to your hand.', 'recall_event', '']],
     'Grid Reconfiguration': [["transform terrain to different type if there's no entity.", 'reconfigure', 'unoccupied Terrain']],
