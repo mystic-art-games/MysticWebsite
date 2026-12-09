@@ -648,11 +648,13 @@ body.dark-mode .card-search-suggestions .card-search-option:hover, body.dark-mod
 .filter-option::before { content: "✓"; visibility: hidden; margin-inline-end: .3rem; }
 .filter-option[aria-pressed="true"]::before { visibility: visible; }
 .filter-option[aria-pressed="true"], .filter-trigger[aria-expanded="true"] { border-color: #34755a; background: #34755a; color: #fff; }
+:is(.filter-option[aria-pressed="true"], .filter-trigger[aria-expanded="true"]):hover:not(:disabled) { border-color: #285d46; background: #285d46; color: #fff; }
 body.dark-mode .filter-menu { border-color: #416853; background: #173f32; }
 body.dark-mode :is(.filter-group, .active-card-filters) { color: #bfd1be; }
 body.dark-mode .active-card-filters { border-color: #638b6d; }
 body.dark-mode :is(.filter-option, .card-tag, .filter-trigger, .clear-card-filters) { border-color: #638b6d; background: #285944; color: #e5eee0; }
 body.dark-mode :is(.filter-option[aria-pressed="true"], .filter-trigger[aria-expanded="true"]) { border-color: #b9dc8c; background: #b9dc8c; color: #153f34; }
+body.dark-mode :is(.filter-option[aria-pressed="true"], .filter-trigger[aria-expanded="true"]):hover:not(:disabled) { border-color: #d3eba9; background: #d3eba9; color: #153f34; }
 .cards-sidebar #card-search, .deck-card-filters-row #deck-card-search { height: 2.35rem; box-sizing: border-box; }
 @media (max-width: 429px) {
   .card-filters { grid-template-columns: auto minmax(0, 1fr); }
