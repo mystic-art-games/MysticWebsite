@@ -28,7 +28,7 @@ const frameVerticalInsets = {
 const terrainColors = { Symbiosis: '#784997', Flow: '#428da7', Verdant: '#68a66c', Radiance: '#e0b52f' };
 const factionSymbols = {
   Symbiosis: 'Faction_Symbiosis.png',
-  Flow: 'Faction_Flow.png',
+  Flow: 'Faction_Flow.png?v=two-waves',
   Verdant: 'Faction_Verdant.png?v=verdant-sprout',
   Radiance: 'Faction_Radiance.png',
 };
