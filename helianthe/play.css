@@ -736,6 +736,7 @@ body:has(#play-view:not([hidden]) #play-game:not([hidden])) { height: 100dvh; mi
 .play-game-phase-stack > .play-game-phases, .play-game-phase-stack > .play-game-phase-actions { flex: 0 0 auto; }
 .play-game-phases .play-eyebrow { color: #d7c9a7; }
 .play-game-turn-owner { margin: 0; color: #fff; font-size: .8rem; font-weight: 800; }
+.play-game-first-turn-note { grid-column: 1 / -1; margin: .35rem 0 0; color: #fff; font-size: .72rem; line-height: 1.25; }
 .play-game-phase-list { display: grid; gap: .1rem; margin: .35rem 0 0; padding: 0; list-style: none; }
 .play-game-phase-list li { display: flex; align-items: center; gap: .4rem; min-height: 1.1rem; padding: .08rem .2rem; color: #fff; font-size: .75rem; font-weight: 700; line-height: 1.15; }
 .play-game-phase-list li.is-current { font-weight: 900; }

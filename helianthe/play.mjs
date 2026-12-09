@@ -245,6 +245,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
           <li data-phase="2"><span class="play-game-phase-marker" aria-hidden="true"></span>Main Phase</li>
           <li data-phase="3"><span class="play-game-phase-marker" aria-hidden="true"></span>End of Turn</li>
         </ol>
+        <p id="play-game-first-turn-note" class="play-game-first-turn-note" hidden>You go first. Skip Beginning of Turn and Draw on your first turn.</p>
       </aside>
         <div class="play-game-phase-actions">
           <button id="play-game-extra-draw" class="action-add-save play-game-next-phase play-game-extra-draw" type="button" aria-label="Draw one card instead of playing and go to End of Turn" hidden>Draw Instead</button>
@@ -1117,6 +1118,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     phases.classList.toggle('is-your-turn', own);
     phases.classList.toggle('is-opponent-turn', Boolean(room?.turn_player_id) && !own);
     $('game-turn-owner').textContent = !room?.turn_player_id ? 'Turn setup pending' : own ? 'Your turn' : "Opponent's turn";
+    $('game-first-turn-note').hidden = !(activeTurn && own && room.turn_number === 1 && phase === 'main');
     for (const step of root.querySelectorAll('.play-game-phase-list li')) {
       const active = Number(step.dataset.phase) === phaseIndex;
       const skipped = room?.turn_number === 1 && phaseIndex >= 2 && Number(step.dataset.phase) < 2;
