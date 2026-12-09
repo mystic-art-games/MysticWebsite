@@ -25,11 +25,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-243">
+  <link rel="stylesheet" href="./style.css?v=helianthe-ui-244">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-ui-463').catch(error => {
+    import('./app.mjs?v=helianthe-ui-464').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -196,30 +196,17 @@
     <section class="panel editor-panel" aria-label="Card editor">
       <div class="panel-head"><h2 id="card-heading">Select a card</h2><button id="close-mobile-editor" class="mobile-editor-close" type="button" aria-label="Close card editor">×</button></div>
       <div class="card-layout">
-        <form id="card-form">
-          <label class="card-direct-edit-field">Title<input name="title" required maxlength="200"></label>
-          <div class="two-cols card-direct-edit-field"><label>Type<select name="card_type"><option>Entity</option><option>Event</option><option>Patron</option></select></label><label>Terrain<select name="terrain"><option value="">Nomads</option><option>Symbiosis</option><option>Flow</option><option>Verdant</option><option>Radiance</option></select></label></div>
-          <div class="two-cols card-direct-edit-field"><label>Set<select name="card_set"><option value="">Unassigned</option><option value="core">Core</option><option value="deckbuilding-box">Deckbuilding Box</option></select></label><label>Card number<input name="collector_number" inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6"></label></div>
-          <label class="card-direct-edit-field">Effect<textarea name="effect" rows="5" maxlength="6000"></textarea></label>
-          <label class="card-direct-edit-field">Status<select name="testing_status"><option value="draft">Draft</option><option value="ready">Ready</option></select></label>
-          <label class="card-direct-edit-field">Tags<input name="tags" type="hidden"></label>
-        <fieldset class="author-picker card-direct-edit-field"><legend>Authors</legend><div id="card-author-options"></div></fieldset>
-          <label class="card-direct-edit-field"><input id="card-artwork" type="file" accept="image/png,image/jpeg,image/webp"></label>
-          <p class="hint">Artwork is automatically compressed to 100 KB before upload. Source files can be up to 20 MB.</p>
-          <button id="save-card" class="action-add-save" type="submit">Save card</button>
-        </form>
         <section class="card-preview-shell" aria-label="Card preview and export">
           <div class="card-terrain-aura"><canvas id="card-canvas" width="1500" height="2100" aria-label="Card preview"></canvas></div>
           <p id="preview-note" role="status"></p>
           <div class="card-preview-actions">
-            <button id="edit-card-set" type="button" disabled>Edit Set</button>
-            <div class="card-status-control"><span class="card-status-label">Status</span><button id="card-test-status" class="card-test-status-button" type="button" aria-label="Status: Draft" aria-pressed="false" disabled><span class="card-status-state" aria-hidden="true">Draft</span><span class="card-status-knob" aria-hidden="true"></span></button></div>
+            <button id="edit-card" class="edit-card-button action-add-save" type="button" aria-label="Edit Card" title="Edit Card" disabled hidden></button>
             <button id="add-to-deck" class="add-to-deck-button action-add-save" type="button" aria-label="Add to Deck" title="Add to Deck" disabled></button>
             <button id="download-png" class="download-png-button" type="button" aria-label="Download PNG" title="Download PNG" disabled>Download PNG</button>
             <button id="delete-card" class="delete-card-button danger-button action-delete" type="button" aria-label="Delete Card" title="Delete Card" disabled hidden>Delete Card</button>
           </div>
-          <p id="card-edit-hint" hidden>Click a card area to edit that element.</p>
-          <div class="card-tag-section"><div class="card-tag-heading"><span>Tags</span><button id="edit-card-tags" type="button">Edit tags</button></div><div id="card-tags" class="card-tags" aria-label="Card tags"></div></div>
+          <p id="card-edit-hint" hidden>Click the card to edit it.</p>
+          <div class="card-tag-section"><div class="card-tag-heading"><span>Tags</span></div><div id="card-tags" class="card-tags" aria-label="Card tags"></div></div>
         </section>
       </div>
     </section>
@@ -282,14 +269,14 @@
           <button id="close-deck-card-preview" class="deck-card-preview-close" type="button" aria-label="Close card preview">×</button>
           <div class="card-terrain-aura"><canvas id="deck-card-canvas" width="1500" height="2100" aria-label="Selected card preview"></canvas></div>
           <div id="deck-card-preview-note" class="deck-empty-preview">Select a card to preview it.</div>
-          <div class="card-preview-actions deck-preview-actions"><button id="deck-add-to-deck" class="add-to-deck-button action-add-save" type="button" aria-label="Add to Deck" title="Add to Deck" disabled hidden></button><div class="card-status-control" hidden><span class="card-status-label">Status</span><button id="deck-card-test-status" class="card-test-status-button" type="button" aria-label="Status: Draft" aria-pressed="false" disabled><span class="card-status-state" aria-hidden="true">Draft</span><span class="card-status-knob" aria-hidden="true"></span></button></div><button id="deck-download-png" class="download-png-button" type="button" aria-label="Download PNG" title="Download PNG" disabled>Download PNG</button><button id="deck-delete-card" class="delete-card-button danger-button action-delete" type="button" aria-label="Delete Card" title="Delete Card" disabled hidden>Delete Card</button></div>
+          <div class="card-preview-actions deck-preview-actions"><button id="deck-add-to-deck" class="add-to-deck-button action-add-save" type="button" aria-label="Add to Deck" title="Add to Deck" disabled hidden></button><button id="deck-edit-card" class="edit-card-button action-add-save" type="button" aria-label="Edit Card" title="Edit Card" disabled hidden></button><button id="deck-download-png" class="download-png-button" type="button" aria-label="Download PNG" title="Download PNG" disabled>Download PNG</button><button id="deck-delete-card" class="delete-card-button danger-button action-delete" type="button" aria-label="Delete Card" title="Delete Card" disabled hidden>Delete Card</button></div>
         </section>
         <section class="deck-patron-preview-shell" aria-label="Deck patron preview">
           <div class="card-terrain-aura"><canvas id="deck-patron-canvas" width="1500" height="2100" aria-label="Deck patron card preview"></canvas></div>
           <div id="deck-patron-preview-note" class="deck-empty-preview">Select a Patron to preview it.</div>
-          <div class="card-preview-actions deck-preview-actions"><button id="patron-add-to-deck" class="add-to-deck-button action-add-save" type="button" aria-label="Add to Deck" title="Add to Deck" disabled hidden></button><div class="card-status-control" hidden><span class="card-status-label">Status</span><button id="deck-patron-test-status" class="card-test-status-button" type="button" aria-label="Status: Draft" aria-pressed="false" disabled><span class="card-status-state" aria-hidden="true">Draft</span><span class="card-status-knob" aria-hidden="true"></span></button></div><button id="patron-download-png" class="download-png-button" type="button" aria-label="Download PNG" title="Download PNG" disabled>Download PNG</button><button id="patron-delete-card" class="delete-card-button danger-button action-delete" type="button" aria-label="Delete Card" title="Delete Card" disabled hidden>Delete Card</button></div>
+          <div class="card-preview-actions deck-preview-actions"><button id="patron-add-to-deck" class="add-to-deck-button action-add-save" type="button" aria-label="Add to Deck" title="Add to Deck" disabled hidden></button><button id="patron-edit-card" class="edit-card-button action-add-save" type="button" aria-label="Edit Card" title="Edit Card" disabled hidden></button><button id="patron-download-png" class="download-png-button" type="button" aria-label="Download PNG" title="Download PNG" disabled>Download PNG</button><button id="patron-delete-card" class="delete-card-button danger-button action-delete" type="button" aria-label="Delete Card" title="Delete Card" disabled hidden>Delete Card</button></div>
         </section>
-        <p id="deck-preview-edit-hint" class="deck-preview-edit-hint deck-shared-edit-hint" hidden>Click a card area to edit that element.</p>
+        <p id="deck-preview-edit-hint" class="deck-preview-edit-hint deck-shared-edit-hint" hidden>Click the card to edit it.</p>
       </div>
     </section>
   </main>
@@ -473,14 +460,30 @@
     </div><div class="art-scroll-rail" aria-hidden="true"><button class="art-scroll-thumb" type="button" tabindex="-1"></button></div></div></section>
   </section>
   </main>
-  <div id="card-field-modal" class="card-field-modal" role="dialog" aria-modal="true" aria-labelledby="card-field-title" hidden>
-    <div class="card-field-backdrop" data-close-card-field></div>
+  <dialog id="card-field-modal" class="card-field-modal" aria-labelledby="card-field-title">
     <section class="card-field-dialog">
-      <div class="panel-head"><h2 id="card-field-title"></h2><button id="close-card-field" type="button" aria-label="Close field editor">×</button></div>
-      <div id="card-field-content"></div>
-      <p id="card-field-status" class="card-field-status" role="status" hidden></p>
-      <div class="card-field-actions"><button id="card-field-cancel" class="action-cancel" type="button">Cancel</button><button id="card-field-save" class="action-add-save" type="button">Save</button></div>
+      <div class="panel-head"><h2 id="card-field-title">Edit Card</h2></div>
+      <div class="card-field-content">
+        <form id="card-form" novalidate>
+          <label>Title<input name="title" required maxlength="200"></label>
+          <div class="two-cols"><label>Type<select name="card_type"><option>Entity</option><option>Event</option><option>Patron</option></select></label><label>Terrain<select name="terrain"><option value="">Nomads</option><option>Symbiosis</option><option>Flow</option><option>Verdant</option><option>Radiance</option></select></label></div>
+          <div class="two-cols"><label>Set<select name="card_set"><option value="">Unassigned</option><option value="core">Core</option><option value="deckbuilding-box">Deckbuilding Box</option></select></label><label>Card number<input name="collector_number" inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6"></label></div>
+          <label>Effect<textarea name="effect" rows="5" maxlength="6000"></textarea></label>
+          <label>Status<select name="testing_status"><option value="draft">Draft</option><option value="ready">Ready</option></select></label>
+          <fieldset id="card-tag-options" class="tag-picker"><legend>Tags</legend></fieldset>
+          <fieldset class="author-picker"><legend>Authors</legend><div id="card-author-options"></div></fieldset>
+          <label>Artwork<input id="card-artwork" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <p class="hint">Artwork is automatically compressed to 100 KB before upload. Source files can be up to 20 MB.</p>
+
+        </form>
+        <section class="card-edit-preview" aria-label="Live card preview">
+          <div class="card-terrain-aura"><canvas id="card-edit-canvas" width="1500" height="2100"></canvas></div>
+          <p id="card-edit-preview-note" role="status"></p>
+        </section>
+      </div>
+      <p id="card-field-status" class="card-field-status" role="alert" hidden></p>
+      <div class="card-field-actions"><button id="card-field-save" class="action-add-save" type="submit" form="card-form">Save</button><button id="card-field-cancel" class="action-delete" type="button">Cancel</button></div>
     </section>
-  </div>
+  </dialog>
 </body>
 </html>

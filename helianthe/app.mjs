@@ -33,7 +33,7 @@ const ADMIN_EMAIL = 'dominik.zielinski3@gmail.com';
 let authMode = 'sign-in';
 let recoveryPending = arrivedFromPasswordRecovery, authReady = false;
 let profileSaveStatusTimer = null;
-const state = { user: null, isAdmin: false, cards: [], decks: [], profiles: [], ideas: [], card: null, deck: null, profile: null, deckCards: [], deckPreviewCard: null, deckPreviewSerial: 0, deckPatronSerial: 0, artworkUrl: null, artworkLoading: false, artworkError: '', artworkSerial: 0, renderSerial: 0, authVersion: 0, realtimeChannel: null, cardFormDirty: false, cardAuthorEdited: false };
+const state = { user: null, isAdmin: false, cards: [], decks: [], profiles: [], ideas: [], card: null, deck: null, profile: null, deckCards: [], deckPreviewCard: null, deckPreviewSerial: 0, deckPatronSerial: 0, artworkUrl: null, artworkLoading: false, artworkError: '', artworkSerial: 0, renderSerial: 0, authVersion: 0, realtimeChannel: null, cardAuthorEdited: false };
 const play = createPlayView({ client, getUser: () => state.user, getDecks: () => state.decks, getCards: () => state.cards, getProfiles: () => state.profiles, makeAvatar: avatarElement, requireSignIn: showSignIn, renderCard, getArtworkUrl, getPatronCard: name => patronCardByName(patronByName(name)?.name || name), getPatronFactionIcon, getDefaultPatronName: () => DEFAULT_PATRON_NAME });
 let addToDeckCard = null;
 let recentDeckCardAddition = null;
@@ -141,7 +141,7 @@ async function importReadyPatrons(rows) {
     }));
     const added = missing.length ? await api.importPatronOverrides(missing) : [];
     await reloadCollections();
-    if (state.card?.patron && !state.cardFormDirty && $('#card-field-modal').hidden) {
+    if (state.card?.patron && !$('#card-field-modal').open) {
       selectCard(patronCards.find(card => card.id === state.card.id) || state.cards[0] || patronCards[0]);
     }
     if (state.deck) void renderDeckPatron(patronByName(state.deck.patron_name));
@@ -996,7 +996,6 @@ function renderCardTags(card) {
     chip.textContent = tagLabel(tag);
     tags.append(chip);
   }
-  $('#edit-card-tags').disabled = !card || !canEditCard(card);
 }
 
 function matchesCardTerrainFilter(card, terrains) {
@@ -1005,46 +1004,6 @@ function matchesCardTerrainFilter(card, terrains) {
 
 function cardTestingStatusLabel(status) {
   return status === 'ready' ? 'Ready' : 'Draft';
-}
-
-const pendingStatusUpdates = new Set();
-
-function updateTestingStatusButton(selector, card, hideWhenEmpty = false) {
-  const button = $(selector);
-  const ready = card?.testing_status === 'ready';
-  button.parentElement.hidden = hideWhenEmpty && !card;
-  button.querySelector('.card-status-state').textContent = ready ? 'Ready' : 'Draft';
-  button.setAttribute('aria-label', `Status: ${ready ? 'Ready' : 'Draft'}`);
-  button.setAttribute('aria-pressed', String(ready));
-  button.dataset.status = ready ? 'ready' : 'draft';
-  button.disabled = !card || !canEditCard(card) || pendingStatusUpdates.has(card.id);
-}
-
-async function toggleCardTestingStatus(card) {
-  if (!card || pendingStatusUpdates.has(card.id) || !requireCardEdit(card)) return;
-  const nextStatus = card.testing_status === 'ready' ? 'draft' : 'ready';
-  pendingStatusUpdates.add(card.id);
-  for (const selector of ['#card-test-status', '#deck-card-test-status', '#deck-patron-test-status']) {
-    const shownCard = selector === '#card-test-status' ? state.card : selector === '#deck-card-test-status' ? state.deckPreviewCard : patronCardByName(patronByName(state.deck?.patron_name)?.name);
-    if (shownCard?.id === card.id) $(selector).disabled = true;
-  }
-  try {
-    if (card.patron) await saveSharedPatron(card.id, { testing_status: nextStatus });
-    else await api.saveCardStatus(state.user.id, card.id, nextStatus);
-    for (const item of [...state.cards, ...patronCards, state.card, state.deckPreviewCard]) {
-      if (item?.id === card.id) item.testing_status = nextStatus;
-    }
-    if (state.card?.id === card.id) $('#card-form').elements.testing_status.value = nextStatus;
-    renderCardList();
-    renderDeckCards();
-    status(`Status set to ${cardTestingStatusLabel(nextStatus)}.`);
-  } catch (cause) { status(cause.message, true); }
-  finally {
-    pendingStatusUpdates.delete(card.id);
-    updateTestingStatusButton('#card-test-status', state.card);
-    updateTestingStatusButton('#deck-card-test-status', state.deckPreviewCard, true);
-    updateTestingStatusButton('#deck-patron-test-status', patronCardByName(patronByName(state.deck?.patron_name)?.name), true);
-  }
 }
 
 function selectCardFromList(card) {
@@ -1135,11 +1094,6 @@ function navigateCardList(direction) {
   selectCardFromList(card);
   if (focusList) [...list.children].find(row => row.dataset.cardId === String(card.id))?.focus();
   scrollToCardRow(card.id);
-}
-
-function setCardFormEditable(canEdit) {
-  $('#edit-card-set').disabled = !canEdit;
-  for (const field of $('#card-form').querySelectorAll('input,select,textarea,button')) field.disabled = !canEdit;
 }
 
 function canEditCard(card) {
@@ -1374,7 +1328,7 @@ async function showArtwork(card) {
 }
 
 function renderPreview() {
-  const form = $('#card-form');
+  if ($('#card-field-modal').open) renderEditCardPreview();
   const serial = ++state.renderSerial;
   if (state.card?.fullArtTerrain) {
     const canvas = $('#card-canvas');
@@ -1395,15 +1349,7 @@ function renderPreview() {
     return;
   }
   const skipArtwork = state.artworkLoading || Boolean(state.artworkError);
-  const card = {
-    title: form.elements.title.value,
-    card_type: form.elements.card_type.value,
-    terrain: form.elements.terrain.value,
-    card_set: form.elements.card_set.value,
-    collector_number: form.elements.collector_number.value,
-    effect: form.elements.effect.value,
-    author: state.card && !state.cardAuthorEdited ? cardAuthorText(state.card) : authorNames(selectedAuthorIds($('#card-author-options'))).join(', '),
-  };
+  const card = { ...state.card, author: state.card ? cardAuthorText(state.card) : '' };
   const downloadButton = $('#download-png');
   downloadButton.classList.toggle('is-rendering', !downloadButton.disabled || downloadButton.classList.contains('is-rendering'));
   downloadButton.disabled = true;
@@ -1422,136 +1368,100 @@ function renderPreview() {
     });
 }
 
-let cardFieldArtworkFile = null;
-let cardFieldReturnFocus = null;
+let editCardRenderSerial = 0;
+let editCardArtworkUrl = '';
+
+function renderEditCardPreview() {
+  const form = $('#card-form');
+  const fields = form.elements;
+  const serial = ++editCardRenderSerial;
+  const note = $('#card-edit-preview-note');
+  const usesSavedArtwork = !editCardArtworkUrl;
+  const skipArtwork = usesSavedArtwork && (state.artworkLoading || Boolean(state.artworkError));
+  const card = {
+    title: fields.title.value,
+    card_type: fields.card_type.value,
+    terrain: fields.terrain.value,
+    card_set: fields.card_set.value,
+    collector_number: fields.collector_number.value,
+    effect: fields.effect.value,
+    author: state.cardAuthorEdited
+      ? authorNames(selectedAuthorIds($('#card-author-options'))).join(', ')
+      : cardAuthorText(state.card),
+  };
+  const stillCurrent = () => serial === editCardRenderSerial && $('#card-field-modal').open;
+  void renderCard($('#card-edit-canvas'), card, editCardArtworkUrl || state.artworkUrl || '', stillCurrent, { skipArtwork })
+    .then(result => {
+      if (!stillCurrent() || result.cancelled) return;
+      note.textContent = usesSavedArtwork && state.artworkLoading ? 'Loading artwork…'
+        : (usesSavedArtwork && state.artworkError) || (result.clipped ? 'Text is too long to fit on the card.' : '');
+    })
+    .catch(cause => {
+      if (stillCurrent()) note.textContent = cause.message;
+    });
+}
+
+function setEditCardArtwork(file) {
+  if (editCardArtworkUrl) URL.revokeObjectURL(editCardArtworkUrl);
+  editCardArtworkUrl = file ? URL.createObjectURL(file) : '';
+}
 
 function closeCardField() {
-  $('#card-field-modal').hidden = true;
-  $('#card-field-content').replaceChildren();
-  $('#card-field-status').hidden = true;
-  cardFieldArtworkFile = null;
-  const focusTarget = cardFieldReturnFocus?.isConnected && cardFieldReturnFocus.getClientRects().length
-    ? cardFieldReturnFocus : $('#card-canvas');
-  cardFieldReturnFocus = null;
-  focusTarget.focus({ preventScroll: true });
+  $('#card-field-modal').close();
+  ++editCardRenderSerial;
+  setEditCardArtwork(null);
 }
 
-function openCardField(field) {
-  if (state.card?.fullArtTerrain) return;
-  if (!requireCardEdit(state.card)) return;
-  cardFieldReturnFocus = document.activeElement;
+function updateEditCardButton(selector, card) {
+  const control = $(selector);
+  control.hidden = !canEditCard(card) || !card;
+  control.disabled = control.hidden;
+}
+
+function openCardEditor(card = state.card) {
+  const dialog = $('#card-field-modal');
+  if (dialog.open || card?.fullArtTerrain || !requireCardEdit(card)) return;
+  if (card !== state.card) selectCard(card);
+  state.cardAuthorEdited = false;
   const form = $('#card-form');
-  const sources = {
-    title: form.elements.title.closest('label'),
-    type: form.elements.card_type.closest('label'),
-    terrain: form.elements.terrain.closest('label'),
-    status: form.elements.testing_status.closest('label'),
-    set: form.elements.card_set.closest('.two-cols'),
-    artwork: $('#card-artwork').closest('label'),
-    effect: form.elements.effect.closest('label'),
-    tags: form.elements.tags.closest('label'),
-    authors: $('#card-author-options').closest('fieldset'),
-  };
-  const titles = { title: 'Edit title', type: 'Edit card type', terrain: 'Edit Terrain', status: 'Status', set: 'Edit set and card number', artwork: 'Choose artwork', effect: 'Edit effect', tags: 'Edit tags', authors: 'Edit Author' };
-  const source = sources[field];
-  if (!source) return;
-  cardFieldArtworkFile = null;
-  const content = $('#card-field-content');
-  $('#card-field-status').hidden = true;
-  content.replaceChildren(source.cloneNode(true));
-  if (field === 'authors') {
-    content.replaceChildren();
-    const label = document.createElement('label');
-    label.textContent = 'Author';
-    const select = document.createElement('select');
-    if (state.card?.author && !selectedAuthorIds($('#card-author-options')).length) {
-      select.append(new Option(`Keep current author: ${state.card.author}`, ''));
-    }
-    for (const profile of state.profiles) select.append(new Option(profile.display_name || ownerName(profile.id), profile.id));
-    select.value = selectedAuthorIds($('#card-author-options'))[0] || '';
-    label.append(select);
-    content.append(label);
-  }
-  if (field === 'artwork') {
-    const hint = document.createElement('p');
-    hint.className = 'form-hint';
-    hint.textContent = 'Artwork is automatically compressed to 100 KB before upload. Source files can be up to 20 MB.';
-    content.append(hint);
-  }
-  if (field === 'tags') {
-    const fieldset = document.createElement('fieldset');
-    fieldset.className = 'tag-picker';
-    const legend = document.createElement('legend');
-    legend.textContent = 'Choose tags';
-    fieldset.append(legend);
-    const selected = new Set(form.elements.tags.value.split(',').map(tag => tag.trim()).filter(Boolean));
-    for (const [id, label, description] of CARD_TAGS) {
-      const option = document.createElement('label');
-      option.className = 'tag-picker-option';
-      option.title = description;
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.name = 'card-tag';
-      checkbox.value = id;
-      checkbox.checked = selected.has(id);
-      const text = document.createElement('span');
-      text.textContent = label;
-      option.append(checkbox, text);
-      fieldset.append(option);
-    }
-    content.replaceChildren(fieldset);
-    const hint = document.createElement('p');
-    hint.className = 'form-hint';
-    hint.textContent = 'Choose up to 12 tags. Tags describe card effects and do not change game rules.';
-    content.append(hint);
-  }
-  $('#card-field-title').textContent = titles[field];
-  const copies = content.querySelectorAll('input, select, textarea');
-  for (const [index, original] of (['authors', 'tags'].includes(field) ? [] : [...source.querySelectorAll('input, select, textarea')]).entries()) {
-    const copy = copies[index];
-    if (!copy) continue;
-    if (copy.type === 'checkbox') copy.checked = original.checked;
-    else if (copy.type !== 'file') copy.value = original.value;
-    copy.removeAttribute('id');
-    if (copy.type === 'file') copy.addEventListener('change', () => { cardFieldArtworkFile = copy.files?.[0] || null; });
-  }
-  const terrainCopy = content.querySelector('[name="terrain"]');
-  if (terrainCopy) {
-    terrainCopy.disabled = form.elements.terrain.disabled;
-    terrainCopy.value = form.elements.terrain.value;
-  }
-  if (field === 'artwork') {
-    const fileInput = content.querySelector('input[type="file"]');
-    fileInput.classList.add('artwork-file-input');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'artwork-file-button action-choose';
-    button.textContent = 'Choose File';
-    button.addEventListener('click', () => fileInput.click());
-    const filename = document.createElement('span');
-    filename.className = 'artwork-file-name';
-    filename.textContent = 'No file chosen';
-    fileInput.addEventListener('change', () => { filename.textContent = fileInput.files?.[0]?.name || 'No file chosen'; });
-    fileInput.closest('label').after(button, filename);
-  }
-  $('#card-field-modal').hidden = false;
-  (field === 'artwork' ? content.querySelector('.artwork-file-button') : content.querySelector('input:not([type="checkbox"]), select, textarea, input[type="checkbox"]'))?.focus();
-}
+  form.reset();
+  form.elements.title.value = card.title;
+  form.elements.card_type.value = card.card_type;
+  form.elements.card_type.disabled = Boolean(card.patron);
+  form.elements.terrain.value = card.terrain || '';
+  form.elements.testing_status.value = card.testing_status === 'ready' ? 'ready' : 'draft';
+  form.elements.effect.value = card.effect || '';
+  form.elements.card_set.value = card.card_set || '';
+  form.elements.collector_number.value = card.collector_number || '';
+  syncTerrain();
+  renderAuthorOptions($('#card-author-options'), initialCardAuthorIds(card), card.author);
 
-function cardFieldAt(event) {
-  const box = event.currentTarget.getBoundingClientRect();
-  const x = (event.clientX - box.left) * 750 / box.width;
-  const y = (event.clientY - box.top) * 1050 / box.height;
-  if (y < 200 && (x < 145 || x > 605)) return y < 130 ? 'type' : 'terrain';
-  if (y < 200) return 'title';
-  if (y < 640) return 'artwork';
-  if (y < 940) return 'effect';
-  if (x >= 590 && y >= 980) return 'set';
-  return 'authors';
+  const tags = $('#card-tag-options');
+  const selected = new Set(cardTags(card));
+  tags.replaceChildren(tags.querySelector('legend'));
+  for (const [id, label, description] of CARD_TAGS) {
+    const option = document.createElement('label');
+    option.className = 'tag-picker-option';
+    option.title = description;
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.name = 'card-tag';
+    input.value = id;
+    input.checked = selected.has(id);
+    option.append(input, document.createTextNode(label));
+    tags.append(option);
+  }
+  $('#card-field-status').hidden = true;
+  $('#card-edit-preview-note').textContent = '';
+  const canvas = $('#card-edit-canvas');
+  canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  dialog.showModal();
+  form.elements.title.focus({ preventScroll: true });
+  renderEditCardPreview();
 }
 
 function selectCard(card, { openMobile = false } = {}) {
-  if (!$('#card-field-modal').hidden) closeCardField();
+  if ($('#card-field-modal').open) closeCardField();
   ++state.artworkSerial;
   ++state.renderSerial;
   releaseArtwork();
@@ -1561,29 +1471,13 @@ function selectCard(card, { openMobile = false } = {}) {
   $('#cards-view').classList.toggle('is-terrain-preview', terrainPreview);
   $('#card-canvas').tabIndex = terrainPreview ? -1 : 0;
   $('#card-canvas').setAttribute('aria-label', terrainPreview ? `${card.title} Terrain full art` : 'Card preview');
-  $('#edit-card-set').hidden = terrainPreview;
+  updateEditCardButton('#edit-card', card);
   $('#delete-card').hidden = terrainPreview || !state.user;
   $('#delete-card').disabled = !canDeleteCard(card);
   updateAddToDeckButtons(card);
-  state.cardFormDirty = false;
-  state.cardAuthorEdited = false;
-  const form = $('#card-form');
-  form.reset();
-  form.elements.title.value = card?.title || '';
-  form.elements.card_type.value = card?.card_type || 'Entity';
-  form.elements.terrain.value = card?.terrain || (card?.card_type === 'Event' ? '' : 'Symbiosis');
-  form.elements.testing_status.value = card?.testing_status === 'ready' ? 'ready' : 'draft';
-  form.elements.effect.value = card?.effect || '';
-  form.elements.card_set.value = card?.card_set || '';
-  form.elements.collector_number.value = card?.collector_number || '';
-  form.elements.tags.value = cardTags(card).join(', ');
   renderCardTags(card);
-  updateTestingStatusButton('#card-test-status', card);
-  renderAuthorOptions($('#card-author-options'), initialCardAuthorIds(card), card?.author);
   $('#card-heading').textContent = card?.title || 'New card';
   $('#card-edit-hint').hidden = !state.user || terrainPreview;
-  setCardFormEditable(canEditCard(card));
-  syncTerrain();
   void showArtwork(card);
   syncSelectedCardRow(card?.id);
   if (openMobile) {
@@ -1968,7 +1862,7 @@ async function renderDeckPatron(patron, { clearPrevious = false } = {}) {
   const downloadButton = $('#patron-download-png');
   const deleteButton = $('#patron-delete-card');
   const patronCard = patron ? patronCardByName(patron.name) : null;
-  updateTestingStatusButton('#deck-patron-test-status', patronCard, true);
+  updateEditCardButton('#patron-edit-card', patronCard);
   const keepExistingPreview = Boolean(patronCard && !clearPrevious && !shell.classList.contains('is-empty') && canvas.style.visibility !== 'hidden');
   updateAddToDeckButtons(null);
   const serial = ++state.deckPatronSerial;
@@ -2015,7 +1909,7 @@ async function showDeckCardPreview(card) {
   const canvas = $('#deck-card-canvas');
   const downloadButton = $('#deck-download-png');
   const deleteButton = $('#deck-delete-card');
-  updateTestingStatusButton('#deck-card-test-status', card, true);
+  updateEditCardButton('#deck-edit-card', card);
   const keepExistingPreview = Boolean(card && previousCard && canvas.style.visibility !== 'hidden');
   updateAddToDeckButtons(card);
   shell.classList.toggle('is-empty', !card);
@@ -2317,7 +2211,7 @@ function startRealtimeSync() {
     const selectedId = state.card?.id;
     try {
       await reloadCollections();
-      if (selectedId && !state.cardFormDirty && $('#card-field-modal').hidden) selectCard([...state.cards, ...patronCards].find(card => card.id === selectedId) || state.cards[0] || patronCards[0]);
+      if (selectedId && !$('#card-field-modal').open) selectCard([...state.cards, ...patronCards].find(card => card.id === selectedId) || state.cards[0] || patronCards[0]);
       else renderCardList();
       if (state.deck) void renderDeckPatron(patronByName(state.deck.patron_name));
     } catch (cause) { status(cause.message, true); }
@@ -2404,9 +2298,9 @@ function updateAuthenticatedControls() {
   $('#delete-card').hidden = !signedIn || Boolean(state.card?.fullArtTerrain);
   updatePatronImportButton();
   updateDeckPreviewEditHint();
-  updateTestingStatusButton('#card-test-status', state.card);
-  updateTestingStatusButton('#deck-card-test-status', state.deckPreviewCard, true);
-  updateTestingStatusButton('#deck-patron-test-status', patronCardByName(patronByName(state.deck?.patron_name)?.name), true);
+  updateEditCardButton('#edit-card', state.card);
+  updateEditCardButton('#deck-edit-card', state.deckPreviewCard);
+  updateEditCardButton('#patron-edit-card', patronCardByName(patronByName(state.deck?.patron_name)?.name));
 }
 
 async function loadWorkspace() {
@@ -2458,6 +2352,7 @@ async function loadWorkspace() {
 }
 
 async function loadPublicWorkspace() {
+  if ($('#card-field-modal').open) closeCardField();
   ++state.authVersion;
   stopRealtimeSync();
   state.user = null; state.isAdmin = false; state.cards = []; state.decks = []; state.profiles = [];
@@ -2737,8 +2632,6 @@ document.addEventListener('keydown', event => {
   closeCardSearchSuggestions($('#deck-card-search'), $('#deck-card-search-suggestions'));
 });
 initializeCardFilters('deck-card', ['Entity', 'Event'], renderDeckCards);
-$('#edit-card-set').addEventListener('click', () => openCardField('set'));
-$('#edit-card-tags').addEventListener('click', () => openCardField('tags'));
 $('#deck-card-clear-filters').addEventListener('click', () => {
   clearCardFilters('deck-card');
   renderDeckCards();
@@ -2765,74 +2658,39 @@ $('#new-card').addEventListener('click', async () => {
   finally { create.disabled = false; }
 });
 $('#close-mobile-editor').addEventListener('click', closeMobileEditor);
-$('#card-canvas').tabIndex = 0;
-$('#card-canvas').addEventListener('click', event => openCardField(cardFieldAt(event)));
-$('#card-test-status').addEventListener('click', () => { void toggleCardTestingStatus(state.card); });
-for (const [buttonId, getCard] of [
-  ['deck-card-test-status', () => state.deckPreviewCard],
-  ['deck-patron-test-status', () => patronCardByName(patronByName(state.deck?.patron_name)?.name)],
+for (const [canvasId, buttonId, getCard] of [
+  ['card-canvas', 'edit-card', () => state.card],
+  ['deck-card-canvas', 'deck-edit-card', () => state.deckPreviewCard],
+  ['deck-patron-canvas', 'patron-edit-card', () => patronCardByName(patronByName(state.deck?.patron_name)?.name)],
 ]) {
-  $(`#${buttonId}`).addEventListener('click', () => {
-    const card = getCard();
-    void toggleCardTestingStatus(card);
+  const open = () => openCardEditor(getCard());
+  const canvas = $(`#${canvasId}`);
+  canvas.tabIndex = 0;
+  canvas.addEventListener('click', open);
+  canvas.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    open();
   });
+  $(`#${buttonId}`).addEventListener('click', open);
 }
-$('#card-canvas').addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCardField('type'); } });
-function editDeckPreviewAt(event, card) {
-  if (!requireCardEdit(card)) return;
-  selectCard(card);
-  openCardField(cardFieldAt(event));
-}
-$('#deck-card-canvas').tabIndex = 0;
-$('#deck-card-canvas').addEventListener('click', event => editDeckPreviewAt(event, state.deckPreviewCard));
-$('#deck-card-canvas').addEventListener('keydown', event => {
-  if (event.key !== 'Enter' && event.key !== ' ') return;
-  event.preventDefault();
-  const card = state.deckPreviewCard;
-  if (!requireCardEdit(card)) return;
-  selectCard(card);
-  openCardField('type');
-});
-$('#deck-patron-canvas').tabIndex = 0;
-$('#deck-patron-canvas').addEventListener('click', event => {
-  const patron = patronByName(state.deck?.patron_name);
-  const card = patronCardByName(patron?.name);
-  editDeckPreviewAt(event, card);
-});
-$('#deck-patron-canvas').addEventListener('keydown', event => {
-  if (event.key !== 'Enter' && event.key !== ' ') return;
-  event.preventDefault();
-  const patron = patronByName(state.deck?.patron_name);
-  const card = patronCardByName(patron?.name);
-  if (!requireCardEdit(card)) return;
-  selectCard(card);
-  openCardField('type');
-});
-$('#close-card-field').addEventListener('click', closeCardField);
 for (const id of ['card-edit-denied-backdrop', 'close-card-edit-denied', 'confirm-card-edit-denied']) {
   $(`#${id}`).addEventListener('click', closeCardEditDenied);
 }
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('#card-edit-denied-modal').hidden) closeCardEditDenied(); });
-$('#card-field-save').addEventListener('click', () => { void saveCardForm(); });
-$('#card-field-cancel').addEventListener('click', closeCardField);
-$('#card-field-modal .card-field-backdrop').addEventListener('click', closeCardField);
-document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$('#card-field-modal').hidden) { event.stopPropagation(); closeCardField(); } });
+$('#card-field-cancel').addEventListener('click', () => {
+  if (!savingCard) closeCardField();
+});
+$('#card-field-modal').addEventListener('cancel', event => {
+  event.preventDefault();
+  if (!savingCard) closeCardField();
+});
 $('#close-deck-card-preview').addEventListener('click', closeDeckCardPreview);
 $('#card-form').addEventListener('input', event => {
-  state.cardFormDirty = true;
+  if (event.target.name === 'card_type') syncTerrain();
   if (event.target.closest('#card-author-options')) state.cardAuthorEdited = true;
-  renderPreview();
-});
-$('#card-form').elements.card_type.addEventListener('change', () => { syncTerrain(); renderPreview(); });
-$('#card-artwork').addEventListener('change', event => {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  state.cardFormDirty = true;
-  ++state.artworkSerial; releaseArtwork();
-  state.artworkError = '';
-  state.artworkLoading = false;
-  state.artworkUrl = URL.createObjectURL(file);
-  renderPreview();
+  if (event.target.id === 'card-artwork') setEditCardArtwork(event.target.files[0]);
+  renderEditCardPreview();
 });
 for (const [buttonId, getCard] of [
   ['add-to-deck', () => state.card],
@@ -2873,7 +2731,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !$('#add-to-deck-modal').hidden) closeAddToDeckModal();
 });
 $('#download-png').addEventListener('click', async () => {
-  try { await downloadCardPNG($('#card-canvas'), $('#card-form').elements.title.value); }
+  try { await downloadCardPNG($('#card-canvas'), state.card?.title); }
   catch (cause) { status(cause.message, true); }
 });
 for (const [buttonId, canvasId, getCard] of [
@@ -2952,74 +2810,59 @@ $('#confirm-delete-card').addEventListener('click', async () => {
 
 let savingCard = false;
 async function saveCardForm() {
-  if (savingCard) return;
-  if (!requireCardEdit(state.card)) return;
+  const dialog = $('#card-field-modal');
+  if (!dialog.open || savingCard || !requireCardEdit(state.card)) return;
+  const editingCard = state.card;
+  const userId = state.user.id;
   const form = $('#card-form');
-  const modalOpen = !$('#card-field-modal').hidden;
-  const modalContent = $('#card-field-content');
   const modalStatus = $('#card-field-status');
   modalStatus.hidden = true;
-  const invalidField = [...form.elements, ...(modalOpen ? modalContent.querySelectorAll('input,select,textarea') : [])].find(field => !field.checkValidity());
-  if (invalidField) {
-    if (modalOpen) {
-      modalStatus.textContent = invalidField.validationMessage || 'Check the card fields before saving.';
-      modalStatus.hidden = false;
-    } else status(invalidField.validationMessage || 'Check the card fields before saving.', true);
+  if (!form.reportValidity()) return;
+  const submitted = new FormData(form);
+  if (submitted.getAll('card-tag').length > 12) {
+    modalStatus.textContent = 'Choose up to 12 tags.';
+    modalStatus.hidden = false;
     return;
   }
   savingCard = true;
-  const isNewCard = !state.card;
-  const save = $('#save-card');
-  const modalSave = $('#card-field-save');
-  const stopSaveLoading = setButtonLoading(save, 'Saving…');
-  const stopModalLoading = setButtonLoading(modalSave, 'Saving…');
+  form.inert = true;
+  $('#card-field-cancel').disabled = true;
+  const stopModalLoading = setButtonLoading($('#card-field-save'), 'Saving…');
   let persistedCard = null;
   let cleanupWarning = '';
   try {
-    const values = Object.fromEntries(new FormData(form));
-    if (modalOpen) {
-      for (const field of modalContent.querySelectorAll('[name]')) {
-        if (['title', 'card_type', 'terrain', 'effect', 'testing_status', 'card_set', 'collector_number'].includes(field.name)) values[field.name] = field.value;
-      }
-      if (modalContent.querySelector('.tag-picker')) values.tags = [...modalContent.querySelectorAll('input[name="card-tag"]:checked')].map(field => field.value);
-    }
-    values.tags = normalizeCardTags(values.tags);
-    if (state.card?.legacy_tags && JSON.stringify(values.tags) === JSON.stringify(cardTags(state.card))) values.tags = [];
-    if (['Entity', 'Patron'].includes(values.card_type) && !values.terrain) values.terrain = 'Symbiosis';
-    const modalAuthor = modalOpen ? modalContent.querySelector('select:not([name])') : null;
+    const values = Object.fromEntries(submitted);
+    delete values['card-tag'];
+    values.card_type = form.elements.card_type.value;
+    values.tags = normalizeCardTags(submitted.getAll('card-tag'));
+    if (editingCard.legacy_tags && JSON.stringify(values.tags) === JSON.stringify(cardTags(editingCard))) values.tags = [];
     const selectedAuthors = selectedAuthorIds($('#card-author-options'));
-    const modalAuthorChanged = Boolean(modalAuthor && modalAuthor.value !== (selectedAuthors[0] || ''));
-    const authorEdited = state.cardAuthorEdited || modalAuthorChanged;
-    values.author_ids = authorEdited
-      ? (modalAuthorChanged ? [modalAuthor.value].filter(Boolean) : selectedAuthors)
-      : (state.card?.author_ids || selectedAuthors);
-    values.author = authorEdited ? authorNames(values.author_ids).join(', ') : (state.card?.author ?? authorNames(values.author_ids).join(', '));
-    const sourceFile = cardFieldArtworkFile || $('#card-artwork').files?.[0];
+    values.author_ids = state.cardAuthorEdited ? selectedAuthors : (editingCard.author_ids || selectedAuthors);
+    values.author = state.cardAuthorEdited ? authorNames(values.author_ids).join(', ') : (editingCard.author ?? authorNames(values.author_ids).join(', '));
+    const sourceFile = form.querySelector('#card-artwork').files[0];
     const file = sourceFile ? await compressedArtwork(sourceFile) : null;
-    const previousArtworkId = state.card?.artwork_id || null;
+    const previousArtworkId = editingCard.artwork_id || null;
     let card;
-    if (state.card?.patron) {
+    if (editingCard.patron) {
       if (!sharedPatronOverrides) throw new Error('Shared Patron storage is unavailable. Try again after the database migration.');
-      const patronId = state.card.id;
+      const patronId = editingCard.id;
       const artwork = file ? await api.uploadArtwork(file) : null;
-      const { title, terrain, effect, tags, author_ids, author, card_set, collector_number } = values;
+      const { title, terrain, effect, testing_status, tags, author_ids, author, card_set, collector_number } = values;
       card = await saveSharedPatron(patronId, {
-        title, terrain, effect, tags, author_ids, author, rules_revision: PATRON_RULES_REVISION,
-        ...((card_set || collector_number || state.card.card_set || state.card.collector_number) ? {
+        title, terrain, effect, testing_status, tags, author_ids, author, rules_revision: PATRON_RULES_REVISION,
+        ...((card_set || collector_number || editingCard.card_set || editingCard.collector_number) ? {
           card_set: card_set || null, collector_number: collector_number || null,
         } : {}),
         ...(artwork ? { artwork_id: artwork.id } : {}),
       });
       if (artwork) artworkUrlCache.set(artwork.id, URL.createObjectURL(file));
     } else {
-      card = state.card
-        ? await api.saveCard(state.user.id, state.card.id, values)
-        : await api.createCard(state.user.id, values);
+      card = await api.saveCard(userId, editingCard.id, values);
     }
     persistedCard = card;
-    if (file && !state.card?.patron) {
+    if (file && !editingCard.patron) {
       const artwork = await api.uploadArtwork(file);
-      try { card = await api.saveCard(state.user.id, card.id, { ...values, artwork_id: artwork.id }); }
+      try { card = await api.saveCard(userId, card.id, { ...values, artwork_id: artwork.id }); }
       catch (cause) {
         await api.deleteArtwork(artwork.id).catch(error => console.error('New artwork cleanup failed', error));
         throw cause;
@@ -3031,13 +2874,8 @@ async function saveCardForm() {
         catch (cause) { cleanupWarning = cause.message; console.error('Old artwork cleanup failed', cause); }
       }
     }
-    state.cardFormDirty = false;
-    if (!state.card?.patron) await reloadCollections();
-    if (isNewCard) {
-      $('#card-search').value = '';
-      clearCardFilters('card');
-    }
-    if (modalOpen) closeCardField();
+    if (!editingCard.patron) await reloadCollections();
+    closeCardField();
     const savedCard = state.cards.find(item => item.id === card.id) || patronCards.find(item => item.id === card.id) || card;
     selectCard(savedCard);
     if (card.patron && patronPicker) syncPatronPicker($('#deck-form').elements.patron_name);
@@ -3052,12 +2890,14 @@ async function saveCardForm() {
       state.card = persistedCard;
     }
     status(cause.message, true);
-    if (modalOpen) {
-      modalStatus.textContent = cause.message || 'Card could not be saved. Try again.';
-      modalStatus.hidden = false;
-    }
+    modalStatus.textContent = cause.message || 'Card could not be saved. Try again.';
+    modalStatus.hidden = false;
+  } finally {
+    savingCard = false;
+    form.inert = false;
+    $('#card-field-cancel').disabled = false;
+    stopModalLoading();
   }
-  finally { savingCard = false; stopSaveLoading(); stopModalLoading(); }
 }
 $('#card-form').addEventListener('submit', event => { event.preventDefault(); void saveCardForm(); });
 
