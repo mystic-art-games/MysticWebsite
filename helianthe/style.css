@@ -1227,8 +1227,8 @@ body.dark-mode .panel { background: #12372c; }
 body.dark-mode .panel.about-panel { background: #12372c url('./assets/about-frame.png') center / contain no-repeat; }
 body.dark-mode button { border-color: #587965; background: #173f32; color: #e5eee0; }
 body.dark-mode button:hover:not(:disabled) { background: #23503f; }
-body.dark-mode .art-scroll-thumb { background: linear-gradient(135deg, rgba(255, 255, 255, .96), rgba(171, 216, 184, .7) 48%, rgba(42, 94, 65, .46)); }
-body.dark-mode .art-scroll-thumb:hover:not(:disabled) { background: linear-gradient(135deg, rgba(255, 255, 255, 1), rgba(171, 216, 184, .78) 48%, rgba(42, 94, 65, .54)); }
+body.dark-mode .art-scroll-thumb { z-index: 1; background: linear-gradient(135deg, rgba(255, 255, 255, .96), rgba(171, 216, 184, .7) 48%, rgba(42, 94, 65, .46)) #254638; }
+body.dark-mode .art-scroll-thumb:hover:not(:disabled) { background: linear-gradient(135deg, rgba(255, 255, 255, 1), rgba(171, 216, 184, .78) 48%, rgba(42, 94, 65, .54)) #254638; }
 body.dark-mode .masthead nav button,
 body.dark-mode #sign-out,
 body.dark-mode #account-name { background: transparent; color: #fff8e8; }
