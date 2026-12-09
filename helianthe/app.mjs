@@ -853,89 +853,88 @@ function refreshCardAuthorFilter() {
     ...state.profiles.map(profile => profile.display_name || ownerName(profile.id)),
     ...state.cards.flatMap(cardAuthorNames),
   ].filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  for (const select of [$('#card-filter-author'), $('#deck-card-filter-author')]) {
-    const current = select.value;
-    select.replaceChildren(new Option('All Authors', ''));
-    for (const author of authors) select.append(new Option(author, author));
-    select.value = authors.includes(current) ? current : '';
-  }
+  const options = authors.map(author => [author, author]);
+  renderFilterOptions('card-filter-author', options, renderCardList, { single: true });
+  renderFilterOptions('deck-card-filter-author', options, renderDeckCards, { single: true });
 }
 
-function initializeFilterTiles(groupId, values, kind, render) {
-  const tiles = $(`#${groupId} .filter-icon-tiles`);
-  for (const value of values) {
-    const label = value === 'none' ? 'Nomads' : value;
-    const tile = document.createElement('button');
-    tile.type = 'button';
-    tile.className = 'filter-icon-tile';
-    tile.dataset.value = value;
-    tile.dataset.kind = kind;
-    tile.setAttribute('aria-label', label);
-    tile.setAttribute('aria-pressed', 'false');
-    tile.title = label;
-    const icon = document.createElement('span');
-    icon.className = kind === 'type'
-      ? `card-kind-icon kind-${value.toLowerCase()} terrain-event`
-      : `card-faction-icon ${terrainClass(value === 'none' ? '' : value)}`;
-    icon.setAttribute('aria-hidden', 'true');
-    tile.append(icon);
-    tile.addEventListener('click', () => {
-      tile.setAttribute('aria-pressed', String(tile.getAttribute('aria-pressed') !== 'true'));
+function renderFilterOptions(groupId, entries, render, { single = false } = {}) {
+  const group = $(`#${groupId}`);
+  const existing = [...group.children];
+  if (existing.length === entries.length && entries.every(([value, label], index) =>
+    existing[index].dataset.value === value && existing[index].textContent === label)) return;
+  const selected = selectedFilterValues(groupId);
+  const options = entries.map(([value, label]) => {
+    const option = button(label, () => {
+      const active = option.getAttribute('aria-pressed') === 'true';
+      if (single) for (const item of group.children) item.setAttribute('aria-pressed', 'false');
+      option.setAttribute('aria-pressed', String(!active));
       render();
-    });
-    tiles.append(tile);
+    }, 'filter-option');
+    option.type = 'button';
+    option.dataset.value = value;
+    option.setAttribute('aria-pressed', String(selected.has(value)));
+    return option;
+  });
+  group.replaceChildren(...options);
+}
+
+function initializeCardFilters(prefix, types, render) {
+  renderFilterOptions(`${prefix}-filter-type`, types.map(type => [type, type]), render);
+  renderFilterOptions(`${prefix}-filter-terrain`, ['Symbiosis', 'Flow', 'Verdant', 'Radiance', 'none']
+    .map(terrain => [terrain, terrain === 'none' ? 'Nomads' : terrain]), render);
+  renderFilterOptions(`${prefix}-filter-status`, [['draft', 'Draft'], ['ready', 'Ready']], render, { single: true });
+  const trigger = $(`#${prefix}-filter-trigger`);
+  const menu = $(`#${prefix}-filter-menu`);
+  trigger.addEventListener('click', () => {
+    menu.hidden = !menu.hidden;
+    trigger.setAttribute('aria-expanded', String(!menu.hidden));
+  });
+  menu.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.stopPropagation();
+    menu.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.focus();
+  });
+}
+
+function renderActiveCardFilters(prefix, query = '') {
+  const summary = $(`#${prefix}-active-filters`);
+  const filters = summary.closest('.card-filters');
+  const labels = [...filters.querySelectorAll('.filter-option[aria-pressed="true"]')].map(option => option.textContent);
+  if (query) labels.unshift(`Search: ${query}`);
+  if (!labels.length) {
+    if (summary.textContent !== 'No active filters') summary.textContent = 'No active filters';
+    return;
   }
+  if (summary.children.length === labels.length
+    && labels.every((label, index) => summary.children[index].textContent === label)) return;
+  summary.replaceChildren(...labels.map(label => {
+    const chip = document.createElement('span');
+    chip.className = 'card-tag';
+    chip.textContent = label;
+    return chip;
+  }));
 }
 
 function selectedFilterValues(groupId) {
-  return new Set([...$(`#${groupId}`).querySelectorAll('.filter-icon-tile[aria-pressed="true"]')].map(tile => tile.dataset.value));
-}
-
-function clearFilterTiles(groupId) {
-  for (const tile of $(`#${groupId}`).querySelectorAll('.filter-icon-tile')) tile.setAttribute('aria-pressed', 'false');
+  return new Set([...$(`#${groupId}`).querySelectorAll('.filter-option[aria-pressed="true"]')].map(option => option.dataset.value));
 }
 
 function cardTags(card) {
   return Array.isArray(card?.tags) ? card.tags : [];
 }
 
-function selectedTagFilters(groupId) {
-  return new Set([...$(`#${groupId}`).querySelectorAll('.tag-filter-option[aria-pressed="true"]')].map(button => button.dataset.tag));
-}
-
-function clearTagFilters(groupId) {
-  for (const button of $(`#${groupId}`).querySelectorAll('.tag-filter-option')) button.setAttribute('aria-pressed', 'false');
-}
-
 function clearCardFilters(prefix) {
-  clearFilterTiles(`${prefix}-filter-type`);
-  clearFilterTiles(`${prefix}-filter-terrain`);
-  clearTagFilters(`${prefix}-filter-tags`);
-  $(`#${prefix}-filter-status`).value = '';
-  $(`#${prefix}-filter-author`).value = '';
+  const filters = $(`#${prefix}-filter-menu`);
+  for (const option of filters.querySelectorAll('.filter-option[aria-pressed="true"]')) option.setAttribute('aria-pressed', 'false');
 }
 
 function renderTagFilters(groupId, cards, render) {
-  const options = $(`#${groupId} .tag-filter-options`);
-  const selected = selectedTagFilters(groupId);
   const tags = [...new Set(cards.flatMap(cardTags))].sort((a, b) => tagLabel(a).localeCompare(tagLabel(b)));
-  options.replaceChildren();
-  if (!tags.length) {
-    const empty = document.createElement('span');
-    empty.className = 'tag-filter-empty';
-    empty.textContent = 'No tags yet';
-    options.append(empty);
-    return;
-  }
-  for (const tag of tags) {
-    const tile = button(tagLabel(tag), () => {
-      tile.setAttribute('aria-pressed', String(tile.getAttribute('aria-pressed') !== 'true'));
-      render();
-    }, 'tag-filter-option');
-    tile.dataset.tag = tag;
-    tile.setAttribute('aria-pressed', String(selected.has(tag)));
-    options.append(tile);
-  }
+  renderFilterOptions(groupId, tags.map(tag => [tag, tagLabel(tag)]), render);
+  $(`#${groupId}`).parentElement.hidden = !tags.length;
 }
 
 function matchesCardTags(card, selected) {
@@ -1021,14 +1020,15 @@ function syncSelectedCardRow(cardId) {
 function renderCardList() {
   const query = $('#card-search').value.trim().toLocaleLowerCase();
   const types = selectedFilterValues('card-filter-type');
-  const testingStatus = $('#card-filter-status').value;
-  const author = $('#card-filter-author').value;
+  const [testingStatus] = selectedFilterValues('card-filter-status');
+  const [author] = selectedFilterValues('card-filter-author');
   const terrains = selectedFilterValues('card-filter-terrain');
   const list = $('#card-list');
   list.replaceChildren();
   const allCards = [...state.cards, ...patronCards, ...terrainCards];
   renderTagFilters('card-filter-tags', allCards, renderCardList);
-  const selectedTags = selectedTagFilters('card-filter-tags');
+  const selectedTags = selectedFilterValues('card-filter-tags');
+  renderActiveCardFilters('card', $('#card-search').value.trim());
   renderCollectionSummary(allCards);
   for (const card of allCards.sort((a, b) => a.title.localeCompare(b.title)).filter(item => {
     const matchesSearch = item.title.toLocaleLowerCase().includes(query);
@@ -1662,12 +1662,13 @@ function renderDeckCards() {
   list.replaceChildren();
   if (!state.deck) { renderDeckSummary(); return; }
   const types = selectedFilterValues('deck-card-filter-type');
-  const statusFilter = $('#deck-card-filter-status').value;
-  const author = $('#deck-card-filter-author').value;
+  const [statusFilter] = selectedFilterValues('deck-card-filter-status');
+  const [author] = selectedFilterValues('deck-card-filter-author');
   const terrains = selectedFilterValues('deck-card-filter-terrain');
   const deckCards = state.cards.filter(card => state.deckCards.some(item => item.card_id === card.id && item.copies > 0));
   renderTagFilters('deck-card-filter-tags', deckCards, renderDeckCards);
-  const selectedTags = selectedTagFilters('deck-card-filter-tags');
+  const selectedTags = selectedFilterValues('deck-card-filter-tags');
+  renderActiveCardFilters('deck-card');
   const mine = Boolean(state.user && (state.deck.owner_id === state.user.id || state.isAdmin));
   for (const card of state.cards) {
     const copies = state.deckCards.find(item => item.card_id === card.id)?.copies || 0;
@@ -2637,10 +2638,7 @@ document.addEventListener('click', event => {
   if (!event.target.closest('.header-controls')) closeMobileMenu();
 });
 $('#card-search').addEventListener('input', renderCardList);
-initializeFilterTiles('card-filter-type', ['Entity', 'Event', 'Patron', 'Terrain'], 'type', renderCardList);
-initializeFilterTiles('card-filter-terrain', ['Symbiosis', 'Flow', 'Verdant', 'Radiance', 'none'], 'terrain', renderCardList);
-$('#card-filter-status').addEventListener('change', renderCardList);
-$('#card-filter-author').addEventListener('change', renderCardList);
+initializeCardFilters('card', ['Entity', 'Event', 'Patron', 'Terrain'], renderCardList);
 $('#card-clear-filters').addEventListener('click', () => {
   $('#card-search').value = '';
   clearCardFilters('card');
@@ -2650,7 +2648,7 @@ document.addEventListener('keydown', event => {
   if (event.defaultPrevented || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') || $('#cards-view').hidden) return;
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
   if ([...document.querySelectorAll('[role="dialog"]')].some(dialog => dialog.getClientRects().length)) return;
-  const focusedControl = event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], [role="listbox"]');
+  const focusedControl = event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], [role="listbox"], .card-filters');
   if (focusedControl && focusedControl.id !== 'card-search') return;
   if (!$('#card-list').querySelector('[data-card-id]')) return;
   event.preventDefault();
@@ -2684,11 +2682,8 @@ document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
   closeCardSearchSuggestions($('#deck-card-search'), $('#deck-card-search-suggestions'));
 });
-initializeFilterTiles('deck-card-filter-type', ['Entity', 'Event'], 'type', renderDeckCards);
-initializeFilterTiles('deck-card-filter-terrain', ['Symbiosis', 'Flow', 'Verdant', 'Radiance', 'none'], 'terrain', renderDeckCards);
+initializeCardFilters('deck-card', ['Entity', 'Event'], renderDeckCards);
 $('#edit-card-tags').addEventListener('click', () => openCardField('tags'));
-$('#deck-card-filter-status').addEventListener('change', renderDeckCards);
-$('#deck-card-filter-author').addEventListener('change', renderDeckCards);
 $('#deck-card-clear-filters').addEventListener('click', () => {
   clearCardFilters('deck-card');
   renderDeckCards();
@@ -3203,7 +3198,7 @@ document.addEventListener('keydown', event => {
 });
 
 function initArtDecoScrollbars() {
-  for (const element of document.querySelectorAll('.item-list, .deck-cards, .about-content, .card-search-suggestions, .favorite-card-menu, .play-archive-browser-list')) {
+  for (const element of document.querySelectorAll('.item-list, .deck-cards, .about-content, .card-search-suggestions, .favorite-card-menu, .play-archive-browser-list, .filter-menu-options')) {
     const dropdown = element.matches('.card-search-suggestions, .favorite-card-menu');
     const existingWrapper = dropdown ? element.parentElement : (element.parentElement?.classList.contains('art-scroll-wrap') ? element.parentElement : null);
     if (existingWrapper && element.dataset.artScrollReady === 'true') continue;
