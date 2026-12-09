@@ -4,7 +4,7 @@ import { renderCard, drawFullArtCard, downloadCardPNG } from './card-renderer.mj
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=patron-sync-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=tags-3';
-import { createPlayView } from './play.mjs?v=play-316';
+import { createPlayView } from './play.mjs?v=play-317';
 
 const clickSound = new Audio(new URL('./assets/Click.mp3', import.meta.url));
 clickSound.volume = 0.22;

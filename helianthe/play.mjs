@@ -1796,7 +1796,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
           controls.append(clear);
         }
         if (canStay && chosenTarget) {
-          const stay = beginningControl('target', 'Stay here', { button: true, symbol: 'move' });
+          const stay = beginningControl('clear', 'Stay here', { button: true });
           stay.disabled = phaseBusy;
           stay.addEventListener('click', () => {
             beginningTargetSource = null;
