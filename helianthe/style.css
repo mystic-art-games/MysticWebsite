@@ -697,11 +697,11 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 .card-list-icons { grid-column: 1; display: flex; align-items: center; gap: .22rem; }
 .card-faction-icon, .card-kind-icon { display: block; flex: 0 0 1.6rem; width: 1.6rem; height: 1.6rem; }
 .card-faction-icon { background-position: center; background-size: contain; background-repeat: no-repeat; }
-.card-faction-icon.terrain-symbiosis { background-image: url('./assets/Faction_Symbiosis.png'); }
-.card-faction-icon.terrain-flow { background-image: url('./assets/Faction_Flow.png?v=two-waves'); }
-.card-faction-icon.terrain-verdant { background-image: url('./assets/Faction_Verdant.png?v=verdant-soft'); }
-.card-faction-icon.terrain-radiance { background-image: url('./assets/Faction_Radiance.png'); }
-.card-faction-icon.terrain-event { background-image: url('./assets/Faction_Nomads_Cairn.png'); }
+.card-faction-icon.terrain-symbiosis { background-image: url('./assets/Faction_Symbiosis.png?v=small-icons'); }
+.card-faction-icon.terrain-flow { background-image: url('./assets/Faction_Flow.png?v=small-icons'); }
+.card-faction-icon.terrain-verdant { background-image: url('./assets/Faction_Verdant.png?v=small-icons'); }
+.card-faction-icon.terrain-radiance { background-image: url('./assets/Faction_Radiance.png?v=small-icons'); }
+.card-faction-icon.terrain-event { background-image: url('./assets/Faction_Nomads_Cairn.png?v=small-icons'); }
 .card-kind-icon { background-position: center; background-size: contain; background-repeat: no-repeat; }
 .card-kind-icon.kind-terrain { box-sizing: border-box; width: 1.25rem; height: 1.6rem; border: 2px solid #4d7569; border-radius: 2px; background: linear-gradient(135deg, #93ad83, #5b849c 55%, #d8b46d); }
 .terrain-art-thumbnail { display: block; width: 1.18rem; height: 1.65rem; object-fit: cover; }

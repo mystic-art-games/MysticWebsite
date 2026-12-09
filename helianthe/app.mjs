@@ -1,6 +1,6 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-sets-1';
-import { renderCard, drawFullArtCard, downloadCardPNG } from './card-renderer.mjs?v=verdant-soft';
+import { renderCard, drawFullArtCard, downloadCardPNG } from './card-renderer.mjs?v=small-icons';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=card-sets-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=tags-3';
@@ -326,7 +326,7 @@ function getPatronFactionIcon(name) {
   const terrain = patronPickerTerrain(patron);
   const match = Object.entries(PATRON_TERRAIN).find(([, value]) => value === terrain);
   const faction = match?.[0] || 'Nomads';
-  const filename = match ? `Faction_${terrain}.png${terrain === 'Verdant' ? '?v=verdant-soft' : terrain === 'Flow' ? '?v=two-waves' : ''}` : 'Faction_Nomads_Cairn.png';
+  const filename = match ? `Faction_${terrain}.png?v=small-icons` : 'Faction_Nomads_Cairn.png?v=small-icons';
   return { faction, src: new URL(`./assets/${filename}`, import.meta.url).href };
 }
 

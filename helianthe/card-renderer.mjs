@@ -27,10 +27,10 @@ const frameVerticalInsets = {
 };
 const terrainColors = { Symbiosis: '#784997', Flow: '#428da7', Verdant: '#68a66c', Radiance: '#e0b52f' };
 const factionSymbols = {
-  Symbiosis: 'Faction_Symbiosis.png',
-  Flow: 'Faction_Flow.png?v=two-waves',
-  Verdant: 'Faction_Verdant.png?v=verdant-soft',
-  Radiance: 'Faction_Radiance.png',
+  Symbiosis: 'Faction_Symbiosis.png?v=small-icons',
+  Flow: 'Faction_Flow.png?v=small-icons',
+  Verdant: 'Faction_Verdant.png?v=small-icons',
+  Radiance: 'Faction_Radiance.png?v=small-icons',
 };
 const cardFont = 'Alegreya';
 const rulesFont = 'Nunito, Segoe UI, Arial, sans-serif';
@@ -202,7 +202,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
   const symbolName = `Type_${symbolType}_${terrain || 'Nomads'}${symbolSuffix}`;
   const [frame, art, symbol, factionSymbol] = await Promise.all([
     loadImage(asset(`${frameName}?v=2`)), options.skipArtwork ? Promise.resolve(null) : loadImage(artworkUrl || DEFAULT_ARTWORK), loadImage(asset(symbolType === 'Patron' ? symbolName : symbolName + '?v=palette-5')),
-    loadImage(asset(terrain ? factionSymbols[terrain] : 'Faction_Nomads_Cairn.png')), fontsReady().catch(() => null),
+    loadImage(asset(terrain ? factionSymbols[terrain] : 'Faction_Nomads_Cairn.png?v=small-icons')), fontsReady().catch(() => null),
   ]);
   if (!shouldDraw()) return { cancelled: true };
   if (!frame) throw new Error('The card frame could not be loaded.');
