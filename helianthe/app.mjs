@@ -859,7 +859,7 @@ function refreshCardAuthorFilter() {
   renderFilterOptions('deck-card-filter-author', options, renderDeckCards, { single: true });
 }
 
-function renderFilterOptions(groupId, entries, render, { single = false } = {}) {
+function renderFilterOptions(groupId, entries, render, { single = false, iconKind } = {}) {
   const group = $(`#${groupId}`);
   const existing = [...group.children];
   if (existing.length === entries.length && entries.every(([value, label], index) =>
@@ -875,15 +875,25 @@ function renderFilterOptions(groupId, entries, render, { single = false } = {}) 
     option.type = 'button';
     option.dataset.value = value;
     option.setAttribute('aria-pressed', String(selected.has(value)));
+    if (iconKind) {
+      const icon = document.createElement('span');
+      const terrain = terrainClass(value === 'none' ? '' : value);
+      icon.className = iconKind === 'type'
+        ? `card-kind-icon kind-${value.toLowerCase()} terrain-event`
+        : `card-faction-icon ${terrain}`;
+      icon.setAttribute('aria-hidden', 'true');
+      option.prepend(icon);
+      if (iconKind === 'terrain') option.classList.add('filter-terrain-option', terrain);
+    }
     return option;
   });
   group.replaceChildren(...options);
 }
 
 function initializeCardFilters(prefix, types, render) {
-  renderFilterOptions(`${prefix}-filter-type`, types.map(type => [type, type]), render);
+  renderFilterOptions(`${prefix}-filter-type`, types.map(type => [type, type]), render, { iconKind: 'type' });
   renderFilterOptions(`${prefix}-filter-terrain`, ['Symbiosis', 'Flow', 'Verdant', 'Radiance', 'none']
-    .map(terrain => [terrain, terrain === 'none' ? 'Nomads' : terrain]), render);
+    .map(terrain => [terrain, terrain === 'none' ? 'Nomads' : terrain]), render, { iconKind: 'terrain' });
   renderFilterOptions(`${prefix}-filter-status`, [['draft', 'Draft'], ['ready', 'Ready']], render, { single: true });
   const trigger = $(`#${prefix}-filter-trigger`);
   const menu = $(`#${prefix}-filter-menu`);

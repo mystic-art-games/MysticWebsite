@@ -657,6 +657,21 @@ body.dark-mode .active-card-filters { border-color: #638b6d; }
 body.dark-mode :is(.filter-option, .card-tag, .filter-trigger, .clear-card-filters) { border-color: #638b6d; background: #285944; color: #e5eee0; }
 body.dark-mode :is(.filter-option[aria-pressed="true"], .filter-trigger[aria-expanded="true"]) { border-color: #b9dc8c; background: #b9dc8c; color: #153f34; }
 body.dark-mode :is(.filter-option[aria-pressed="true"], .filter-trigger[aria-expanded="true"]):hover:not(:disabled) { border-color: #d3eba9; background: #d3eba9; color: #153f34; }
+.filter-option:has(> :is(.card-kind-icon, .card-faction-icon)) { display: inline-flex; align-items: center; text-align: start; }
+.filter-option > :is(.card-kind-icon, .card-faction-icon) { flex: 0 0 1.1rem; width: 1.1rem; height: 1.1rem; margin-inline-end: .3rem; }
+.filter-option > .card-kind-icon { filter: grayscale(1); }
+.filter-option > .card-kind-icon.kind-terrain { flex-basis: .85rem; width: .85rem; height: 1.1rem; }
+.filter-terrain-option.terrain-symbiosis { --filter-terrain-color: #70418d; --filter-terrain-dark: #d3a9ed; }
+.filter-terrain-option.terrain-flow { --filter-terrain-color: #28617a; --filter-terrain-dark: #8bcce5; }
+.filter-terrain-option.terrain-verdant { --filter-terrain-color: #356944; --filter-terrain-dark: #a4d5ad; }
+.filter-terrain-option.terrain-radiance { --filter-terrain-color: #805811; --filter-terrain-dark: #efc675; }
+.filter-terrain-option.terrain-event { --filter-terrain-color: #4c6257; --filter-terrain-dark: #c1d3c7; }
+.filter-option.filter-terrain-option { color: var(--filter-terrain-color); }
+.filter-option.filter-terrain-option[aria-pressed="true"] { border-color: currentColor; background: #e0ebda; }
+.filter-option.filter-terrain-option[aria-pressed="true"]:hover:not(:disabled) { background: #d3e2ce; color: var(--filter-terrain-color); }
+body.dark-mode .filter-option.filter-terrain-option { color: var(--filter-terrain-dark); }
+body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"] { border-color: currentColor; background: #234b3c; }
+body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:not(:disabled) { background: #2f5b48; color: var(--filter-terrain-dark); }
 .cards-sidebar #card-search, .deck-card-filters-row #deck-card-search { height: 2.35rem; box-sizing: border-box; }
 @media (max-width: 429px) {
   .card-filters { grid-template-columns: auto minmax(0, 1fr); }
