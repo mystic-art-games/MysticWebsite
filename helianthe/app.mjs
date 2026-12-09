@@ -70,6 +70,7 @@ const terrainCards = ['Radiance', 'Verdant', 'Flow', 'Symbiosis'].map(terrain =>
 terrainCards.push({
   id: 'terrain:card-back',
   title: 'Card Back',
+  filterType: 'Others',
   card_type: 'Terrain',
   terrain: 'none',
   fullArtTerrain: true,
@@ -79,6 +80,7 @@ terrainCards.push({
 terrainCards.push({
   id: 'terrain:center',
   title: 'Center Card',
+  filterType: 'Others',
   card_type: 'Terrain',
   terrain: 'none',
   fullArtTerrain: true,
@@ -875,7 +877,7 @@ function renderFilterOptions(groupId, entries, render, { single = false, iconKin
     option.type = 'button';
     option.dataset.value = value;
     option.setAttribute('aria-pressed', String(selected.has(value)));
-    if (iconKind) {
+    if (iconKind && value !== 'Others') {
       const icon = document.createElement('span');
       const terrain = terrainClass(value === 'none' ? '' : value);
       icon.className = iconKind === 'type'
@@ -1075,7 +1077,7 @@ function renderCardList() {
   renderCollectionSummary(allCards);
   for (const card of allCards.sort((a, b) => a.title.localeCompare(b.title)).filter(item => {
     const matchesSearch = item.title.toLocaleLowerCase().includes(query);
-    const matchesType = !types.size || types.has(item.card_type);
+    const matchesType = !types.size || types.has(item.filterType ?? item.card_type);
     const matchesStatus = !testingStatus || (!item.fullArtTerrain && (item.testing_status === 'ready' ? 'ready' : 'draft') === testingStatus);
     const matchesAuthor = !author || cardAuthorNames(item).includes(author);
     const matchesTerrain = matchesCardTerrainFilter(item, terrains);
@@ -2682,7 +2684,7 @@ document.addEventListener('click', event => {
   if (!event.target.closest('.header-controls')) closeMobileMenu();
 });
 $('#card-search').addEventListener('input', renderCardList);
-initializeCardFilters('card', ['Entity', 'Event', 'Patron', 'Terrain'], renderCardList);
+initializeCardFilters('card', ['Entity', 'Event', 'Patron', 'Terrain', 'Others'], renderCardList);
 $('#card-clear-filters').addEventListener('click', () => {
   $('#card-search').value = '';
   clearCardFilters('card');
