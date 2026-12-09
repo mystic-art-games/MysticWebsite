@@ -646,6 +646,8 @@ body.dark-mode .card-search-suggestions .card-search-option:hover, body.dark-mod
   overflow-wrap: anywhere;
 }
 .filter-option::after { content: "✓"; visibility: hidden; margin-inline-start: .3rem; }
+.active-filter-chip { display: inline-flex; align-items: center; gap: .35rem; text-align: start; }
+.active-filter-remove { flex: 0 0 auto; font-size: 1rem; line-height: 1; }
 .filter-option[aria-pressed="true"]::after { visibility: visible; }
 .filter-option[aria-pressed="true"], .filter-trigger[aria-expanded="true"] { border-color: #34755a; background: #34755a; color: #fff; }
 :is(.filter-option[aria-pressed="true"], .filter-trigger[aria-expanded="true"]):hover:not(:disabled) { border-color: #285d46; background: #285d46; color: #fff; }
