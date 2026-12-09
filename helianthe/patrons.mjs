@@ -2,7 +2,7 @@ export const FACTION_VISIONS = {
   Verdant: 'Win immediately when all 20 spaces of the shared layout contain Terrain of any type and no Verdant Terrain is in Crisis.',
   Brightworks: 'Win immediately when Radiance Terrain without Crisis holds at least 15 Lumens in total.',
   Dreamwardens: 'Win immediately with at least 5 Entanglements in one connected Symbiosis group. Every entangled Symbiosis Node in that group must be free from Crisis.',
-  Flowbound: 'Win immediately when at least 10 Flow Entities occupy Terrains without Crisis, regardless of those Nodes’ Terrain or the Entities’ Patron, owner or controller.',
+  Flowbound: 'Win immediately when at least 8 Flow Entities occupy Nodes without Crisis, regardless of those Nodes’ Terrain or the Entities’ Patron, owner or controller.',
 };
 
 export const PATRON_RULES_REVISION = 'rectangular-layout-20';
