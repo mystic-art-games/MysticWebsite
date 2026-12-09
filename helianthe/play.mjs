@@ -802,7 +802,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       if (suppressed ? !includeSuppressed : pending && !pending.includes(source)) return [];
       const card = { ...resolveGameCard(entity), title: entity.title, effect: updatedIvyEffect(entity) };
       return [{ source, kind, card, suppressed, optional: beginningEffectOptional(entity) }];
-    }).sort((a, b) => Number(a.source.split(',')[1]) - Number(b.source.split(',')[1])
+    }).sort((a, b) => Number(b.kind === 'fertilize_conversion') - Number(a.kind === 'fertilize_conversion')
+        || Number(a.source.split(',')[1]) - Number(b.source.split(',')[1])
         || Number(a.source.split(',')[0]) - Number(b.source.split(',')[0]));
   }
   function beginningPlan() {
