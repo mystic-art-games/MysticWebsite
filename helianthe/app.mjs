@@ -3324,6 +3324,9 @@ client.auth.onAuthStateChange((event, session) => {
     if (authReady) showNewPassword();
   }
 });
+$('#tabs').hidden = false;
+showTab(requestedTab(), { updateUrl: false });
+
 const { data: { session }, error } = await client.auth.getSession();
 if (error) status(error.message, true);
 else if (session) await loadWorkspace();
