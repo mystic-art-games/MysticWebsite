@@ -2448,6 +2448,17 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   function canAct() { return Boolean(room && userId && (room.host_id === userId || room.guest_id === userId) && room.status !== 'closed' && !busy); }
   function ownDeckId() { return room?.[`${room.host_id === userId ? 'host' : 'guest'}_deck_id`]; }
   function ownReady() { return room?.[`${room.host_id === userId ? 'host' : 'guest'}_ready`]; }
+  const mirrorMatchMessage = 'Both players selected the same Patron. Choose a different Patron to get ready.';
+  function hasMatchingPatrons(deckId) {
+    if (room?.status !== 'waiting' || !room.guest_id || !deckId) return false;
+    const ownSeat = room.host_id === userId ? 'host' : 'guest';
+    const otherSeat = ownSeat === 'host' ? 'guest' : 'host';
+    const deckPatron = getDecks().find(deck => String(deck.id) === deckId)?.patron_name;
+    const ownPatron = deckPatron || (String(ownDeckId()) === deckId ? room[`${ownSeat}_patron_name`] : '');
+    const otherPatron = room[`${otherSeat}_deck_id`] && room[`${otherSeat}_patron_name`];
+    return Boolean(ownPatron?.trim() && otherPatron?.trim()
+      && ownPatron.trim().toLowerCase() === otherPatron.trim().toLowerCase());
+  }
   function controls() {
     $('create').disabled = busy;
     for (const b of $('room-list').querySelectorAll('button')) b.disabled = busy || b.dataset.full === 'true';
@@ -2460,7 +2471,11 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     $('deck-trigger').title = $('deck').title;
     if (disabled) $('deck-picker').open = false;
     deckField.classList.toggle('is-locked', deckLocked);
-    $('ready').disabled = !canAct() || deckSaveInFlight || (!ownReady() && !$('deck').value);
+    const mirror = hasMatchingPatrons($('deck').value);
+    $('ready').disabled = !canAct() || deckSaveInFlight || (!deckLocked && (!$('deck').value || mirror));
+    if (room?.status === 'waiting') {
+      $('room-status').textContent = mirror ? mirrorMatchMessage : room.guest_id ? "Pick your decks. The table won't play itself." : '';
+    }
     $('edit-name').disabled = !canAct() || room?.host_id !== userId;
     $('back').disabled = busy || !room;
     $('leave').disabled = busy || !room;
@@ -5252,7 +5267,9 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     $('ready').classList.toggle('action-add-save', !isReady);
     $('ready').classList.toggle('action-delete', isReady);
     $('ready').setAttribute('aria-pressed', String(isReady));
-    $('room-status').textContent = room.status === 'closed' ? 'Table closed' : room.status === 'active' ? 'Both players are ready for a duel to the death.' : room.guest_id ? "Pick your decks. The table won't play itself." : '';
+    if (room.status !== 'waiting') {
+      $('room-status').textContent = room.status === 'closed' ? 'Table closed' : 'Both players are ready for a duel to the death.';
+    }
     controls();
     if (room.status === 'closed') $('leave').disabled = false;
     if (playing && !finished) renderGame();
@@ -5328,6 +5345,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   $('ready').addEventListener('click', () => {
     const deckId = $('deck').value;
     if (!ownReady() && !deckId) return message('Create a deck before getting ready.', true);
+    if (!ownReady() && hasMatchingPatrons(deckId)) return message(mirrorMatchMessage, true);
     void run(async () => {
       const wasReady = ownReady();
       playTableSound(wasReady ? notReadySound : readySound);
