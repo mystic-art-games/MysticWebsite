@@ -645,8 +645,8 @@ body.dark-mode .card-search-suggestions .card-search-option:hover, body.dark-mod
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
-.filter-option::before { content: "✓"; visibility: hidden; margin-inline-end: .3rem; }
-.filter-option[aria-pressed="true"]::before { visibility: visible; }
+.filter-option::after { content: "✓"; visibility: hidden; margin-inline-start: .3rem; }
+.filter-option[aria-pressed="true"]::after { visibility: visible; }
 .filter-option[aria-pressed="true"], .filter-trigger[aria-expanded="true"] { border-color: #34755a; background: #34755a; color: #fff; }
 :is(.filter-option[aria-pressed="true"], .filter-trigger[aria-expanded="true"]):hover:not(:disabled) { border-color: #285d46; background: #285d46; color: #fff; }
 body.dark-mode .filter-menu { border-color: #416853; background: #173f32; }
