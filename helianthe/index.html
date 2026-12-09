@@ -25,10 +25,10 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-222">
+  <link rel="stylesheet" href="./style.css?v=helianthe-ui-223">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script type="module" src="./app.mjs?v=helianthe-ui-445"></script>
+  <script type="module" src="./app.mjs?v=helianthe-ui-446"></script>
 </head>
 <body>
   <script>document.body.classList.toggle('dark-mode', document.documentElement.classList.contains('dark-mode'));</script>
@@ -165,10 +165,10 @@
         <input id="card-search" type="search" placeholder="Search by card name…" aria-label="Search by card name" autocomplete="off">
       </div>
       <div class="card-filters" aria-label="Filter cards">
-        <button id="card-filter-trigger" class="filter-trigger" type="button" aria-expanded="false" aria-controls="card-filter-menu">Filters</button>
+        <button id="card-filter-trigger" class="filter-trigger" type="button" popovertarget="card-filter-menu" aria-expanded="false" aria-controls="card-filter-menu">Filters</button>
         <div id="card-active-filters" class="active-card-filters" role="status" aria-label="Active filters"></div>
         <button id="card-clear-filters" class="clear-card-filters" type="button" aria-controls="card-list">Clear filters</button>
-        <div id="card-filter-menu" class="filter-menu" hidden>
+        <div id="card-filter-menu" class="filter-menu" popover="auto">
           <div class="filter-menu-options">
             <div class="filter-group" role="group" aria-label="Type"><span>Type</span><div id="card-filter-type" class="filter-options"></div></div>
             <div class="filter-group" role="group" aria-label="Terrain"><span>Terrain</span><div id="card-filter-terrain" class="filter-options"></div></div>
@@ -237,10 +237,10 @@
       </div>
       <div class="deck-card-filters-row">
       <div class="card-filters" aria-label="Filter cards in this deck">
-        <button id="deck-card-filter-trigger" class="filter-trigger" type="button" aria-expanded="false" aria-controls="deck-card-filter-menu">Filters</button>
+        <button id="deck-card-filter-trigger" class="filter-trigger" type="button" popovertarget="deck-card-filter-menu" aria-expanded="false" aria-controls="deck-card-filter-menu">Filters</button>
         <div id="deck-card-active-filters" class="active-card-filters" role="status" aria-label="Active filters"></div>
         <button id="deck-card-clear-filters" class="clear-card-filters" type="button" aria-controls="deck-cards">Clear filters</button>
-        <div id="deck-card-filter-menu" class="filter-menu" hidden>
+        <div id="deck-card-filter-menu" class="filter-menu" popover="auto">
           <div class="filter-menu-options">
             <div class="filter-group" role="group" aria-label="Type"><span>Type</span><div id="deck-card-filter-type" class="filter-options"></div></div>
             <div class="filter-group" role="group" aria-label="Terrain"><span>Terrain</span><div id="deck-card-filter-terrain" class="filter-options"></div></div>

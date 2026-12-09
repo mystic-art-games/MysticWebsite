@@ -608,17 +608,23 @@ body.dark-mode .card-search-suggestions .card-search-option:hover, body.dark-mod
   overflow-wrap: anywhere;
 }
 .filter-menu {
-  grid-column: 1 / -1;
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
   border: 1px solid #a4b6a5;
   border-radius: .65rem;
   background: #fffefa;
+  box-shadow: 0 8px 22px #16373740;
 }
-.filter-menu[hidden], .filter-group[hidden] { display: none; }
+.filter-group[hidden] { display: none; }
 .filter-menu-options {
   display: grid;
+  box-sizing: border-box;
   align-content: start;
   gap: .55rem;
-  max-height: min(17rem, 36vh);
+  max-height: min(17rem, var(--filter-menu-space, 36vh));
   padding: .55rem 1rem .55rem .65rem;
   overflow-y: auto;
   scrollbar-width: none;

@@ -743,6 +743,7 @@ function requestedTab() {
 
 function showTab(name, { updateUrl = true } = {}) {
   if (!TAB_NAMES.includes(name)) name = 'about';
+  document.querySelector('.filter-menu:popover-open')?.hidePopover();
   if (name === 'decks' && state.deck) void selectDeck(null);
   closeMobileMenu();
   if (name !== 'decks') closeDeckCardPreview();
@@ -886,17 +887,30 @@ function initializeCardFilters(prefix, types, render) {
   renderFilterOptions(`${prefix}-filter-status`, [['draft', 'Draft'], ['ready', 'Ready']], render, { single: true });
   const trigger = $(`#${prefix}-filter-trigger`);
   const menu = $(`#${prefix}-filter-menu`);
-  trigger.addEventListener('click', () => {
-    menu.hidden = !menu.hidden;
-    trigger.setAttribute('aria-expanded', String(!menu.hidden));
+  const positionMenu = () => {
+    const gap = 6;
+    const viewport = document.documentElement;
+    const button = trigger.getBoundingClientRect();
+    const toolbar = trigger.closest('.card-filters').getBoundingClientRect();
+    const below = viewport.clientHeight - button.bottom;
+    const above = button.top;
+    const openBelow = below >= Math.min(280, above);
+    const width = Math.min(toolbar.width, 608, viewport.clientWidth - 2 * gap);
+    menu.style.width = `${width}px`;
+    menu.style.left = `${Math.max(gap, Math.min(button.left, viewport.clientWidth - width - gap))}px`;
+    menu.style.top = openBelow ? `${button.bottom + gap}px` : 'auto';
+    menu.style.bottom = openBelow ? 'auto' : `${viewport.clientHeight - button.top + gap}px`;
+    menu.style.setProperty('--filter-menu-space', `${Math.max(0, (openBelow ? below : above) - 2 * gap)}px`);
+  };
+  menu.addEventListener('beforetoggle', event => {
+    if (event.newState === 'open') positionMenu();
   });
-  menu.addEventListener('keydown', event => {
-    if (event.key !== 'Escape') return;
-    event.stopPropagation();
-    menu.hidden = true;
-    trigger.setAttribute('aria-expanded', 'false');
-    trigger.focus();
-  });
+  menu.addEventListener('toggle', event => trigger.setAttribute('aria-expanded', String(event.newState === 'open')));
+  const repositionOpenMenu = () => {
+    if (menu.matches(':popover-open')) positionMenu();
+  };
+  window.addEventListener('resize', repositionOpenMenu);
+  window.addEventListener('scroll', repositionOpenMenu, { capture: true, passive: true });
 }
 
 function renderActiveCardFilters(prefix, query = '') {
@@ -2007,6 +2021,7 @@ async function showDeckCardPreview(card) {
 }
 
 async function selectDeck(deck) {
+  $('#deck-card-filter-menu:popover-open')?.hidePopover();
   state.deck = deck;
   $('#deck-download-status').hidden = true;
   $('#deck-download-status').textContent = '';
