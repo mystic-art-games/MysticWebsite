@@ -699,7 +699,7 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 .card-faction-icon { background-position: center; background-size: contain; background-repeat: no-repeat; }
 .card-faction-icon.terrain-symbiosis { background-image: url('./assets/Faction_Symbiosis.png'); }
 .card-faction-icon.terrain-flow { background-image: url('./assets/Faction_Flow.png'); }
-.card-faction-icon.terrain-verdant { background-image: url('./assets/Faction_Verdant.png?v=asymmetric-leaves'); }
+.card-faction-icon.terrain-verdant { background-image: url('./assets/Faction_Verdant.png?v=verdant-sprout'); }
 .card-faction-icon.terrain-radiance { background-image: url('./assets/Faction_Radiance.png'); }
 .card-faction-icon.terrain-event { background-image: url('./assets/Faction_Nomads_Cairn.png'); }
 .card-kind-icon { background-position: center; background-size: contain; background-repeat: no-repeat; }
