@@ -197,7 +197,7 @@ body.dark-mode .about-section p, body.dark-mode .about-section li { color: #d1df
 #cards-view .cards-toolbar .panel-head { flex: 0 0 auto; justify-content: flex-start; }
 #cards-view .cards-toolbar .panel-head h1 { margin: 0; line-height: 1.2; }
 #cards-view .cards-toolbar #new-card { margin-left: .75rem; padding: .35rem .7rem; font-size: .92rem; }
-@media (min-width: 851px) and (max-width: 1070px) { #cards-view .cards-toolbar { flex-wrap: wrap; gap: .45rem; } #cards-view .cards-toolbar .cards-summary { flex-basis: 100%; } }
+@media (min-width: 851px) and (max-width: 1070px) { #cards-view .cards-toolbar { flex-wrap: wrap; gap: .75rem .45rem; } #cards-view .cards-toolbar .cards-summary { flex-basis: 100%; } }
 #decks-view:not(.deck-detail-open) #deck-list { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; gap: 1rem; }
 #decks-view:not(.deck-detail-open) .deck-gallery-section { min-width: 0; }
 .deck-gallery-section h2 { margin: 0 0 .65rem; color: #265847; font-size: 1.15rem; }
@@ -1075,7 +1075,7 @@ body.dark-mode .masthead nav.mobile-menu-open button.active {
 }
 
 @media (max-width: 850px) {
-  #cards-view .cards-toolbar { flex-wrap: wrap; gap: .45rem; padding: 0 1rem; }
+  #cards-view .cards-toolbar { flex-wrap: wrap; gap: .75rem .45rem; padding: 0 1rem; }
   #cards-view .cards-toolbar .cards-summary { flex-basis: 100%; }
   #cards-view .cards-toolbar .deck-summary-item { font-size: .72rem; }
   #cards-view .card-preview-shell #preview-note:empty { display: none; }
