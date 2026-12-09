@@ -1,4 +1,4 @@
-import { entityEffectsSuppressed, vigilBlocksCreation, vigilBlocksPlacement } from './play-passive-entities.mjs';
+import { entityEffectsSuppressed, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=13';
 
 // These are the Event texts currently present in the online card catalog.
@@ -162,7 +162,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
       if (count === 0) return boardStep('Choose Verdant Terrain with an Entity', board, node => node.terrain === 'Verdant' && entity(node));
       if (first.protected) return null;
       if (count < 3) return boardStep('Choose an adjacent empty Node to Fertilize', board, (node, key) =>
-        empty(node) && !vigilBlocksCreation(board, key) && adjacent(source, key)
+        empty(node) && !vigilBlocksFertilize(board, key) && adjacent(source, key)
           && !(count === 2 && key === cells[1] && (node.fertilize || vigilBlocksPlacement(board, key))));
       return null;
     case 'fungal_rainwood':
@@ -195,7 +195,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
       if (count === 0) return boardStep('Choose empty Node adjacent to Verdant', board,
         (node, key) => empty(node) && !vigilBlocksCreation(board, key) && verdantNeighbors(board, key) > 0);
       if (count === 1 && visibleCells(board).filter(cell => cell.node.terrain === 'Verdant').length >= 8)
-        return boardStep('Choose an empty Node to Fertilize', board, (node, key) => empty(node) && !vigilBlocksCreation(board, key) && key !== source);
+        return boardStep('Choose an empty Node to Fertilize', board, (node, key) => empty(node) && !vigilBlocksFertilize(board, key) && key !== source);
       return null;
     case 'landshift':
       if (count === 0) return boardStep('Choose a Verdant Entity', board, node => node.entity?.terrain === 'Verdant');

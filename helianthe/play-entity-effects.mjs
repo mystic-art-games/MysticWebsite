@@ -1,4 +1,4 @@
-import { vigilBlocksCreation, vigilBlocksPlacement } from './play-passive-entities.mjs';
+import { vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
 const terrainTypes = ['Symbiosis', 'Flow', 'Verdant', 'Radiance'];
 const placementRules = {
@@ -76,7 +76,7 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
       if (boardKeys.filter(key => nearby(key) && node(key).terrain === 'Verdant').length < 2) return null;
       if (!choices.target) return cell('Choose a Node for the first Fertilize token', 'target', key => nearby(key) && canCreate(key));
       return choices.second ? null : cell('Choose a Node for the second Fertilize token', 'second',
-        key => nearby(key) && canCreate(key) && (key !== choices.target || (!node(key).fertilize && !vigilBlocksPlacement(board, key))));
+        key => nearby(key) && empty(key) && !vigilBlocksFertilize(board, key) && (key !== choices.target || (!node(key).fertilize && !vigilBlocksPlacement(board, key))));
     case 'entangle':
       if (choices.target || node(source).terrain !== 'Symbiosis') return null;
       return cell('Choose adjacent non-Symbiosis Terrain to Entangle', 'target',

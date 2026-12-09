@@ -1,6 +1,6 @@
 import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=22';
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=13';
-import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksPlacement } from './play-passive-entities.mjs';
+import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
 import { patronDisplayName } from './patrons.mjs?v=faction-visions-5';
 
@@ -705,7 +705,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (kind === 'accord') return node?.terrain === 'Symbiosis';
     if (kind === 'reconfigure') return Boolean(node?.terrain && !node.entity);
     if (kind === 'fertile_rain') return node?.terrain === 'Verdant' && Boolean(node.entity);
-    if (kind === 'fertilize_two' || kind === 'fertilize_draw') return !node?.terrain && !vigilBlocksCreation(board, key);
+    if (kind === 'fertilize_two' || kind === 'fertilize_draw') return !node?.terrain && !vigilBlocksFertilize(board, key);
     if (kind === 'fertilize_existing_draw') return !node?.terrain && Boolean(node?.fertilize) && !vigilBlocksCreation(board, key);
     if (!node?.terrain) return false;
     if (kind === 'protect') return canReceiveProtection(node);
