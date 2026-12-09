@@ -28,7 +28,12 @@
   <link rel="stylesheet" href="./style.css?v=helianthe-ui-228">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
-  <script type="module" src="./app.mjs?v=helianthe-ui-453"></script>
+  <script type="module">
+    import('./app.mjs?v=helianthe-ui-453').catch(error => {
+      document.querySelector('#startup-error').hidden = false;
+      console.error('Helianthe could not start.', error);
+    });
+  </script>
 </head>
 <body>
   <script>document.body.classList.toggle('dark-mode', document.documentElement.classList.contains('dark-mode'));</script>
@@ -61,6 +66,11 @@
       </div>
     </div>
   </header>
+
+  <section id="startup-error" class="auth-panel" role="alert" hidden>
+    <h1>Helianthe could not start</h1>
+    <p>Reload the page to try again. If the problem persists, open the browser console to see the error.</p>
+  </section>
 
   <main id="auth-view" class="auth-panel" hidden>
     <h1>Join the Helianthe alpha</h1>
