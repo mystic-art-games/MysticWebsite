@@ -259,7 +259,17 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       <section id="play-game-self" class="play-surface play-game-seat" aria-label="Your area">
         <div class="play-hand-notices">
           <div id="play-opening-choice" class="play-opening-choice" role="status" hidden><strong id="play-opening-choice-message"></strong><div id="play-opening-choice-actions"><button id="play-opening-choose-self" type="button">I start</button><button id="play-opening-choose-opponent" type="button">Opponent starts</button></div></div>
-          <div id="play-opening-mulligan" class="play-opening-choice play-opening-mulligan" role="status" aria-live="polite" hidden><strong id="play-opening-mulligan-message"></strong><p id="play-opening-mulligan-instructions" hidden>Select cards in the order they should go to the bottom of your Horizon. Then draw the same number.</p><div id="play-opening-mulligan-actions" hidden><button id="play-opening-mulligan-keep" type="button">Keep</button><button id="play-opening-mulligan-confirm" type="button" hidden>Replace selected cards</button></div></div>
+          <section id="play-opening-mulligan" class="play-opening-mulligan" aria-labelledby="play-opening-mulligan-title" hidden>
+            <div class="play-opening-mulligan-icon" aria-hidden="true">${beginningIcon('draw')}</div>
+            <div class="play-opening-mulligan-copy">
+              <h2 id="play-opening-mulligan-title">Opening hand</h2>
+              <p id="play-opening-mulligan-message" role="status"></p>
+            </div>
+            <div id="play-opening-mulligan-actions" hidden>
+              <button id="play-opening-mulligan-keep" type="button">Keep hand</button>
+              <button id="play-opening-mulligan-confirm" type="button" hidden>Replace selected cards</button>
+            </div>
+          </section>
           <div id="play-game-event-notice" class="play-game-event-notice" role="status" aria-live="polite" hidden><span id="play-game-event-notice-text"></span><button id="play-game-event-notice-skip" type="button" hidden>Skip this choice</button><button id="play-game-event-notice-cancel" type="button" hidden>Cancel</button><button id="play-game-event-notice-close" type="button" aria-label="Dismiss message" hidden>×</button></div>
           <div id="play-game-discard-bar" class="play-game-discard-bar" hidden><strong id="play-game-discard-text" role="status" aria-live="polite"></strong><button id="play-game-confirm-discard" type="button" disabled>Confirm Discard</button></div>
         </div>
@@ -1433,12 +1443,10 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       : room.turn_player_id === room.host_id ? room.guest_id : room.host_id;
     const own = actorId === userId;
     const message = own
-      ? room.turn_phase === 'mulligan_first' ? 'You start. Choose your mulligan.' : 'Your mulligan decision.'
-      : 'Your opponent is making their mulligan decision.';
+      ? 'Select cards in the order they should go to the bottom of your Horizon. Draw the same number.'
+      : 'Waiting for your opponent to choose which cards to keep.';
     $('opening-mulligan-message').textContent = message;
-    const instructions = $('opening-mulligan-instructions');
-    instructions.hidden = !own;
-    logHandPrompt(panel, own ? `${message} ${instructions.textContent}` : message);
+    logHandPrompt(panel, message);
     $('opening-mulligan-actions').hidden = !own || !gameState || openingDealPending();
     $('opening-mulligan-keep').hidden = mulliganOrder.length > 0;
     $('opening-mulligan-confirm').hidden = mulliganOrder.length === 0;
