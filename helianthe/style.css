@@ -590,6 +590,7 @@ body.dark-mode .card-search-suggestions .card-search-option:hover, body.dark-mod
 .tag-filter-options, .card-tags { display: flex; flex-wrap: wrap; gap: .3rem; min-width: 0; }
 .tag-filter-option, .card-tag { min-height: 1.65rem; padding: .2rem .6rem; border: 1px solid #9db9a5; border-radius: 999px; background: #edf4e9; color: #27553f; font-size: .75rem; font-weight: 800; line-height: 1.2; }
 .tag-filter-option[aria-pressed="true"] { border-color: #34755a; background: #34755a; color: #fff; }
+.clear-card-filters { grid-column: 1 / -1; justify-self: start; }
 .tag-filter-empty { color: #68756d; font-size: .78rem; }
 body.dark-mode .tag-filter-option, body.dark-mode .card-tag { border-color: #638b6d; background: #285944; color: #e5eee0; }
 body.dark-mode .tag-filter-option[aria-pressed="true"] { border-color: #b9dc8c; background: #b9dc8c; color: #153f34; }

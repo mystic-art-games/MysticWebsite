@@ -907,6 +907,14 @@ function clearTagFilters(groupId) {
   for (const button of $(`#${groupId}`).querySelectorAll('.tag-filter-option')) button.setAttribute('aria-pressed', 'false');
 }
 
+function clearCardFilters(prefix) {
+  clearFilterTiles(`${prefix}-filter-type`);
+  clearFilterTiles(`${prefix}-filter-terrain`);
+  clearTagFilters(`${prefix}-filter-tags`);
+  $(`#${prefix}-filter-status`).value = '';
+  $(`#${prefix}-filter-author`).value = '';
+}
+
 function renderTagFilters(groupId, cards, render) {
   const options = $(`#${groupId} .tag-filter-options`);
   const selected = selectedTagFilters(groupId);
@@ -1749,11 +1757,7 @@ function scrollToDeckCardRow(cardId) {
     const list = $('#deck-cards');
     let row = [...list.children].find(item => item.dataset.cardId === cardId);
     if (!row) {
-      clearFilterTiles('deck-card-filter-type');
-      clearFilterTiles('deck-card-filter-terrain');
-      clearTagFilters('deck-card-filter-tags');
-      $('#deck-card-filter-status').value = '';
-      $('#deck-card-filter-author').value = '';
+      clearCardFilters('deck-card');
       renderDeckCards();
       row = [...list.children].find(item => item.dataset.cardId === cardId);
     }
@@ -2637,6 +2641,11 @@ initializeFilterTiles('card-filter-type', ['Entity', 'Event', 'Patron', 'Terrain
 initializeFilterTiles('card-filter-terrain', ['Symbiosis', 'Flow', 'Verdant', 'Radiance', 'none'], 'terrain', renderCardList);
 $('#card-filter-status').addEventListener('change', renderCardList);
 $('#card-filter-author').addEventListener('change', renderCardList);
+$('#card-clear-filters').addEventListener('click', () => {
+  $('#card-search').value = '';
+  clearCardFilters('card');
+  renderCardList();
+});
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') || $('#cards-view').hidden) return;
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
@@ -2680,6 +2689,10 @@ initializeFilterTiles('deck-card-filter-terrain', ['Symbiosis', 'Flow', 'Verdant
 $('#edit-card-tags').addEventListener('click', () => openCardField('tags'));
 $('#deck-card-filter-status').addEventListener('change', renderDeckCards);
 $('#deck-card-filter-author').addEventListener('change', renderDeckCards);
+$('#deck-card-clear-filters').addEventListener('click', () => {
+  clearCardFilters('deck-card');
+  renderDeckCards();
+});
 $('#new-card').addEventListener('click', async () => {
   if (!requireAccount()) return;
   const create = $('#new-card');
@@ -2694,11 +2707,7 @@ $('#new-card').addEventListener('click', async () => {
     });
     await reloadCollections();
     $('#card-search').value = '';
-    clearFilterTiles('card-filter-type');
-    $('#card-filter-status').value = '';
-    $('#card-filter-author').value = '';
-    clearFilterTiles('card-filter-terrain');
-    clearTagFilters('card-filter-tags');
+    clearCardFilters('card');
     selectCard(state.cards.find(card => card.id === created.id) || created);
     scrollToCardRow(created.id);
     status('Card created. Select it to edit.');
@@ -2973,11 +2982,7 @@ async function saveCardForm() {
     if (!state.card?.patron) await reloadCollections();
     if (isNewCard) {
       $('#card-search').value = '';
-      clearFilterTiles('card-filter-type');
-      $('#card-filter-status').value = '';
-      $('#card-filter-author').value = '';
-      clearFilterTiles('card-filter-terrain');
-      clearTagFilters('card-filter-tags');
+      clearCardFilters('card');
     }
     if (modalOpen) closeCardField();
     const savedCard = state.cards.find(item => item.id === card.id) || patronCards.find(item => item.id === card.id) || card;

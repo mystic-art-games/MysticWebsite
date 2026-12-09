@@ -25,10 +25,10 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-219">
+  <link rel="stylesheet" href="./style.css?v=helianthe-ui-220">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script type="module" src="./app.mjs?v=helianthe-ui-443"></script>
+  <script type="module" src="./app.mjs?v=helianthe-ui-444"></script>
 </head>
 <body>
   <script>document.body.classList.toggle('dark-mode', document.documentElement.classList.contains('dark-mode'));</script>
@@ -172,6 +172,7 @@
           <label class="filter-author-field"><span>Author</span><select id="card-filter-author"><option value="">All Authors</option></select></label>
         </div>
         <div id="card-filter-tags" class="tag-filter-group" role="group" aria-label="Filter by tags"><span class="filter-icon-label">Tags</span><div class="tag-filter-options"></div></div>
+        <button id="card-clear-filters" class="tag-filter-option clear-card-filters" type="button" aria-controls="card-list">Clear filters</button>
       </div>
       <div class="card-table-shell">
         <div class="list-table-head card-list-head" aria-hidden="true"><span></span><span>Card name</span><span>Status</span><span>Author</span></div>
@@ -247,6 +248,7 @@
             <label class="deck-patron-field">Patron<select name="patron_name" form="deck-form"></select></label>
           </div>
           <div id="deck-card-filter-tags" class="tag-filter-group" role="group" aria-label="Filter deck cards by tags"><span class="filter-icon-label">Tags</span><div class="tag-filter-options"></div></div>
+          <button id="deck-card-clear-filters" class="tag-filter-option clear-card-filters" type="button" aria-controls="deck-cards">Clear filters</button>
         </div>
       </div>
       <div class="deck-card-layout">
