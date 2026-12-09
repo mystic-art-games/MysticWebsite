@@ -153,6 +153,45 @@ function fontsReady() {
   ]);
 }
 
+function drawSetMark(ctx, card) {
+  const number = card.collector_number || '';
+  if (!card.card_set && !number) return;
+
+  ctx.save();
+  ctx.fillStyle = '#141d19';
+  ctx.strokeStyle = ctx.fillStyle;
+  ctx.lineWidth = 2;
+  ctx.font = '700 17px Nunito,Arial,sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  const right = 659;
+  const y = 999;
+  if (number) ctx.fillText(number, right, y);
+  const x = right - (number ? ctx.measureText(number).width + 16 : 8);
+  if (card.card_set === 'core') {
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    for (let ray = 0; ray < 8; ray++) {
+      const angle = ray * Math.PI / 4;
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      ctx.moveTo(x + dx * 6, y + dy * 6);
+      ctx.lineTo(x + dx * 9, y + dy * 9);
+    }
+    ctx.stroke();
+  } else if (card.card_set === 'deckbuilding-box') {
+    ctx.translate(x, y);
+    for (const angle of [-0.38, 0.38]) {
+      ctx.save();
+      ctx.rotate(angle);
+      ctx.strokeRect(-5, -8, 10, 16);
+      ctx.restore();
+    }
+    ctx.fillRect(-4, -7, 8, 14);
+  }
+  ctx.restore();
+}
+
 export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () => true, options = {}) {
   const type = card.card_type || card.type || 'Entity';
   const terrain = Object.hasOwn(terrainColors, card.terrain) ? card.terrain : null;
@@ -293,6 +332,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
     const authorBaseline = 973 + (authorMetrics.actualBoundingBoxAscent - authorMetrics.actualBoundingBoxDescent) / 2;
     ctx.fillText(card.author, 375, authorBaseline, terrain ? 470 : 340); ctx.restore();
   }
+  drawSetMark(ctx, card);
   ctx.restore();
   return { clipped: fitted.clipped };
 }

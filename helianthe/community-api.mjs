@@ -43,11 +43,15 @@ export function resolveLegacyCardAuthors(cards, profiles) {
 
 async function writeCardWithLegacyFallback(write, input) {
   let values = input;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 5; attempt++) {
     const response = await write(values);
     if (!response.error) return response;
     const message = response.error.message || '';
-    if (/author_ids/i.test(message) && Object.hasOwn(values, 'author_ids')) {
+    if (/\b(card_set|collector_number)\b/i.test(message) && Object.hasOwn(values, 'card_set')) {
+      if (values.card_set || values.collector_number) throw new Error('Apply the card sets database migration before saving set details.');
+      const { card_set, collector_number, ...legacyValues } = values;
+      values = legacyValues;
+    } else if (/author_ids/i.test(message) && Object.hasOwn(values, 'author_ids')) {
       const { author_ids, ...legacyValues } = values;
       values = legacyValues;
     } else if (/testing_status/i.test(message) && Object.hasOwn(values, 'testing_status')) {
@@ -96,6 +100,8 @@ export function cardInput(form) {
   const tags = normalizeCardTags(form.tags);
   return {
     title, card_type, terrain, testing_status, tags,
+    card_set: form.card_set || null,
+    collector_number: form.collector_number || null,
     effect: text(form.effect, 6000),
     author: text(form.author, 500),
     author_ids: Array.isArray(form.author_ids) ? form.author_ids : [],
@@ -181,8 +187,8 @@ export function createCommunityApi(client) {
     },
 
     async listCards() {
-      const columns = ['id', 'owner_id', 'source_path', 'title', 'polish_name', 'card_type', 'terrain', 'effect', 'author', 'author_ids', 'artwork_id', 'legacy_image_ref', 'testing_status', 'tags', 'updated_at'];
-      for (let attempt = 0; attempt < 4; attempt++) {
+      const columns = ['id', 'owner_id', 'source_path', 'title', 'polish_name', 'card_type', 'terrain', 'effect', 'author', 'author_ids', 'artwork_id', 'legacy_image_ref', 'testing_status', 'tags', 'card_set', 'collector_number', 'updated_at'];
+      for (let attempt = 0; attempt < 6; attempt++) {
         const response = await client.from('cards').select(columns.join(',')).order('title', { ascending: true });
         if (!response.error) return result(response).map(card => normalizeCardTerrain({
           tags: columns.includes('tags') ? card.tags : seedTagsForCard(card.title),
@@ -190,7 +196,7 @@ export function createCommunityApi(client) {
           legacy_author_ids: !columns.includes('author_ids'),
           legacy_tags: !columns.includes('tags'),
         }));
-        const missing = ['tags', 'testing_status', 'author_ids'].find(column => columns.includes(column) && new RegExp(`\\b${column}\\b`, 'i').test(response.error.message || ''));
+        const missing = ['tags', 'testing_status', 'author_ids', 'card_set', 'collector_number'].find(column => columns.includes(column) && new RegExp(`\\b${column}\\b`, 'i').test(response.error.message || ''));
         if (!missing) throw new Error(response.error.message || 'Could not load cards.');
         columns.splice(columns.indexOf(missing), 1);
       }

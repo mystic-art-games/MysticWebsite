@@ -1,8 +1,8 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
-import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=patron-sync-1';
-import { renderCard, drawFullArtCard, downloadCardPNG } from './card-renderer.mjs?v=play-card-density-7';
+import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-sets-1';
+import { renderCard, drawFullArtCard, downloadCardPNG } from './card-renderer.mjs?v=card-sets-1';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
-import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=patron-vision-thresholds-8';
+import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=card-sets-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=tags-3';
 import { createPlayView } from './play.mjs?v=play-321';
 
@@ -1138,6 +1138,7 @@ function navigateCardList(direction) {
 }
 
 function setCardFormEditable(canEdit) {
+  $('#edit-card-set').disabled = !canEdit;
   for (const field of $('#card-form').querySelectorAll('input,select,textarea,button')) field.disabled = !canEdit;
 }
 
@@ -1398,6 +1399,8 @@ function renderPreview() {
     title: form.elements.title.value,
     card_type: form.elements.card_type.value,
     terrain: form.elements.terrain.value,
+    card_set: form.elements.card_set.value,
+    collector_number: form.elements.collector_number.value,
     effect: form.elements.effect.value,
     author: state.card && !state.cardAuthorEdited ? cardAuthorText(state.card) : authorNames(selectedAuthorIds($('#card-author-options'))).join(', '),
   };
@@ -1443,12 +1446,13 @@ function openCardField(field) {
     type: form.elements.card_type.closest('label'),
     terrain: form.elements.terrain.closest('label'),
     status: form.elements.testing_status.closest('label'),
+    set: form.elements.card_set.closest('.two-cols'),
     artwork: $('#card-artwork').closest('label'),
     effect: form.elements.effect.closest('label'),
     tags: form.elements.tags.closest('label'),
     authors: $('#card-author-options').closest('fieldset'),
   };
-  const titles = { title: 'Edit title', type: 'Edit card type', terrain: 'Edit Terrain', status: 'Status', artwork: 'Choose artwork', effect: 'Edit effect', tags: 'Edit tags', authors: 'Edit Author' };
+  const titles = { title: 'Edit title', type: 'Edit card type', terrain: 'Edit Terrain', status: 'Status', set: 'Edit set and card number', artwork: 'Choose artwork', effect: 'Edit effect', tags: 'Edit tags', authors: 'Edit Author' };
   const source = sources[field];
   if (!source) return;
   cardFieldArtworkFile = null;
@@ -1542,6 +1546,7 @@ function cardFieldAt(event) {
   if (y < 200) return 'title';
   if (y < 640) return 'artwork';
   if (y < 940) return 'effect';
+  if (x >= 590 && y >= 980) return 'set';
   return 'authors';
 }
 
@@ -1556,6 +1561,7 @@ function selectCard(card, { openMobile = false } = {}) {
   $('#cards-view').classList.toggle('is-terrain-preview', terrainPreview);
   $('#card-canvas').tabIndex = terrainPreview ? -1 : 0;
   $('#card-canvas').setAttribute('aria-label', terrainPreview ? `${card.title} Terrain full art` : 'Card preview');
+  $('#edit-card-set').hidden = terrainPreview;
   $('#delete-card').hidden = terrainPreview || !state.user;
   $('#delete-card').disabled = !canDeleteCard(card);
   updateAddToDeckButtons(card);
@@ -1568,6 +1574,8 @@ function selectCard(card, { openMobile = false } = {}) {
   form.elements.terrain.value = card?.terrain || (card?.card_type === 'Event' ? '' : 'Symbiosis');
   form.elements.testing_status.value = card?.testing_status === 'ready' ? 'ready' : 'draft';
   form.elements.effect.value = card?.effect || '';
+  form.elements.card_set.value = card?.card_set || '';
+  form.elements.collector_number.value = card?.collector_number || '';
   form.elements.tags.value = cardTags(card).join(', ');
   renderCardTags(card);
   updateTestingStatusButton('#card-test-status', card);
@@ -2729,6 +2737,7 @@ document.addEventListener('keydown', event => {
   closeCardSearchSuggestions($('#deck-card-search'), $('#deck-card-search-suggestions'));
 });
 initializeCardFilters('deck-card', ['Entity', 'Event'], renderDeckCards);
+$('#edit-card-set').addEventListener('click', () => openCardField('set'));
 $('#edit-card-tags').addEventListener('click', () => openCardField('tags'));
 $('#deck-card-clear-filters').addEventListener('click', () => {
   clearCardFilters('deck-card');
@@ -2970,7 +2979,7 @@ async function saveCardForm() {
     const values = Object.fromEntries(new FormData(form));
     if (modalOpen) {
       for (const field of modalContent.querySelectorAll('[name]')) {
-        if (['title', 'card_type', 'terrain', 'effect', 'testing_status'].includes(field.name)) values[field.name] = field.value;
+        if (['title', 'card_type', 'terrain', 'effect', 'testing_status', 'card_set', 'collector_number'].includes(field.name)) values[field.name] = field.value;
       }
       if (modalContent.querySelector('.tag-picker')) values.tags = [...modalContent.querySelectorAll('input[name="card-tag"]:checked')].map(field => field.value);
     }
@@ -2993,9 +3002,12 @@ async function saveCardForm() {
       if (!sharedPatronOverrides) throw new Error('Shared Patron storage is unavailable. Try again after the database migration.');
       const patronId = state.card.id;
       const artwork = file ? await api.uploadArtwork(file) : null;
-      const { title, terrain, effect, tags, author_ids, author } = values;
+      const { title, terrain, effect, tags, author_ids, author, card_set, collector_number } = values;
       card = await saveSharedPatron(patronId, {
         title, terrain, effect, tags, author_ids, author, rules_revision: PATRON_RULES_REVISION,
+        ...((card_set || collector_number || state.card.card_set || state.card.collector_number) ? {
+          card_set: card_set || null, collector_number: collector_number || null,
+        } : {}),
         ...(artwork ? { artwork_id: artwork.id } : {}),
       });
       if (artwork) artworkUrlCache.set(artwork.id, URL.createObjectURL(file));

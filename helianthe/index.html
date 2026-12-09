@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="./style.css?v=helianthe-ui-228">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script type="module" src="./app.mjs?v=helianthe-ui-450"></script>
+  <script type="module" src="./app.mjs?v=helianthe-ui-451"></script>
 </head>
 <body>
   <script>document.body.classList.toggle('dark-mode', document.documentElement.classList.contains('dark-mode'));</script>
@@ -189,7 +189,7 @@
         <form id="card-form">
           <label class="card-direct-edit-field">Title<input name="title" required maxlength="200"></label>
           <div class="two-cols card-direct-edit-field"><label>Type<select name="card_type"><option>Entity</option><option>Event</option><option>Patron</option></select></label><label>Terrain<select name="terrain"><option value="">Nomads</option><option>Symbiosis</option><option>Flow</option><option>Verdant</option><option>Radiance</option></select></label></div>
-          <label class="card-direct-edit-field">Effect<textarea name="effect" rows="5" maxlength="6000"></textarea></label>
+          <div class="two-cols card-direct-edit-field"><label>Set<select name="card_set"><option value="">Unassigned</option><option value="core">Core</option><option value="deckbuilding-box">Deckbuilding Box</option></select></label><label>Card number<input name="collector_number" inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6"></label></div><textarea name="effect" rows="5" maxlength="6000"></textarea></label>
           <label class="card-direct-edit-field">Status<select name="testing_status"><option value="draft">Draft</option><option value="ready">Ready</option></select></label>
           <label class="card-direct-edit-field">Tags<input name="tags" type="hidden"></label>
         <fieldset class="author-picker card-direct-edit-field"><legend>Authors</legend><div id="card-author-options"></div></fieldset>
