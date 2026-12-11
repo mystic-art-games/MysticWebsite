@@ -1043,20 +1043,15 @@ body.dark-mode .card-list-item .card-testing-status.ready { border-color: #58a67
 .deck-card-row .card-list-title { font-size: .9rem; }
 .deck-card-row .card-list-owner { display: none; }
 .deck-card-row:hover { background: #eef3e8; }
-.deck-card-row.selected { background: #b6dcb9; border-bottom-color: #91bd98; }
-.deck-card-row.selected:hover { background: #acd6b1; }
 #cards-view #card-list .card-list-item.selected:focus-visible,
 #decks-view #deck-cards .deck-card-row.selected:focus-visible { outline: none; }
-body:not(.dark-mode) #decks-view .deck-card-row.selected { background: #b6dcb9 !important; border-bottom-color: transparent !important; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .58), 0 2px 8px rgba(34, 98, 49, .2) !important; }
 body.dark-mode .deck-card-row { border-bottom-color: #355947; background: transparent; }
 body.dark-mode .deck-card-row:hover { background: #204b3b; }
-body.dark-mode .deck-card-row.selected { border-bottom-color: #416853; background: #285944; }
 body.dark-mode .deck-patron-preview-shell { border: 0; background: transparent; box-shadow: none; }
 body.dark-mode .deck-summary-heading { color: #bfd1be; }
 body:not(.dark-mode) .deck-summary .deck-summary-types .deck-summary-item { color: #000; }
 body.dark-mode .deck-summary .deck-summary-types .deck-summary-item { color: #fff; }
 body.dark-mode .cards-summary .deck-summary-colors { border-top-color: rgba(226, 246, 235, .2); }
-body.dark-mode #decks-view .deck-card-row.selected { background: #285944 !important; border-bottom-color: transparent !important; box-shadow: inset 1px 1px 0 rgba(235, 255, 243, .24), 0 2px 8px rgba(0, 18, 12, .18) !important; }
 .deck-copy-controls { display: flex; grid-column: 4; align-items: center; justify-content: center; gap: .2rem; width: 5rem; }
 #decks-view .deck-copy-button { display: inline-flex; flex: 0 0 1.5rem; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; padding: 0; font-size: 1rem; font-weight: 700; line-height: 1; }
 .deck-copy-count { flex: 0 0 1rem; text-align: center; font-size: .9rem; }
@@ -1330,8 +1325,6 @@ body.dark-mode .patron-card h4 { color: #d5e6cf; }
 body.dark-mode .patron-card blockquote { border-left-color: #76a889; background: #0d2b23; color: #c7d9c4; }
 body.dark-mode .deck-cards { border-top-color: #416853; }
 body.dark-mode .deck-card-row:hover { background: #204b3b; box-shadow: inset 0 0 0 1px #416853; }
-body.dark-mode .deck-card-row.selected { background: #285944; box-shadow: inset 0 0 0 1px #76a889; }
-body.dark-mode .deck-card-row.selected:hover { background: #30634d; }
 body.dark-mode :is(.card-list-title, .deck-summary-item).terrain-symbiosis { color: #c18ad5; }
 body.dark-mode :is(.card-list-title, .deck-summary-item).terrain-flow { color: #83bfd1; }
 body.dark-mode :is(.card-list-title, .deck-summary-item).terrain-verdant { color: #8fc99a; }
@@ -1364,8 +1357,7 @@ body.dark-mode .favorite-card-menu {
 .mobile-menu-toggle,
 .mobile-menu-panel:has(.mobile-menu-open),
 .item-list button.selected,
-#decks-view #deck-list .deck-list-item.selected,
-.deck-card-row.selected {
+#decks-view #deck-list .deck-list-item.selected {
   border-color: rgba(73, 120, 94, .55);
   background: linear-gradient(145deg, rgba(255, 255, 255, .72), rgba(190, 218, 200, .4));
   background-image: none;
@@ -1376,8 +1368,7 @@ body.dark-mode .masthead nav button.active,
 body.dark-mode .mobile-menu-toggle,
 body.dark-mode .mobile-menu-panel:has(.mobile-menu-open),
 body.dark-mode .item-list button.selected,
-body.dark-mode #decks-view #deck-list .deck-list-item.selected,
-body.dark-mode .deck-card-row.selected {
+body.dark-mode #decks-view #deck-list .deck-list-item.selected {
   border-color: rgba(203, 234, 210, .48);
   background: linear-gradient(145deg, rgba(185, 220, 200, .24), rgba(65, 111, 88, .18));
   background-image: none;
@@ -1412,16 +1403,14 @@ body.dark-mode .masthead nav button:not(.active):hover:not(:disabled) {
   }
   .masthead nav.mobile-menu-open button.active,
   .item-list button.selected,
-  #decks-view #deck-list .deck-list-item.selected,
-  .deck-card-row.selected {
+  #decks-view #deck-list .deck-list-item.selected {
     border-color: rgba(73, 120, 94, .55);
     background: linear-gradient(145deg, rgba(255, 255, 255, .72), rgba(190, 218, 200, .4));
     box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .8), 0 2px 8px rgba(20, 49, 38, .1);
     backdrop-filter: blur(10px);
   }
   body.dark-mode .item-list button.selected,
-  body.dark-mode #decks-view #deck-list .deck-list-item.selected,
-  body.dark-mode .deck-card-row.selected {
+  body.dark-mode #decks-view #deck-list .deck-list-item.selected {
     border-color: rgba(203, 234, 210, .48);
     background: linear-gradient(145deg, rgba(185, 220, 200, .24), rgba(65, 111, 88, .18));
     box-shadow: inset 1px 1px 0 rgba(235, 255, 243, .24), 0 2px 8px rgba(0, 18, 12, .18);
@@ -1457,8 +1446,7 @@ body.dark-mode .mobile-menu-panel:has(.mobile-menu-open) {
 }
 body.dark-mode .masthead nav button.active,
 body.dark-mode .item-list button.selected,
-body.dark-mode #decks-view #deck-list .deck-list-item.selected,
-body.dark-mode .deck-card-row.selected {
+body.dark-mode #decks-view #deck-list .deck-list-item.selected {
   border-color: rgba(226, 246, 235, .34);
   background: var(--frame-gradient-dark);
   box-shadow: inset 1px 1px 0 rgba(235, 255, 243, .28), 0 2px 8px rgba(0, 18, 12, .22);
@@ -1525,8 +1513,7 @@ body.dark-mode .auth-modal-card,
 body.dark-mode .favorite-card-menu,
 body.dark-mode #decks-view.mobile-card-preview-open .deck-card-preview-shell,
 body.dark-mode .item-list button.selected:not(.card-list-item),
-body.dark-mode #decks-view #deck-list .deck-list-item.selected,
-body.dark-mode .deck-card-row.selected {
+body.dark-mode #decks-view #deck-list .deck-list-item.selected {
   border-color: #416853 !important;
   background: var(--frame-gradient-dark) !important;
   box-shadow: inset 1px 1px 0 rgba(235, 255, 243, .28), 0 8px 24px rgba(0, 18, 12, .28) !important;
@@ -2182,14 +2169,17 @@ button:is(#cancel-deck-edit, #play-cancel-name) {
 }
 
 #cards-view #card-list .card-list-item.selected,
-#cards-view #card-list .card-list-item.selected:hover:not(:disabled) {
+#cards-view #card-list .card-list-item.selected:hover:not(:disabled),
+#decks-view #deck-cards .deck-card-row.selected,
+#decks-view #deck-cards .deck-card-row.selected:hover {
   border: 1px solid var(--deck-glass-border);
   border-radius: 14px;
   background: var(--deck-glass-background);
   box-shadow: var(--deck-glass-shadow);
   backdrop-filter: blur(8px);
 }
-#cards-view #card-list .card-list-item.selected :is(.card-list-title, .card-list-owner) {
+#cards-view #card-list .card-list-item.selected :is(.card-list-title, .card-list-owner),
+#decks-view #deck-cards .deck-card-row.selected .card-list-title {
   color: light-dark(#000, #fff);
 }
 
