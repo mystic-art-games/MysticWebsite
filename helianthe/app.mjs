@@ -3197,7 +3197,24 @@ function initArtDecoScrollbars() {
   }
 }
 
+function alignDeckSummaryWithPreviews() {
+  const toolbar = $('#decks-view .deck-detail-toolbar');
+  const previews = ['.deck-card-preview-shell', '.deck-patron-preview-shell'].map(selector =>
+    [...$(selector).querySelectorAll('.card-terrain-aura, .deck-empty-preview')]
+  );
+  const observer = new ResizeObserver(() => {
+    const [leftCard, rightCard] = previews.map(elements =>
+      elements.map(element => element.getBoundingClientRect()).find(rect => rect.width > 0)
+    );
+    if (!leftCard || !rightCard) return;
+    toolbar.style.setProperty('--deck-preview-span', (rightCard.right - leftCard.left) + 'px');
+    toolbar.style.setProperty('--deck-preview-right-inset', (toolbar.getBoundingClientRect().right - rightCard.right) + 'px');
+  });
+  for (const element of [toolbar, ...previews.flat()]) observer.observe(element);
+}
+
 initArtDecoScrollbars();
+alignDeckSummaryWithPreviews();
 
 client.auth.onAuthStateChange((event, session) => {
   if (event === 'SIGNED_OUT') void loadPublicWorkspace();

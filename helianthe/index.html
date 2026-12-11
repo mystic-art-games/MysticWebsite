@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-283">
+  <link rel="stylesheet" href="./style.css?v=helianthe-ui-284">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-ui-472').catch(error => {
+    import('./app.mjs?v=helianthe-ui-473').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -246,7 +246,9 @@
             </div>
           </div>
           <p id="deck-download-status" role="status" hidden></p>
-          <section id="deck-summary" class="deck-summary" aria-label="Deck card summary"></section>
+          <div class="deck-summary-slot">
+            <section id="deck-summary" class="deck-summary" aria-label="Deck card summary"></section>
+          </div>
       </div>
       <div class="deck-card-layout">
         <section class="deck-card-table" aria-label="Cards in this deck">
