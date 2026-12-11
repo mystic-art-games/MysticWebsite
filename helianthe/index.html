@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-278">
+  <link rel="stylesheet" href="./style.css?v=helianthe-ui-279">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-ui-470').catch(error => {
+    import('./app.mjs?v=helianthe-ui-471').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -243,28 +243,28 @@
           </div>
           <section id="deck-summary" class="deck-summary" aria-label="Deck card summary"></section>
       </div>
-      <div class="deck-card-filters-row">
-      <div class="card-filters" aria-label="Filter cards in this deck">
-        <button id="deck-card-filter-trigger" class="filter-trigger" type="button" popovertarget="deck-card-filter-menu" aria-expanded="false" aria-controls="deck-card-filter-menu">Filters</button>
-        <div id="deck-card-active-filters" class="active-card-filters" role="group" aria-label="Active filters"></div>
-        <button id="deck-card-clear-filters" class="clear-card-filters" type="button" aria-controls="deck-cards">Clear filters</button>
-        <div id="deck-card-filter-menu" class="filter-menu" popover="auto">
-          <div class="filter-menu-options">
-            <div class="filter-group" role="group" aria-label="Type"><span>Type</span><div id="deck-card-filter-type" class="filter-options"></div></div>
-            <div class="filter-group" role="group" aria-label="Terrain"><span>Terrain</span><div id="deck-card-filter-terrain" class="filter-options"></div></div>
-            <div class="filter-group" role="group" aria-label="Status"><span>Status</span><div id="deck-card-filter-status" class="filter-options"></div></div>
-            <div class="filter-group" role="group" aria-label="Author"><span>Author</span><div id="deck-card-filter-author" class="filter-options"></div></div>
-            <div class="filter-group" role="group" aria-label="Tags"><span>Tags</span><div id="deck-card-filter-tags" class="filter-options"></div></div>
-          </div>
-        </div>
-      </div>
-        <div class="deck-card-search-field">
-          <input id="deck-card-search" type="search" placeholder="Search for a card by name to add it to this deck…" aria-label="Search for a card by name to add it to this deck" aria-controls="deck-card-search-suggestions" aria-expanded="false" autocomplete="off">
-          <div id="deck-card-search-suggestions" class="card-search-suggestions" role="listbox" hidden></div>
-        </div>
-      </div>
       <div class="deck-card-layout">
         <section class="deck-card-table" aria-label="Cards in this deck">
+          <div class="deck-card-filters-row">
+            <div class="card-filters" aria-label="Filter cards in this deck">
+              <button id="deck-card-filter-trigger" class="filter-trigger" type="button" popovertarget="deck-card-filter-menu" aria-expanded="false" aria-controls="deck-card-filter-menu">Filters</button>
+              <div id="deck-card-active-filters" class="active-card-filters" role="group" aria-label="Active filters"></div>
+              <button id="deck-card-clear-filters" class="clear-card-filters" type="button" aria-controls="deck-cards">Clear filters</button>
+              <div id="deck-card-filter-menu" class="filter-menu" popover="auto">
+                <div class="filter-menu-options">
+                  <div class="deck-card-search-field">
+                    <input id="deck-card-search" type="search" placeholder="Search for a card by name to add it to this deck…" aria-label="Search for a card by name to add it to this deck" aria-controls="deck-card-search-suggestions" aria-expanded="false" autocomplete="off">
+                    <div id="deck-card-search-suggestions" class="card-search-suggestions" role="listbox" hidden></div>
+                  </div>
+                  <div class="filter-group" role="group" aria-label="Type"><span>Type</span><div id="deck-card-filter-type" class="filter-options"></div></div>
+                  <div class="filter-group" role="group" aria-label="Terrain"><span>Terrain</span><div id="deck-card-filter-terrain" class="filter-options"></div></div>
+                  <div class="filter-group" role="group" aria-label="Status"><span>Status</span><div id="deck-card-filter-status" class="filter-options"></div></div>
+                  <div class="filter-group" role="group" aria-label="Author"><span>Author</span><div id="deck-card-filter-author" class="filter-options"></div></div>
+                  <div class="filter-group" role="group" aria-label="Tags"><span>Tags</span><div id="deck-card-filter-tags" class="filter-options"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="deck-card-table-shell">
             <div class="list-table-head deck-card-list-head" aria-hidden="true"><span></span><span>Card name</span><span>Status</span><span>Copies</span></div>
             <div id="deck-cards" class="deck-cards"></div>
@@ -281,7 +281,6 @@
           <div id="deck-patron-preview-note" class="deck-empty-preview">Select a Patron to preview it.</div>
           <div class="card-preview-actions deck-preview-actions"><button id="patron-add-to-deck" class="add-to-deck-button action-add-save" type="button" aria-label="Add to Deck" title="Add to Deck" disabled hidden></button><button id="patron-edit-card" class="edit-card-button action-add-save" type="button" aria-label="Edit Card" title="Edit Card" disabled hidden></button><button id="patron-download-png" class="download-png-button" type="button" aria-label="Download PNG" title="Download PNG" disabled>Download PNG</button><button id="patron-delete-card" class="delete-card-button danger-button action-delete" type="button" aria-label="Delete Card" title="Delete Card" disabled hidden>Delete Card</button></div>
         </section>
-        <p id="deck-preview-edit-hint" class="deck-preview-edit-hint deck-shared-edit-hint" hidden>Click the card to edit it.</p>
       </div>
     </section>
   </main>
