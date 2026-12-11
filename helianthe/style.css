@@ -686,7 +686,7 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 #cards-view .card-list-head, #cards-view #card-list .card-list-item { grid-template-columns: 3.5rem minmax(0, 1fr) 5.7rem 7rem; }
 .card-list-head span:last-child, .deck-list-head span:last-child { text-align: right; }
 .deck-list-head span:last-child { text-align: left; }
-.deck-card-list-head { grid-template-columns: 3.5rem minmax(0, 1fr) 5.6rem 5rem; margin: .8rem calc(24px + 2.5rem + .3rem) .3rem .3rem; min-height: 1.15rem; line-height: 1.15; }
+.deck-card-list-head { grid-template-columns: 3.5rem minmax(0, 1fr) 5.6rem 5rem; margin: .8rem calc(24px + 2.5rem + .3rem) .15rem .3rem; }
 .deck-card-list-head span:nth-child(3), .deck-card-list-head span:last-child { justify-self: stretch; text-align: center; }
 .deck-list-head { grid-template-columns: minmax(0, 1fr) 7rem; }
 .deck-list-head { margin-bottom: .15rem; }
@@ -729,7 +729,9 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 #cards-view .card-table-shell > .art-scroll-wrap { flex: 1 1 auto; min-height: 0; overflow: visible; }
 #cards-view .card-table-shell > .art-scroll-wrap > .art-scroll-rail { transform: translateX(-.2rem); }
 #cards-view .card-table-shell .art-scroll-wrap > #card-list { height: 100%; min-height: 0; padding-bottom: .7rem; box-sizing: border-box; overflow-y: auto; }
-#cards-view #card-list .card-list-item { min-height: 2.25rem; padding: .22rem .3rem; border: 0; border-bottom: 1px solid #e0e5dc; border-radius: 10px; background: transparent; }
+#cards-view #card-list .card-list-item,
+.deck-card-row { min-height: 2.25rem; padding: .22rem .3rem; }
+#cards-view #card-list .card-list-item { border: 0; border-bottom: 1px solid #e0e5dc; border-radius: 10px; background: transparent; }
 #cards-view #card-list .card-list-item:last-child { border-bottom-color: transparent; }
 #cards-view #card-list .card-list-item:hover:not(:disabled) { background: #eef3e8; }
 #cards-view #card-list .card-type-icon { width: 1.65rem; height: 1.65rem; }
@@ -1035,7 +1037,7 @@ body.dark-mode .card-list-item .card-testing-status.ready { border-color: #58a67
 }
 .checkbox-line input { width: 1.1rem; height: 1.1rem; }
 .deck-cards { display: flex; flex-direction: column; gap: 0; max-height: 480px; overflow: auto; border-top: 0; }
-.deck-card-row { flex: 0 0 auto; grid-template-columns: 3.5rem minmax(0, 1fr) 5.6rem 5rem; min-height: 2.55rem; padding: .22rem .3rem; border: 0; border-bottom: 0; border-radius: 10px; background: transparent; cursor: pointer; transition: none; }
+.deck-card-row { flex: 0 0 auto; grid-template-columns: 3.5rem minmax(0, 1fr) 5.6rem 5rem; border: 0; border-bottom: 0; border-radius: 10px; background: transparent; cursor: pointer; transition: none; }
 .deck-card-row:last-child { border-bottom-color: transparent; }
 .deck-card-row .card-type-icon { width: 1.65rem; height: 1.65rem; }
 .deck-card-row .card-list-title { font-size: .9rem; }
