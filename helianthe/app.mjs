@@ -736,7 +736,13 @@ function button(label, action, className = '') {
 
 const TAB_NAMES = ['about', 'rules', 'factions', 'glossary', 'ideas', 'cards', 'decks', 'play', 'profiles'];
 const ABOUT_TAB_NAMES = ['about', 'rules', 'factions', 'glossary', 'ideas'];
+function requestedDeckId() {
+  const hash = window.location.hash;
+  return hash.startsWith('#decks?') ? new URLSearchParams(hash.slice('#decks?'.length)).get('deck') : null;
+}
+
 function requestedTab() {
+  if (requestedDeckId()) return 'decks';
   const name = window.location.hash.slice(1).toLowerCase() || (new URL(location.href).searchParams.has('room') ? 'play' : 'about');
   if (name === 'patrons') return 'cards';
   if (name === 'rules-glossary') return 'glossary';
@@ -746,7 +752,7 @@ function requestedTab() {
 function showTab(name, { updateUrl = true } = {}) {
   if (!TAB_NAMES.includes(name)) name = 'about';
   document.querySelector('.filter-menu:popover-open')?.hidePopover();
-  if (name === 'decks' && state.deck) void selectDeck(null);
+  if (updateUrl && name === 'decks' && state.deck) void selectDeck(null, { updateUrl: false });
   closeMobileMenu();
   if (name !== 'decks') closeDeckCardPreview();
   for (const tab of TAB_NAMES) {
@@ -1953,7 +1959,19 @@ async function showDeckCardPreview(card) {
   deleteButton.disabled = !canDeleteCard(card);
 }
 
-async function selectDeck(deck) {
+function selectDeckFromUrl({ updateUrl = true } = {}) {
+  const deckId = requestedDeckId();
+  const deck = state.decks.find(item => String(item.id) === deckId) || null;
+  return selectDeck(deck, { updateUrl });
+}
+
+let deckSelectionVersion = 0;
+async function selectDeck(deck, { updateUrl = true } = {}) {
+  const version = ++deckSelectionVersion;
+  if (updateUrl && requestedTab() === 'decks') {
+    const hash = deck ? '#decks?' + new URLSearchParams({ deck: deck.id }) : '#decks';
+    if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
+  }
   $('#deck-card-filter-menu:popover-open')?.hidePopover();
   state.deck = deck;
   $('#deck-download-status').hidden = true;
@@ -1968,6 +1986,7 @@ async function selectDeck(deck) {
   $('#duplicate-deck').disabled = !deck || !state.user;
   $('#delete-deck').disabled = !canDelete;
   await showDeckCardPreview(null);
+  if (version !== deckSelectionVersion) return;
   const form = $('#deck-form');
   form.reset();
   form.elements.name.value = deck?.name || '';
@@ -1986,7 +2005,7 @@ async function selectDeck(deck) {
   $('#duplicate-deck').disabled = !deck || !state.user;
   $('#delete-deck').disabled = !deck || !state.user || (!mine && !state.isAdmin);
   const deckCards = deck ? await api.listDeckCards(deck.id) : [];
-  if (deck && state.deck?.id !== deck.id) return;
+  if (version !== deckSelectionVersion) return;
   state.deckCards = deckCards;
   const firstDeckCard = state.cards.find(card => state.deckCards.some(item => item.card_id === card.id && item.copies > 0));
   if (firstDeckCard) await showDeckCardPreview(firstDeckCard);
@@ -2323,9 +2342,9 @@ async function loadWorkspace() {
     $('#tabs').hidden = false;
     $('#sign-in').hidden = true;
     $('#sign-out').hidden = false;
-    showTab(requestedTab());
+    showTab(requestedTab(), { updateUrl: !requestedDeckId() });
     selectCard(state.cards[0] || patronCards[0]);
-    await selectDeck(null);
+    await selectDeckFromUrl();
     const profile = state.profiles.find(profile => profile.id === user.id) || state.profiles[0];
     selectProfile(profile);
     renderAccountButton(profile);
@@ -2369,9 +2388,9 @@ async function loadPublicWorkspace() {
     $('#sign-out').hidden = true;
     $('#account-name').hidden = true;
     selectCard(state.cards[0] || patronCards[0]);
-    await selectDeck(null);
     if (state.profiles[0]) selectProfile(state.profiles[0]);
-    showTab(requestedTab());
+    showTab(requestedTab(), { updateUrl: !requestedDeckId() });
+    await selectDeckFromUrl();
     status('Browsing publicly. Sign in to create cards and decks.');
   } catch (cause) {
     console.error(cause);
@@ -2571,7 +2590,13 @@ for (const button of document.querySelectorAll('[data-scroll-target]')) {
     target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 }
-window.addEventListener('hashchange', () => showTab(requestedTab(), { updateUrl: false }));
+window.addEventListener('hashchange', () => {
+  const tab = requestedTab();
+  showTab(tab, { updateUrl: false });
+  if (tab === 'decks') {
+    void selectDeckFromUrl({ updateUrl: false }).catch(error => status(error.message, true));
+  }
+});
 $('#mobile-menu-toggle').addEventListener('click', () => {
   const menu = $('#tabs');
   const toggle = $('#mobile-menu-toggle');
