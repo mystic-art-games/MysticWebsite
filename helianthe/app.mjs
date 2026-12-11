@@ -2115,6 +2115,9 @@ function openDeckEdit() {
   if (!canEditDeck(state.deck)) return;
   const form = $('#deck-form');
   form.elements.name.value = state.deck.name;
+  const patronSelect = form.elements.patron_name;
+  patronSelect.value = patronByName(state.deck.patron_name)?.name || DEFAULT_PATRON_NAME;
+  syncPatronPicker(patronSelect);
   renderDeckAuthorSelect(state.deck.author_ids?.[0] || state.deck.owner_id);
   $('#deck-cover').value = '';
   showDeckCoverStatus();
@@ -2136,20 +2139,28 @@ async function saveDeckEdit() {
   const file = input.files?.[0];
   const stopLoading = setButtonLoading(button, file ? 'Uploading…' : 'Saving…');
   const selectedDeck = state.deck;
+  const values = deckFormValues();
   input.disabled = true;
   let artwork = null;
   const previousArtworkId = selectedDeck.cover_artwork_id || null;
   try {
     await deckSaveQueue.catch(() => {});
     if (file) artwork = await api.uploadArtwork(await compressedArtwork(file));
-    const saved = await api.saveDeck(state.user.id, selectedDeck.id, { ...deckFormValues(), cover_artwork_id: artwork?.id || previousArtworkId }, state.isAdmin);
+    const saved = await api.saveDeck(state.user.id, selectedDeck.id, { ...values, cover_artwork_id: artwork?.id || previousArtworkId }, state.isAdmin);
+    rememberDeckPatron(saved.id, saved.patron_name);
     state.decks = state.decks.map(deck => deck.id === saved.id ? saved : deck);
     if (state.deck?.id === saved.id) {
       state.deck = saved;
       updateDeckUrl(saved);
+      renderDeckHeader();
+      renderDeckSummary();
+      if (saved.patron_name !== selectedDeck.patron_name) {
+        void renderDeckPatron(patronByName(saved.patron_name), { clearPrevious: true });
+      }
     }
     renderDeckList();
-    renderDeckHeader();
+    if (state.profile) selectProfile(state.profiles.find(profile => profile.id === state.profile.id) || null);
+    play.refreshCollections();
     if (artwork && previousArtworkId && previousArtworkId !== artwork.id) await api.deleteArtwork(previousArtworkId).catch(console.error);
     closeDeckEdit();
   } catch (cause) {
@@ -2163,36 +2174,6 @@ async function saveDeckEdit() {
     button.disabled = !canEditDeck(state.deck);
     stopLoading();
   }
-}
-
-async function autosaveDeck() {
-  if (!state.user) return;
-  const values = deckFormValues();
-  const saved = state.deck
-    ? await api.saveDeck(state.user.id, state.deck.id, values, state.isAdmin)
-    : await api.createDeck(state.user.id, values);
-  rememberDeckPatron(saved.id, values.patron_name);
-  if (!state.deck) {
-    state.decks = [saved, ...state.decks.filter(deck => deck.id !== saved.id)];
-    renderDeckList();
-  }
-  await reloadCollections();
-  await selectDeck(state.decks.find(item => item.id === saved.id) || saved);
-  status('Deck saved.');
-}
-
-function queueDeckSave() {
-  if (state.deck) {
-    const updatedDeck = { ...state.deck, ...deckFormValues() };
-    rememberDeckPatron(updatedDeck.id, updatedDeck.patron_name);
-    state.deck = updatedDeck;
-    state.decks = state.decks.map(deck => deck.id === updatedDeck.id ? updatedDeck : deck);
-    renderDeckList();
-    renderDeckHeader();
-    if (state.profile) selectProfile(state.profiles.find(profile => profile.id === state.profile.id) || null);
-  }
-  deckSaveQueue = deckSaveQueue.catch(() => {}).then(autosaveDeck);
-  return deckSaveQueue;
 }
 
 function renderProfileList() {
@@ -3091,11 +3072,7 @@ $('#confirm-delete-deck').addEventListener('click', async () => {
     button.disabled = !state.deck || !state.user || (!canEditDeck(state.deck) && !state.isAdmin);
   }
 });
-$('#deck-form').elements.patron_name.addEventListener('change', event => {
-  syncPatronPicker(event.target);
-  void renderDeckPatron(patronByName(event.target.value));
-  void queueDeckSave().catch(cause => status(cause.message, true));
-});
+$('#deck-form').elements.patron_name.addEventListener('change', event => syncPatronPicker(event.target));
 $('#deck-cover').addEventListener('change', event => showDeckCoverStatus(event.target.files?.[0]?.name || ''));
 $('#deck-cover-button').addEventListener('click', () => $('#deck-cover').click());
 $('#deck-form').addEventListener('submit', event => { event.preventDefault(); void saveDeckEdit(); });
