@@ -1531,7 +1531,6 @@ body.dark-mode .auth-modal-card,
 body.dark-mode .favorite-card-menu,
 body.dark-mode #decks-view.mobile-card-preview-open .deck-card-preview-shell,
 body.dark-mode .item-list button.selected,
-body.dark-mode #cards-view #card-list .card-list-item.selected,
 body.dark-mode #decks-view #deck-list .deck-list-item.selected,
 body.dark-mode .deck-card-row.selected {
   border-color: #416853 !important;
@@ -1546,15 +1545,12 @@ body.dark-mode .patrons-workspace {
   backdrop-filter: none;
 }
 
-body:not(.dark-mode) #cards-view #card-list .card-list-item.selected,
 body:not(.dark-mode) #decks-view #deck-list .deck-list-item.selected {
   border-bottom-color: transparent !important;
   background: #acd6b1 !important;
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .58), 0 2px 8px rgba(34, 98, 49, .2) !important;
 }
-body:not(.dark-mode) #cards-view #card-list .card-list-item.selected .card-list-owner,
 body:not(.dark-mode) #decks-view #deck-list .deck-list-item.selected .deck-list-owner { color: #15241d; }
-body.dark-mode #cards-view #card-list .card-list-item.selected .card-list-owner,
 body.dark-mode #decks-view #deck-list .deck-list-item.selected .deck-list-owner { color: #fff; }
 body:not(.dark-mode) #new-card,
 body:not(.dark-mode) #new-card:hover:not(:disabled),
@@ -2191,6 +2187,14 @@ button:is(#cancel-deck-edit, #play-cancel-name) {
   color: #fff !important;
 }
 
+#cards-view #card-list .card-list-item.selected {
+  border: 1px solid var(--deck-glass-border);
+}
+#cards-view #card-list .card-list-item.selected :is(.card-list-title, .card-list-owner) {
+  color: #fff;
+}
+
+#cards-view #card-list .card-list-item.selected,
 #play-game .play-menu-toggle,
 body button:is(.action-add-save, .action-cancel, .action-choose, .download-png-button):not(.action-delete),
 body :is(#sign-out, #edit-deck, #duplicate-deck, #download-all-cards, #download-png, #profile-new-deck, #auth-mode-toggle, #cancel-delete-card, #cancel-delete-deck, #cancel-deck-edit, #play-cancel-name, #back-to-decks),
