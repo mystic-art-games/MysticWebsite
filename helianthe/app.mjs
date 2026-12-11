@@ -1152,7 +1152,9 @@ function canEditCard(card) {
 }
 
 function canDeleteCard(card) {
-  return Boolean(card && !card.fullArtTerrain && state.user && (state.isAdmin || (!card.patron && card.owner_id === state.user.id)));
+  if (!card || card.fullArtTerrain || !state.user) return false;
+  const authorIds = card.author_ids?.length ? card.author_ids : initialCardAuthorIds(card);
+  return authorIds.includes(state.user.id) && (state.isAdmin || (!card.patron && card.owner_id === state.user.id));
 }
 
 function closeCardEditDenied() {
@@ -1520,8 +1522,9 @@ function selectCard(card, { openMobile = false } = {}) {
   $('#card-canvas').tabIndex = terrainPreview ? -1 : 0;
   $('#card-canvas').setAttribute('aria-label', terrainPreview ? `${card.title} Terrain full art` : 'Card preview');
   updateEditCardButton('#edit-card', card);
-  $('#delete-card').hidden = terrainPreview || !state.user;
-  $('#delete-card').disabled = !canDeleteCard(card);
+  const deleteButton = $('#delete-card');
+  deleteButton.hidden = !canDeleteCard(card);
+  deleteButton.disabled = deleteButton.hidden;
   updateAddToDeckButtons(card);
   renderCardTags(card);
   $('#card-heading').textContent = card?.title || 'New card';
@@ -1903,6 +1906,7 @@ async function renderDeckPatron(patron, { clearPrevious = false } = {}) {
   const deleteButton = $('#patron-delete-card');
   const patronCard = patron ? patronCardByName(patron.name) : null;
   updateEditCardButton('#patron-edit-card', patronCard);
+  deleteButton.hidden = !canDeleteCard(patronCard);
   const keepExistingPreview = Boolean(patronCard && !clearPrevious && !shell.classList.contains('is-empty') && canvas.style.visibility !== 'hidden');
   updateAddToDeckButtons(null);
   const serial = ++state.deckPatronSerial;
@@ -1949,6 +1953,7 @@ async function showDeckCardPreview(card) {
   const downloadButton = $('#deck-download-png');
   const deleteButton = $('#deck-delete-card');
   updateEditCardButton('#deck-edit-card', card);
+  deleteButton.hidden = !canDeleteCard(card);
   const keepExistingPreview = Boolean(card && previousCard && canvas.style.visibility !== 'hidden');
   updateAddToDeckButtons(card);
   shell.classList.toggle('is-empty', !card);
@@ -2330,15 +2335,18 @@ async function applyPendingAvatar(user, profile) {
 function updateAuthenticatedControls() {
   void play.refreshIdentity();
   const signedIn = Boolean(state.user);
-  for (const id of ['new-card', 'new-deck', 'duplicate-deck', 'edit-deck', 'delete-deck', 'delete-card', 'deck-delete-card', 'patron-delete-card']) {
+  for (const id of ['new-card', 'new-deck', 'duplicate-deck', 'edit-deck', 'delete-deck']) {
     $(`#${id}`).hidden = !signedIn;
   }
   $('#card-edit-hint').hidden = !signedIn || Boolean(state.card?.fullArtTerrain);
-  $('#delete-card').hidden = !signedIn || Boolean(state.card?.fullArtTerrain);
+  const patronCard = patronCardByName(patronByName(state.deck?.patron_name)?.name);
+  $('#delete-card').hidden = !canDeleteCard(state.card);
+  $('#deck-delete-card').hidden = !canDeleteCard(state.deckPreviewCard);
+  $('#patron-delete-card').hidden = !canDeleteCard(patronCard);
   updatePatronImportButton();
   updateEditCardButton('#edit-card', state.card);
   updateEditCardButton('#deck-edit-card', state.deckPreviewCard);
-  updateEditCardButton('#patron-edit-card', patronCardByName(patronByName(state.deck?.patron_name)?.name));
+  updateEditCardButton('#patron-edit-card', patronCard);
 }
 
 async function loadWorkspace() {
@@ -2797,7 +2805,7 @@ for (const [buttonId, getCard] of [
 ]) {
   $(`#${buttonId}`).addEventListener('click', () => {
     const card = getCard();
-    if (!card || !state.user) return;
+    if (!canDeleteCard(card)) return;
     selectCard(card);
     $('#delete-card').click();
   });

@@ -532,7 +532,6 @@ body.dark-mode .patron-detail-panel::-webkit-scrollbar-thumb {
     height: calc(100% + var(--deck-table-top-offset, 0px));
     margin-block-start: calc(-1 * var(--deck-table-top-offset, 0px));
   }
-  #decks-view .deck-card-filters-row { margin-top: 0; }
   #decks-view .deck-card-layout { grid-template-rows: minmax(0, 1fr); }
   #decks-view .deck-card-preview-shell,
   #decks-view .deck-patron-preview-shell { height: 100%; min-height: 0; overflow: visible; container-type: size; justify-content: flex-end; }
