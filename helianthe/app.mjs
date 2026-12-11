@@ -736,13 +736,38 @@ function button(label, action, className = '') {
 
 const TAB_NAMES = ['about', 'rules', 'factions', 'glossary', 'ideas', 'cards', 'decks', 'play', 'profiles'];
 const ABOUT_TAB_NAMES = ['about', 'rules', 'factions', 'glossary', 'ideas'];
-function requestedDeckId() {
-  const hash = window.location.hash;
-  return hash.startsWith('#decks?') ? new URLSearchParams(hash.slice('#decks?'.length)).get('deck') : null;
+function requestedDeck() {
+  const url = new URL(window.location.href);
+  if (url.hash.startsWith('#decks?')) {
+    const id = new URLSearchParams(url.hash.slice('#decks?'.length)).get('deck');
+    return id ? { id } : null;
+  }
+  const name = url.searchParams.get('deck');
+  return !url.hash && name ? { name, id: url.searchParams.get('deckId') } : null;
+}
+
+function deckUrlName(deck) {
+  return deck.name.trim().replace(/\s+/g, '_') || 'Deck';
+}
+
+function updateDeckUrl(deck) {
+  if (requestedTab() !== 'decks') return;
+  const url = new URL(window.location.href);
+  url.searchParams.delete('deck');
+  url.searchParams.delete('deckId');
+  url.hash = deck ? '' : '#decks';
+  if (deck) {
+    const name = deckUrlName(deck);
+    url.searchParams.set('deck', name);
+    if (state.decks.some(item => item.id !== deck.id && deckUrlName(item) === name)) {
+      url.searchParams.set('deckId', deck.id);
+    }
+  }
+  if (url.href !== window.location.href) window.history.replaceState(null, '', url);
 }
 
 function requestedTab() {
-  if (requestedDeckId()) return 'decks';
+  if (requestedDeck()) return 'decks';
   const name = window.location.hash.slice(1).toLowerCase() || (new URL(location.href).searchParams.has('room') ? 'play' : 'about');
   if (name === 'patrons') return 'cards';
   if (name === 'rules-glossary') return 'glossary';
@@ -774,7 +799,13 @@ function showTab(name, { updateUrl = true } = {}) {
   }
   $('.about-content').scrollTop = 0;
   window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  if (updateUrl && window.location.hash !== `#${name}`) window.history.replaceState(null, '', `#${name}`);
+  if (updateUrl) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('deck');
+    url.searchParams.delete('deckId');
+    url.hash = name;
+    if (url.href !== window.location.href) window.history.replaceState(null, '', url);
+  }
   play.setVisible(name === 'play');
   if (name === 'ideas') void loadIdeas();
 }
@@ -1960,18 +1991,17 @@ async function showDeckCardPreview(card) {
 }
 
 function selectDeckFromUrl({ updateUrl = true } = {}) {
-  const deckId = requestedDeckId();
-  const deck = state.decks.find(item => String(item.id) === deckId) || null;
-  return selectDeck(deck, { updateUrl });
+  const route = requestedDeck();
+  const deck = route && state.decks.find(item => (
+    route.id ? String(item.id) === route.id : deckUrlName(item) === route.name
+  ));
+  return selectDeck(deck || null, { updateUrl });
 }
 
 let deckSelectionVersion = 0;
 async function selectDeck(deck, { updateUrl = true } = {}) {
   const version = ++deckSelectionVersion;
-  if (updateUrl && requestedTab() === 'decks') {
-    const hash = deck ? '#decks?' + new URLSearchParams({ deck: deck.id }) : '#decks';
-    if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
-  }
+  if (updateUrl) updateDeckUrl(deck);
   $('#deck-card-filter-menu:popover-open')?.hidePopover();
   state.deck = deck;
   $('#deck-download-status').hidden = true;
@@ -2095,8 +2125,11 @@ async function saveDeckEdit() {
     await deckSaveQueue.catch(() => {});
     if (file) artwork = await api.uploadArtwork(await compressedArtwork(file));
     const saved = await api.saveDeck(state.user.id, selectedDeck.id, { ...deckFormValues(), cover_artwork_id: artwork?.id || previousArtworkId }, state.isAdmin);
-    state.deck = saved;
     state.decks = state.decks.map(deck => deck.id === saved.id ? saved : deck);
+    if (state.deck?.id === saved.id) {
+      state.deck = saved;
+      updateDeckUrl(saved);
+    }
     renderDeckList();
     renderDeckHeader();
     if (artwork && previousArtworkId && previousArtworkId !== artwork.id) await api.deleteArtwork(previousArtworkId).catch(console.error);
@@ -2255,11 +2288,15 @@ function startRealtimeSync() {
     try {
       await reloadCollections();
       if (selectedDeckId && hasPendingDeckCopyChanges(selectedDeckId)) return;
-      if (!selectedDeckId) return;
+      if (!selectedDeckId || state.deck?.id !== selectedDeckId) return;
       const updatedDeck = state.decks.find(deck => deck.id === selectedDeckId);
-      if (!updatedDeck) { state.deck = null; renderDeckCards(); return; }
+      if (!updatedDeck) { await selectDeck(null); return; }
       state.deck = updatedDeck;
-      state.deckCards = await api.listDeckCards(updatedDeck.id);
+      updateDeckUrl(updatedDeck);
+      renderDeckHeader();
+      const deckCards = await api.listDeckCards(updatedDeck.id);
+      if (state.deck?.id !== selectedDeckId) return;
+      state.deckCards = deckCards;
       const previewCard = state.cards.find(card => card.id === selectedPreviewId);
       if (previewCard) await showDeckCardPreview(previewCard);
       else renderDeckCards();
@@ -2342,7 +2379,7 @@ async function loadWorkspace() {
     $('#tabs').hidden = false;
     $('#sign-in').hidden = true;
     $('#sign-out').hidden = false;
-    showTab(requestedTab(), { updateUrl: !requestedDeckId() });
+    showTab(requestedTab(), { updateUrl: !requestedDeck() });
     selectCard(state.cards[0] || patronCards[0]);
     await selectDeckFromUrl();
     const profile = state.profiles.find(profile => profile.id === user.id) || state.profiles[0];
@@ -2389,7 +2426,7 @@ async function loadPublicWorkspace() {
     $('#account-name').hidden = true;
     selectCard(state.cards[0] || patronCards[0]);
     if (state.profiles[0]) selectProfile(state.profiles[0]);
-    showTab(requestedTab(), { updateUrl: !requestedDeckId() });
+    showTab(requestedTab(), { updateUrl: !requestedDeck() });
     await selectDeckFromUrl();
     status('Browsing publicly. Sign in to create cards and decks.');
   } catch (cause) {
