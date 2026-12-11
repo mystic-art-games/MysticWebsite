@@ -761,11 +761,11 @@ function updateDeckUrl(deck) {
   const url = new URL(window.location.href);
   url.searchParams.delete('deck');
   url.searchParams.delete('deckId');
-  url.pathname = '/helianthe/';
-  url.hash = deck ? '' : '#decks';
+  url.pathname = '/helianthe/decks';
+  url.hash = '';
   if (deck) {
     const name = deckUrlName(deck);
-    url.pathname += 'decks/' + encodeURIComponent(name);
+    url.pathname += '/' + encodeURIComponent(name);
     if (state.decks.some(item => item.id !== deck.id && deckUrlName(item) === name)) {
       url.searchParams.set('deckId', deck.id);
     }
@@ -775,7 +775,10 @@ function updateDeckUrl(deck) {
 
 function requestedTab() {
   if (requestedDeck()) return 'decks';
-  const name = window.location.hash.slice(1).toLowerCase() || (new URL(location.href).searchParams.has('room') ? 'play' : 'about');
+  const url = new URL(window.location.href);
+  const legacyTab = url.hash.slice(1).toLowerCase();
+  const pathTab = url.pathname.match(/^\/helianthe\/([^/]+)\/?$/)?.[1];
+  const name = legacyTab || pathTab || (url.searchParams.has('room') ? 'play' : 'about');
   if (name === 'patrons') return 'cards';
   if (name === 'rules-glossary') return 'glossary';
   return TAB_NAMES.includes(name) ? name : 'about';
@@ -810,8 +813,8 @@ function showTab(name, { updateUrl = true } = {}) {
     const url = new URL(window.location.href);
     url.searchParams.delete('deck');
     url.searchParams.delete('deckId');
-    url.pathname = '/helianthe/';
-    url.hash = name;
+    url.pathname = '/helianthe/' + name;
+    url.hash = '';
     if (url.href !== window.location.href) window.history.replaceState(null, '', url);
   }
   play.setVisible(name === 'play');
@@ -2637,8 +2640,10 @@ for (const button of document.querySelectorAll('[data-scroll-target]')) {
 }
 window.addEventListener('hashchange', () => {
   const tab = requestedTab();
-  showTab(tab, { updateUrl: false });
-  if (tab === 'decks') {
+  const hash = window.location.hash.slice(1).toLowerCase();
+  const legacyTab = TAB_NAMES.includes(hash) || hash === 'patrons' || hash === 'rules-glossary';
+  showTab(tab, { updateUrl: legacyTab });
+  if (tab === 'decks' && !legacyTab) {
     void selectDeckFromUrl({ updateUrl: false }).catch(error => status(error.message, true));
   }
 });

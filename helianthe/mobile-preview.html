@@ -26,12 +26,14 @@
     const phone = document.querySelector('.phone');
     const screen = phone.querySelector('iframe');
     const dimensions = document.querySelector('#dimensions');
-    const tabs = new Set(['cards', 'decks', 'play', 'profiles', 'patrons', 'about', 'rules', 'factions', 'glossary']);
+    const tabs = new Set(['cards', 'decks', 'play', 'profiles', 'patrons', 'about', 'rules', 'factions', 'glossary', 'ideas']);
     const getTabHash = hash => tabs.has(hash.slice(1).toLowerCase()) ? `#${hash.slice(1).toLowerCase()}` : '';
     const initialHash = getTabHash(window.location.hash);
     if (initialHash) screen.src = `./${initialHash}`;
     screen.addEventListener('load', () => {
-      const iframeHash = getTabHash(screen.contentWindow.location.hash);
+      const iframeLocation = screen.contentWindow.location;
+      const pathTab = iframeLocation.pathname.split('/')[2];
+      const iframeHash = getTabHash(iframeLocation.hash) || (pathTab ? getTabHash('#' + pathTab) : '');
       if (iframeHash && window.location.hash !== iframeHash) window.history.replaceState(null, '', iframeHash);
     });
     window.addEventListener('hashchange', () => {

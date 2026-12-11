@@ -15,6 +15,13 @@
       } catch {
         // Leave the fallback page visible for malformed links.
       }
+    } else {
+      const tabPath = url.pathname.match(/^\/helianthe\/(about|rules|factions|glossary|ideas|cards|decks|play|profiles)\/?$/);
+      if (tabPath) {
+        url.pathname = '/helianthe/';
+        url.hash = tabPath[1];
+        window.location.replace(url);
+      }
     }
   </script>
 </head>
