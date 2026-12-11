@@ -1822,7 +1822,6 @@ function renderDeckCardSuggestions() {
     suggestions.append(cardSearchOption(card, () => {
       input.value = '';
       closeCardSearchSuggestions(input, suggestions);
-      $('#deck-card-filter-menu:popover-open')?.hidePopover();
       if (!mine) {
         selectDeckCardFromList(card);
         return;
