@@ -248,6 +248,7 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-c
 .deck-detail-author .author-person { white-space: normal; overflow-wrap: anywhere; }
 .deck-detail-patron { display: flex; align-items: center; gap: .3rem; min-width: 0; font-size: .85rem; }
 #deck-detail-patron-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deck-cover-field > .deck-cover-label { font-weight: 700; }
 #deck-cover { display: none; }
 #deck-cover-button { width: 100%; margin-top: .2rem; }
 .deck-cover-status { display: block; margin-top: .25rem; font-size: .75rem; line-height: 1.25; color: #315f4b; }
