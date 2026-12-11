@@ -568,7 +568,7 @@ body.dark-mode .profile-save-status.error { color: #ef9187; }
 #profile-new-deck:hover:not(:disabled) { background: #1d4939; }
 .card-filters { display: grid; margin-top: .65rem; }
 #cards-view > .sidebar > .card-filters { width: min(100%, 700px); margin-top: .65rem; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.deck-card-filters-row { display: grid; flex: 0 0 auto; gap: .45rem; width: calc(100% - 9px - var(--deck-table-rail-inset, 0px)); margin-top: .25rem; }
+.deck-card-filters-row { display: grid; flex: 0 0 auto; gap: .45rem; width: calc(100% - 9px - var(--deck-table-rail-inset, 0px)); margin-top: .55rem; }
 .deck-card-filters-row .card-filters { min-width: 0; margin-top: 0; }
 .card-search-field, .deck-card-search-field { position: relative; min-width: 0; }
 .card-search-field #card-search { margin-top: 0; }
