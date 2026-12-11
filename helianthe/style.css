@@ -2187,7 +2187,7 @@ body :is(.guide-index, .info-actions, .faction-footer, #play-game-effect-choice,
 body :is(#play-game-result-back, .play-archive-browser-close, .artwork-file-button),
 body :is(#profile-form, #card-field-modal) input[type=file]::file-selector-button {
   border-color: rgba(73, 120, 94, .55) !important;
-  background: linear-gradient(145deg, rgba(64, 112, 79, .92), rgba(52, 117, 90, .9) 52%, rgba(38, 88, 71, .88)) !important;
+  background: linear-gradient(90deg, #265847, #34755a 50%, #265847) !important;
   color: #fff !important;
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .5), 0 2px 8px rgba(34, 98, 49, .2) !important;
   font-weight: 400;
