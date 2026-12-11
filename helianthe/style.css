@@ -554,9 +554,9 @@ body.dark-mode .profile-save-status.error { color: #ef9187; }
 .deck-card-filters-row { display: grid; grid-template-columns: fit-content(18rem) minmax(0, 1fr); align-items: end; gap: .65rem; width: 100%; align-self: stretch; margin-top: .65rem; }
 .deck-card-filters-row .card-filters { min-width: 0; margin-top: 0; }
 .card-search-field, .deck-card-search-field { position: relative; min-width: 0; }
-.deck-card-search-field { width: min(100%, 460px); }
+.deck-card-search-field { align-self: start; width: min(100%, 460px); }
 .card-search-field #card-search { margin-top: 0; }
-.deck-card-filters-row #deck-card-search { width: 100%; min-width: 0; margin: .2rem 0 0; box-sizing: border-box; }
+.deck-card-filters-row #deck-card-search { width: 100%; height: 2rem; min-width: 0; margin: 0; padding-block: .3rem; box-sizing: border-box; }
 @media (max-width: 760px) { .deck-card-filters-row { grid-template-columns: minmax(0, 1fr); } }
 .card-search-suggestions { position: absolute; z-index: 30; top: calc(100% + .2rem); left: 0; right: 0; max-height: 16rem; overflow-y: auto; padding: .25rem; border: 1px solid #a4b6a5; border-radius: 10px; background: #fffefa; box-shadow: 0 8px 20px rgba(22, 55, 55, .18); }
 .card-search-suggestions, .favorite-card-menu { scrollbar-width: none; }
@@ -667,7 +667,7 @@ body.dark-mode :is(.filter-option[aria-pressed="true"], .filter-trigger[aria-exp
 body.dark-mode .filter-option.filter-terrain-option { color: var(--filter-terrain-dark); }
 body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"] { border-color: currentColor; background: #234b3c; }
 body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:not(:disabled) { background: #2f5b48; color: var(--filter-terrain-dark); }
-.cards-sidebar #card-search, .deck-card-filters-row #deck-card-search { height: 2.35rem; box-sizing: border-box; }
+.cards-sidebar #card-search { height: 2.35rem; box-sizing: border-box; }
 @media (max-width: 429px) {
   .card-filters { grid-template-columns: auto minmax(0, 1fr); }
   .clear-card-filters { grid-column: 1 / -1; justify-self: start; }
