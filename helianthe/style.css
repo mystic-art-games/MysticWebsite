@@ -238,12 +238,16 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar #back-to-decks 
 #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-colors { padding-top: .2rem; border-top: 1px solid rgba(73, 120, 94, .25); }
 #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-item { grid-row: auto; justify-self: start; font-size: .72rem; }
 body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-colors { border-top-color: rgba(226, 246, 235, .2); }
-.deck-detail-cover { display: block; flex: 0 0 96px; width: 96px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: #d9e5d7; }
+.deck-detail-cover-group { display: grid; justify-items: center; gap: .3rem; width: 96px; }
+.deck-detail-cover { display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px; background: #d9e5d7; }
 .deck-detail-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 #decks-view.deck-detail-open .deck-detail-title-group { display: flex; min-width: 0; flex-direction: column; justify-content: center; gap: .12rem; transform: translateY(-3px); }
 #deck-detail-name { min-width: 0; max-width: 260px; margin: 0; font-size: 1.45rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.deck-detail-author { display: flex; align-items: center; min-width: 0; font-size: .85rem; }
-.deck-detail-author .author-display { min-width: 0; }
+.deck-detail-author { min-width: 0; max-width: 100%; text-align: center; font-size: .75rem; }
+.deck-detail-author .author-display { justify-content: center; }
+.deck-detail-author .author-person { white-space: normal; overflow-wrap: anywhere; }
+.deck-detail-patron { display: flex; align-items: center; gap: .3rem; min-width: 0; font-size: .85rem; }
+#deck-detail-patron-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #deck-cover { display: none; }
 #deck-cover-button { width: 100%; margin-top: .2rem; }
 .deck-cover-status { display: block; margin-top: .25rem; font-size: .75rem; line-height: 1.25; color: #315f4b; }

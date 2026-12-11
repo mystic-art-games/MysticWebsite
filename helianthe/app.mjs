@@ -1625,6 +1625,13 @@ function renderDeckList() {
 function renderDeckHeader() {
   const deck = state.deck;
   $('#deck-detail-name').textContent = deck?.name || '';
+  const patron = deck && patronByName(deck.patron_name || DEFAULT_PATRON_NAME);
+  const patronDetail = $('#deck-detail-patron');
+  patronDetail.hidden = !patron;
+  patronDetail.className = patron
+    ? 'deck-detail-patron patron-picker-terrain-' + patronPickerTerrain(patron).toLowerCase()
+    : 'deck-detail-patron';
+  $('#deck-detail-patron-name').textContent = patron ? patronDisplayName(patron.name) : '';
   const author = $('#deck-detail-author');
   author.replaceChildren();
   if (deck) author.append(authorDisplayElement(deck.author_ids, deck.owner_id));
@@ -2181,6 +2188,7 @@ function queueDeckSave() {
     state.deck = updatedDeck;
     state.decks = state.decks.map(deck => deck.id === updatedDeck.id ? updatedDeck : deck);
     renderDeckList();
+    renderDeckHeader();
     if (state.profile) selectProfile(state.profiles.find(profile => profile.id === state.profile.id) || null);
   }
   deckSaveQueue = deckSaveQueue.catch(() => {}).then(autosaveDeck);
