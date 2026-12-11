@@ -1263,7 +1263,7 @@ body.dark-mode .masthead nav.mobile-menu-open button.active {
   .theme-control { top: calc(.55rem + env(safe-area-inset-top)); }
 }
 
-body.dark-mode { --dark-action-gradient: linear-gradient(145deg, rgba(47, 92, 64, .86), rgba(42, 94, 65, .84) 52%, rgba(28, 70, 52, .88)); color-scheme: dark; background: #102f27 url('./assets/site-background.jpg') center 60% / cover fixed no-repeat; color: #e5eee0; }
+body.dark-mode { --green-action-hover: 1.12; --dark-action-gradient: linear-gradient(145deg, rgba(47, 92, 64, .86), rgba(42, 94, 65, .84) 52%, rgba(28, 70, 52, .88)); color-scheme: dark; background: #102f27 url('./assets/site-background.jpg') center 60% / cover fixed no-repeat; color: #e5eee0; }
 body.dark-mode .panel,
 body.dark-mode .auth-panel,
 body.dark-mode .auth-modal-card { border-color: #416853; background: #12372c; box-shadow: 0 12px 34px rgba(0, 18, 12, .28); }
@@ -2181,9 +2181,11 @@ button:is(#cancel-deck-edit, #play-cancel-name) {
 }
 
 #play-game .play-menu-toggle,
-body:not(.dark-mode) button.action-add-save,
-body.dark-mode button.action-add-save,
-body.dark-mode #sign-out {
+body button:is(.action-add-save, .action-cancel, .action-choose, .download-png-button):not(.action-delete),
+body :is(#sign-out, #edit-deck, #duplicate-deck, #download-all-cards, #download-png, #profile-new-deck, #auth-mode-toggle, #cancel-delete-card, #cancel-delete-deck, #cancel-deck-edit, #play-cancel-name, #back-to-decks),
+body :is(.guide-index, .info-actions, .faction-footer, #play-game-effect-choice, #play-opening-choice-actions, .play-game-log-scroll) button,
+body :is(#play-game-result-back, .play-archive-browser-close, .artwork-file-button),
+body :is(#profile-form, #card-field-modal) input[type=file]::file-selector-button {
   border-color: rgba(73, 120, 94, .55) !important;
   background: linear-gradient(145deg, rgba(64, 112, 79, .92), rgba(52, 117, 90, .9) 52%, rgba(38, 88, 71, .88)) !important;
   color: #fff !important;
@@ -2191,12 +2193,17 @@ body.dark-mode #sign-out {
   font-weight: 400;
   transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
 }
-body.dark-mode :is(#sign-out, #cancel-deck-edit, #play-cancel-name) { border-color: rgba(226, 246, 235, .34) !important; background: var(--dark-action-gradient) !important; }
 #play-game .play-menu-toggle:hover,
 #play-game .play-table-menu[open] .play-menu-toggle,
-body:not(.dark-mode) button.action-add-save:hover:not(:disabled),
-body.dark-mode button.action-add-save:hover:not(:disabled),
-body.dark-mode #sign-out:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .65), 0 5px 12px rgba(34, 98, 49, .28) !important; }
+body button:is(.action-add-save, .action-cancel, .action-choose, .download-png-button):not(.action-delete):hover:not(:disabled),
+body :is(#sign-out, #edit-deck, #duplicate-deck, #download-all-cards, #download-png, #profile-new-deck, #auth-mode-toggle, #cancel-delete-card, #cancel-delete-deck, #cancel-deck-edit, #play-cancel-name, #back-to-decks):hover:not(:disabled),
+body :is(.guide-index, .info-actions, .faction-footer, #play-game-effect-choice, #play-opening-choice-actions, .play-game-log-scroll) button:hover:not(:disabled),
+body :is(#play-game-result-back, .play-archive-browser-close, .artwork-file-button):hover:not(:disabled),
+body :is(#profile-form, #card-field-modal) input[type=file]:not(:disabled)::file-selector-button:hover {
+  transform: translateY(-1px);
+  filter: brightness(var(--green-action-hover, 1.06)) !important;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .65), 0 5px 12px rgba(34, 98, 49, .28) !important;
+}
 
 body:not(.dark-mode) button.action-delete,
 body.dark-mode button.action-delete {
