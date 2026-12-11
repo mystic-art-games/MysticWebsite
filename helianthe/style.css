@@ -1051,7 +1051,7 @@ body.dark-mode .deck-card-row:hover { background: #204b3b; }
 body.dark-mode .deck-card-row.selected { border-bottom-color: #416853; background: #285944; }
 body.dark-mode .deck-patron-preview-shell { border: 0; background: transparent; box-shadow: none; }
 body.dark-mode .deck-summary-heading { color: #bfd1be; }
-body.dark-mode .deck-summary-item:not(.terrain-symbiosis):not(.terrain-flow):not(.terrain-verdant):not(.terrain-radiance):not(.terrain-event) { color: #e5eee0; }
+.deck-summary .deck-summary-types .deck-summary-item { color: #fff; }
 body.dark-mode .cards-summary .deck-summary-colors { border-top-color: rgba(226, 246, 235, .2); }
 body.dark-mode #decks-view .deck-card-row.selected { background: #285944 !important; border-bottom-color: transparent !important; box-shadow: inset 1px 1px 0 rgba(235, 255, 243, .24), 0 2px 8px rgba(0, 18, 12, .18) !important; }
 .deck-copy-controls { display: flex; grid-column: 4; align-items: center; justify-content: center; gap: .2rem; width: 5rem; }
