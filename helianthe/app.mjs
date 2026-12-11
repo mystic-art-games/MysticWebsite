@@ -1612,6 +1612,8 @@ function renderDeckList() {
 
 function renderDeckHeader() {
   const deck = state.deck;
+  const ownsDeck = Boolean(state.user && deck?.owner_id === state.user.id);
+  $('#download-all-cards').classList.toggle('is-compact', !ownsDeck);
   $('#deck-detail-name').textContent = deck?.name || '';
   const patron = deck && patronByName(deck.patron_name || DEFAULT_PATRON_NAME);
   const patronDetail = $('#deck-detail-patron');
