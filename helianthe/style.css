@@ -822,7 +822,19 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 #decks-view .is-empty .deck-empty-preview { display: grid; }
 body.dark-mode #decks-view .deck-empty-preview { border-color: rgba(226, 246, 235, .3); background: linear-gradient(145deg, rgba(220, 244, 226, .22), rgba(91, 143, 111, .16) 52%, rgba(28, 70, 52, .24)); color: #bfd1be; box-shadow: inset 1px 1px 0 rgba(235, 255, 243, .22), inset -1px -1px 0 rgba(5, 30, 21, .2), 0 10px 24px rgba(0, 18, 12, .24); }
 #decks-view #deck-card-canvas:focus-visible, #decks-view #deck-patron-canvas:focus-visible { outline: 3px solid #8da97e; outline-offset: 3px; }
-.deck-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); flex: 0 0 auto; width: calc(100% - 2.8rem); min-height: 3.5rem; align-self: flex-start; align-items: center; column-gap: 1.25rem; row-gap: .35rem; margin-top: 1rem; padding: .7rem 1rem; border: 1px solid rgba(73, 120, 94, .45); border-radius: 14px; background: linear-gradient(145deg, rgba(255, 255, 255, .68), rgba(210, 229, 216, .42)); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .72), 0 4px 14px rgba(10, 35, 27, .1); backdrop-filter: blur(8px); }
+:root {
+  --deck-glass-border: rgba(73, 120, 94, .45);
+  --deck-glass-background: linear-gradient(145deg, rgba(255, 255, 255, .68), rgba(210, 229, 216, .42));
+  --deck-glass-shadow: inset 1px 1px 0 rgba(255, 255, 255, .72), 0 4px 14px rgba(10, 35, 27, .1);
+  --deck-glass-text: #344d42;
+}
+body.dark-mode {
+  --deck-glass-border: rgba(226, 246, 235, .3);
+  --deck-glass-background: linear-gradient(145deg, rgba(185, 220, 200, .2), rgba(45, 88, 68, .18));
+  --deck-glass-shadow: inset 1px 1px 0 rgba(235, 255, 243, .2), 0 4px 14px rgba(0, 18, 12, .22);
+  --deck-glass-text: #e5eee0;
+}
+.deck-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); flex: 0 0 auto; width: calc(100% - 2.8rem); min-height: 3.5rem; align-self: flex-start; align-items: center; column-gap: 1.25rem; row-gap: .35rem; margin-top: 1rem; padding: .7rem 1rem; border: 1px solid var(--deck-glass-border); border-radius: 14px; background: var(--deck-glass-background); box-shadow: var(--deck-glass-shadow); backdrop-filter: blur(8px); }
 .deck-summary-group { display: contents; }
 .deck-summary-types .deck-summary-item { grid-row: 1; }
 .deck-summary-colors .deck-summary-item { grid-row: 2; }
@@ -1041,7 +1053,6 @@ body.dark-mode .deck-card-row { border-bottom-color: #355947; background: transp
 body.dark-mode .deck-card-row:hover { background: #204b3b; }
 body.dark-mode .deck-card-row.selected { border-bottom-color: #416853; background: #285944; }
 body.dark-mode .deck-patron-preview-shell { border: 0; background: transparent; box-shadow: none; }
-body.dark-mode .deck-summary { border-color: rgba(226, 246, 235, .3); background: linear-gradient(145deg, rgba(185, 220, 200, .2), rgba(45, 88, 68, .18)); box-shadow: inset 1px 1px 0 rgba(235, 255, 243, .2), 0 4px 14px rgba(0, 18, 12, .22); }
 body.dark-mode .deck-summary-heading { color: #bfd1be; }
 body.dark-mode .deck-summary-item:not(.terrain-symbiosis):not(.terrain-flow):not(.terrain-verdant):not(.terrain-radiance):not(.terrain-event) { color: #e5eee0; }
 body.dark-mode .cards-summary .deck-summary-colors { border-top-color: rgba(226, 246, 235, .2); }
@@ -2186,10 +2197,11 @@ body :is(#sign-out, #edit-deck, #duplicate-deck, #download-all-cards, #download-
 body :is(.guide-index, .info-actions, .faction-footer, #play-game-effect-choice, #play-opening-choice-actions, .play-game-log-scroll) button,
 body :is(#play-game-result-back, .play-archive-browser-close, .artwork-file-button),
 body :is(#profile-form, #card-field-modal) input[type=file]::file-selector-button {
-  border-color: rgba(73, 120, 94, .55) !important;
-  background: linear-gradient(145deg, #265847, #34755a 52%, #265847) !important;
-  color: #fff !important;
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .5), 0 2px 8px rgba(34, 98, 49, .2) !important;
+  border-color: var(--deck-glass-border) !important;
+  background: var(--deck-glass-background) !important;
+  color: var(--deck-glass-text) !important;
+  box-shadow: var(--deck-glass-shadow) !important;
+  backdrop-filter: blur(8px);
   font-weight: 400;
   transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
 }
@@ -2202,7 +2214,7 @@ body :is(#play-game-result-back, .play-archive-browser-close, .artwork-file-butt
 body :is(#profile-form, #card-field-modal) input[type=file]:not(:disabled)::file-selector-button:hover {
   transform: translateY(-1px);
   filter: brightness(var(--green-action-hover, 1.06)) !important;
-  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .65), 0 5px 12px rgba(34, 98, 49, .28) !important;
+  box-shadow: var(--deck-glass-shadow) !important;
 }
 
 body:not(.dark-mode) button.action-delete,
