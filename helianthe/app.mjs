@@ -1153,8 +1153,11 @@ function canEditCard(card) {
 
 function canDeleteCard(card) {
   if (!card || card.fullArtTerrain || !state.user) return false;
+  if (!card.patron && card.source_path) return false;
+  if (state.isAdmin) return true;
+  if (card.patron || card.owner_id !== state.user.id) return false;
   const authorIds = card.author_ids?.length ? card.author_ids : initialCardAuthorIds(card);
-  return authorIds.includes(state.user.id) && (state.isAdmin || (!card.patron && card.owner_id === state.user.id));
+  return authorIds.includes(state.user.id);
 }
 
 function closeCardEditDenied() {
@@ -1612,8 +1615,7 @@ function renderDeckList() {
 
 function renderDeckHeader() {
   const deck = state.deck;
-  const ownsDeck = Boolean(state.user && deck?.owner_id === state.user.id);
-  $('#download-all-cards').classList.toggle('is-compact', !ownsDeck);
+  $('#download-all-cards').classList.toggle('is-compact', !canEditDeck(deck));
   $('#deck-detail-name').textContent = deck?.name || '';
   const patron = deck && patronByName(deck.patron_name || DEFAULT_PATRON_NAME);
   const patronDetail = $('#deck-detail-patron');
