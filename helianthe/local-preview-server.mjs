@@ -36,7 +36,9 @@ const server = createServer(async (request, response) => {
   }
   try {
     const requestUrl = new URL(request.url || '/', `http://${request.headers.host || '127.0.0.1'}`);
-    let filePath = safePath(requestUrl.pathname);
+    const pathname = requestUrl.pathname;
+    const deckRoute = /^\/helianthe\/decks\/[^/]+\/?$/.test(pathname);
+    let filePath = safePath(deckRoute ? '/helianthe/index.html' : pathname);
     if (!filePath) { response.writeHead(403); response.end('Forbidden'); return; }
     try { if ((await stat(filePath)).isDirectory()) filePath = join(filePath, 'index.html'); }
     catch { response.writeHead(404); response.end('Not found'); return; }

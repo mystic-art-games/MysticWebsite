@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found</title>
+  <script>
+    const url = new URL(window.location.href);
+    const deckPath = url.pathname.match(/^\/helianthe\/decks\/([^/]+)\/?$/);
+    if (deckPath) {
+      try {
+        url.pathname = '/helianthe/';
+        url.searchParams.set('deck', decodeURIComponent(deckPath[1]));
+        window.location.replace(url);
+      } catch {
+        // Leave the fallback page visible for malformed links.
+      }
+    }
+  </script>
+</head>
+<body>
+  <h1>Page not found</h1>
+  <p><a href="/">Return to the homepage</a></p>
+</body>
+</html>

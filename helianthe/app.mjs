@@ -742,12 +742,18 @@ function requestedDeck() {
     const id = new URLSearchParams(url.hash.slice('#decks?'.length)).get('deck');
     return id ? { id } : null;
   }
-  const name = url.searchParams.get('deck');
+  const deckPath = url.pathname.match(/^\/helianthe\/decks\/([^/]+)\/?$/);
+  let name = url.searchParams.get('deck');
+  if (deckPath) {
+    try { name = decodeURIComponent(deckPath[1]); }
+    catch { return null; }
+  }
   return !url.hash && name ? { name, id: url.searchParams.get('deckId') } : null;
 }
 
 function deckUrlName(deck) {
-  return deck.name.trim().replace(/\s+/g, '_') || 'Deck';
+  const name = deck.name.trim().replace(/\s+/g, '_') || 'Deck';
+  return name === '.' || name === '..' ? '_' + name : name;
 }
 
 function updateDeckUrl(deck) {
@@ -755,10 +761,11 @@ function updateDeckUrl(deck) {
   const url = new URL(window.location.href);
   url.searchParams.delete('deck');
   url.searchParams.delete('deckId');
+  url.pathname = '/helianthe/';
   url.hash = deck ? '' : '#decks';
   if (deck) {
     const name = deckUrlName(deck);
-    url.searchParams.set('deck', name);
+    url.pathname += 'decks/' + encodeURIComponent(name);
     if (state.decks.some(item => item.id !== deck.id && deckUrlName(item) === name)) {
       url.searchParams.set('deckId', deck.id);
     }
@@ -803,6 +810,7 @@ function showTab(name, { updateUrl = true } = {}) {
     const url = new URL(window.location.href);
     url.searchParams.delete('deck');
     url.searchParams.delete('deckId');
+    url.pathname = '/helianthe/';
     url.hash = name;
     if (url.href !== window.location.href) window.history.replaceState(null, '', url);
   }
