@@ -221,7 +221,7 @@ body.dark-mode #decks-view:not(.deck-detail-open) #deck-list .deck-list-item:hov
 #decks-view.deck-detail-open > .editor-panel { width: min(100%, 1100px); justify-self: center; }
 #decks-view.deck-detail-open > .editor-panel { position: relative; }
 #decks-view.deck-detail-open .back-to-decks { display: inline-flex; }
-#decks-view.deck-detail-open .deck-detail-toolbar { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content) minmax(17rem, max-content); align-items: center; gap: .8rem; min-width: 0; }
+#decks-view.deck-detail-open .deck-detail-toolbar { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content) minmax(17rem, max-content); align-items: center; gap: .35rem .8rem; min-width: 0; }
 .deck-detail-topbar { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; min-width: 0; }
 #decks-view.deck-detail-open .deck-detail-topbar .actions { grid-column: -2 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .4rem; min-width: 0; margin: 0; }
 #decks-view.deck-detail-open .deck-detail-topbar button { padding: .25rem .55rem; margin: 0; min-height: 2rem; font-size: .8rem; line-height: 1.2; }
@@ -555,7 +555,7 @@ body.dark-mode .profile-save-status.error { color: #ef9187; }
 #profile-new-deck:hover:not(:disabled) { background: #1d4939; }
 .card-filters { display: grid; margin-top: .65rem; }
 #cards-view > .sidebar > .card-filters { width: min(100%, 700px); margin-top: .65rem; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
-.deck-card-filters-row { display: grid; flex: 0 0 auto; gap: .45rem; width: calc(100% - 9px - var(--deck-table-rail-inset, 0px)); margin-top: .65rem; }
+.deck-card-filters-row { display: grid; flex: 0 0 auto; gap: .45rem; width: calc(100% - 9px - var(--deck-table-rail-inset, 0px)); margin-top: .25rem; }
 .deck-card-filters-row .card-filters { min-width: 0; margin-top: 0; }
 .card-search-field, .deck-card-search-field { position: relative; min-width: 0; }
 .card-search-field #card-search { margin-top: 0; }
