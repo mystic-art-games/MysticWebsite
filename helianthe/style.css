@@ -3,6 +3,7 @@
 :root {
   --frame-gradient-light: linear-gradient(145deg, rgba(189, 211, 199, .88), rgba(255, 255, 255, .94) 52%, rgba(181, 205, 190, .86));
   --frame-gradient-dark: linear-gradient(145deg, #153f34, #34735a 52%, #133a30);
+  --action-button-background: var(--frame-gradient-dark);
   --light-page-bg: #fff;
   color-scheme: light;
   font: 16px Nunito, Arial, sans-serif;
@@ -829,6 +830,7 @@ body.dark-mode #decks-view .deck-empty-preview { border-color: rgba(226, 246, 23
 body.dark-mode {
   --deck-glass-border: rgba(226, 246, 235, .3);
   --deck-glass-background: linear-gradient(145deg, rgba(185, 220, 200, .2), rgba(45, 88, 68, .18));
+  --action-button-background: var(--deck-glass-background);
   --deck-glass-shadow: inset 1px 1px 0 rgba(235, 255, 243, .2), 0 4px 14px rgba(0, 18, 12, .22);
 }
 .deck-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); flex: 0 0 auto; width: calc(100% - 2.8rem); min-height: 3.5rem; align-self: flex-start; align-items: center; column-gap: 1.25rem; row-gap: .35rem; margin-top: 1rem; padding: .7rem 1rem; border: 1px solid var(--deck-glass-border); border-radius: 14px; background: var(--deck-glass-background); box-shadow: var(--deck-glass-shadow); backdrop-filter: blur(8px); }
@@ -2195,7 +2197,7 @@ body :is(.guide-index, .info-actions, .faction-footer, #play-game-effect-choice,
 body :is(#play-game-result-back, .play-archive-browser-close, .artwork-file-button),
 body :is(#profile-form, #card-field-modal) input[type=file]::file-selector-button {
   border-color: var(--deck-glass-border) !important;
-  background: var(--deck-glass-background) !important;
+  background: var(--action-button-background) !important;
   color: #fff !important;
   box-shadow: var(--deck-glass-shadow) !important;
   backdrop-filter: blur(8px);
