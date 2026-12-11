@@ -1,4 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
   <title id="title">Entity</title>
-  <path stroke="#5E5E69" stroke-width="2" stroke-linejoin="round" fill="#7A7A88" fill-rule="evenodd" d="M17 49 20 19 39 7 46 18 46 49 52 49 52 57 12 57 12 49ZM27 24 39 16 39 24 27 32Z"/>
+  <defs>
+    <linearGradient id="stone" x1="0%" y1="0%" x2="95%" y2="100%">
+      <stop stop-color="#f1e7dc"/>
+      <stop offset=".48" stop-color="#a3a4b4"/>
+      <stop offset="1" stop-color="#585a6d"/>
+    </linearGradient>
+  </defs>
+  <path stroke="#343440" stroke-width="3" stroke-linejoin="round" fill="url(#stone)" fill-rule="evenodd" d="M17 49 20 19 39 7 46 18 46 49 52 49 52 57 12 57 12 49ZM27 24 39 16 39 24 27 32Z"/>
 </svg>
