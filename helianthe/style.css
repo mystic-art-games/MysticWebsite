@@ -279,11 +279,11 @@ body.dark-mode .deck-cover-status.error { color: #ef9187; }
 .patron-picker-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .patron-picker-option .patron-picker-name { white-space: normal; overflow-wrap: anywhere; }
 .patron-picker :is(.patron-picker-trigger, .patron-picker-option).is-patron .patron-picker-name { font-weight: 800; }
-.patron-picker-icon { display: block; flex: 0 0 auto; width: 1.35rem; height: 1.35rem; background: url('./assets/Type_Patron_Nomads.svg?v=faction-outline-1') center / contain no-repeat; }
-.patron-picker-terrain-symbiosis .patron-picker-icon { background-image: url('./assets/Type_Patron_Symbiosis.svg?v=faction-outline-1'); }
-.patron-picker-terrain-flow .patron-picker-icon { background-image: url('./assets/Type_Patron_Flow.svg?v=faction-outline-1'); }
-.patron-picker-terrain-verdant .patron-picker-icon { background-image: url('./assets/Type_Patron_Verdant.svg?v=faction-outline-1'); }
-.patron-picker-terrain-radiance .patron-picker-icon { background-image: url('./assets/Type_Patron_Radiance.svg?v=faction-outline-1'); }
+.patron-picker-icon { display: block; flex: 0 0 auto; width: 1.35rem; height: 1.35rem; background: url('./assets/Type_Patron_Nomads.svg?v=faction-outline-2') center / contain no-repeat; }
+.patron-picker-terrain-symbiosis .patron-picker-icon { background-image: url('./assets/Type_Patron_Symbiosis.svg?v=faction-outline-2'); }
+.patron-picker-terrain-flow .patron-picker-icon { background-image: url('./assets/Type_Patron_Flow.svg?v=faction-outline-2'); }
+.patron-picker-terrain-verdant .patron-picker-icon { background-image: url('./assets/Type_Patron_Verdant.svg?v=faction-outline-2'); }
+.patron-picker-terrain-radiance .patron-picker-icon { background-image: url('./assets/Type_Patron_Radiance.svg?v=faction-outline-2'); }
 .patron-picker :is(.patron-picker-trigger, .patron-picker-option).patron-picker-terrain-flow { color: #35758e; }
 .patron-picker :is(.patron-picker-trigger, .patron-picker-option).patron-picker-terrain-radiance { color: #a87318; }
 .patron-picker :is(.patron-picker-trigger, .patron-picker-option).patron-picker-terrain-symbiosis { color: #784997; }
@@ -713,28 +713,28 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 .card-faction-icon.terrain-radiance { background-image: url('./assets/Faction_Radiance.png?v=small-icons'); }
 .card-faction-icon.terrain-event { background-image: url('./assets/Faction_Nomads_Cairn.png?v=small-icons'); }
 .card-kind-icon { background-position: center; background-size: contain; background-repeat: no-repeat; }
-.card-kind-icon.kind-terrain { box-sizing: border-box; width: 1.25rem; height: 1.6rem; border: 2px solid var(--terrain-icon-outline); border-radius: 3px; background: linear-gradient(145deg, var(--terrain-icon-highlight), var(--terrain-icon-shade)); }
+.card-kind-icon.kind-terrain { box-sizing: border-box; width: 1.25rem; height: 1.6rem; border: 1.5px solid var(--terrain-icon-outline); border-radius: 3px; background: linear-gradient(145deg, var(--terrain-icon-highlight), var(--terrain-icon-shade)); }
 .card-kind-icon.kind-terrain.terrain-symbiosis { --terrain-icon-outline: #390766; --terrain-icon-highlight: #e09aff; --terrain-icon-shade: #6412b9; }
 .card-kind-icon.kind-terrain.terrain-flow { --terrain-icon-outline: #071d74; --terrain-icon-highlight: #39efff; --terrain-icon-shade: #0443ce; }
 .card-kind-icon.kind-terrain.terrain-verdant { --terrain-icon-outline: #123d1d; --terrain-icon-highlight: #a4d862; --terrain-icon-shade: #2c7132; }
 .card-kind-icon.kind-terrain.terrain-radiance { --terrain-icon-outline: #743508; --terrain-icon-highlight: #ffe078; --terrain-icon-shade: #e88107; }
 .card-kind-icon.kind-terrain.terrain-event { --terrain-icon-outline: #343440; --terrain-icon-highlight: #f1e7dc; --terrain-icon-shade: #585a6d; }
 .terrain-art-thumbnail { display: block; width: 1.18rem; height: 1.65rem; object-fit: cover; }
-.card-kind-icon.kind-entity.terrain-symbiosis { background-image: url('./assets/Type_Entity_Symbiosis.svg?v=faction-outline-1'); }
-.card-kind-icon.kind-entity.terrain-flow { background-image: url('./assets/Type_Entity_Flow.svg?v=faction-outline-1'); }
-.card-kind-icon.kind-entity.terrain-verdant { background-image: url('./assets/Type_Entity_Verdant.svg?v=faction-outline-1'); }
-.card-kind-icon.kind-entity.terrain-radiance { background-image: url('./assets/Type_Entity_Radiance.svg?v=faction-outline-1'); }
-.card-kind-icon.kind-entity.terrain-event { background-image: url('./assets/Type_Entity_Nomads.svg?v=faction-outline-1'); }
-.card-kind-icon.kind-event.terrain-symbiosis { background-image: url('./assets/Type_Event_Symbiosis.svg?v=faction-outline-1'); }
-.card-kind-icon.kind-event.terrain-flow { background-image: url('./assets/Type_Event_Flow.svg?v=faction-outline-1'); }
-.card-kind-icon.kind-event.terrain-verdant { background-image: url('./assets/Type_Event_Verdant.svg?v=faction-outline-1'); }
-.card-kind-icon.kind-event.terrain-radiance { background-image: url('./assets/Type_Event_Radiance.svg?v=faction-outline-1'); }
-.card-kind-icon.kind-event.terrain-event { background-image: url('./assets/Type_Event_Nomads.svg?v=faction-outline-1'); }
-.card-kind-icon.kind-patron.terrain-symbiosis { background-image: url('./assets/Type_Patron_Symbiosis.svg?v=faction-outline-1'); }
-.card-kind-icon.kind-patron.terrain-flow { background-image: url('./assets/Type_Patron_Flow.svg?v=faction-outline-1'); }
-.card-kind-icon.kind-patron.terrain-verdant { background-image: url('./assets/Type_Patron_Verdant.svg?v=faction-outline-1'); }
-.card-kind-icon.kind-patron.terrain-radiance { background-image: url('./assets/Type_Patron_Radiance.svg?v=faction-outline-1'); }
-.card-kind-icon.kind-patron.terrain-event { background-image: url('./assets/Type_Patron_Nomads.svg?v=faction-outline-1'); }
+.card-kind-icon.kind-entity.terrain-symbiosis { background-image: url('./assets/Type_Entity_Symbiosis.svg?v=faction-outline-2'); }
+.card-kind-icon.kind-entity.terrain-flow { background-image: url('./assets/Type_Entity_Flow.svg?v=faction-outline-2'); }
+.card-kind-icon.kind-entity.terrain-verdant { background-image: url('./assets/Type_Entity_Verdant.svg?v=faction-outline-2'); }
+.card-kind-icon.kind-entity.terrain-radiance { background-image: url('./assets/Type_Entity_Radiance.svg?v=faction-outline-2'); }
+.card-kind-icon.kind-entity.terrain-event { background-image: url('./assets/Type_Entity_Nomads.svg?v=faction-outline-2'); }
+.card-kind-icon.kind-event.terrain-symbiosis { background-image: url('./assets/Type_Event_Symbiosis.svg?v=faction-outline-2'); }
+.card-kind-icon.kind-event.terrain-flow { background-image: url('./assets/Type_Event_Flow.svg?v=faction-outline-2'); }
+.card-kind-icon.kind-event.terrain-verdant { background-image: url('./assets/Type_Event_Verdant.svg?v=faction-outline-2'); }
+.card-kind-icon.kind-event.terrain-radiance { background-image: url('./assets/Type_Event_Radiance.svg?v=faction-outline-2'); }
+.card-kind-icon.kind-event.terrain-event { background-image: url('./assets/Type_Event_Nomads.svg?v=faction-outline-2'); }
+.card-kind-icon.kind-patron.terrain-symbiosis { background-image: url('./assets/Type_Patron_Symbiosis.svg?v=faction-outline-2'); }
+.card-kind-icon.kind-patron.terrain-flow { background-image: url('./assets/Type_Patron_Flow.svg?v=faction-outline-2'); }
+.card-kind-icon.kind-patron.terrain-verdant { background-image: url('./assets/Type_Patron_Verdant.svg?v=faction-outline-2'); }
+.card-kind-icon.kind-patron.terrain-radiance { background-image: url('./assets/Type_Patron_Radiance.svg?v=faction-outline-2'); }
+.card-kind-icon.kind-patron.terrain-event { background-image: url('./assets/Type_Patron_Nomads.svg?v=faction-outline-2'); }
 .card-list-item .card-type-icon { grid-column: 1; grid-row: 1; width: 2rem; height: 2rem; object-fit: contain; }
 .card-list-item .card-list-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
 .card-list-item .card-testing-status { grid-column: 3; grid-row: 1; justify-self: center; border: 1px solid #adb5b1; border-radius: 999px; padding: .2rem .5rem; background: #e2e5e3; color: #39433e; font-size: .68rem; font-weight: 800; white-space: nowrap; }

@@ -7,5 +7,5 @@
       <stop offset="1" stop-color="#585a6d"/>
     </linearGradient>
   </defs>
-  <path stroke="#343440" stroke-width="3" stroke-linejoin="round" fill="url(#stone)" d="M52 6 39 28 56 34 36 39 26 58 26 40 7 34 28 27Z"/>
+  <path stroke="#343440" stroke-width="2.5" stroke-linejoin="round" fill="url(#stone)" d="M52 6 39 28 56 34 36 39 26 58 26 40 7 34 28 27Z"/>
 </svg>

@@ -7,5 +7,5 @@
       <stop offset="1" stop-color="#2c7132"/>
     </linearGradient>
   </defs>
-  <path stroke="#123d1d" stroke-width="3" stroke-linejoin="round" fill="url(#stone)" fill-rule="evenodd" d="M17 49 20 19 39 7 46 18 46 49 52 49 52 57 12 57 12 49ZM27 24 39 16 39 24 27 32Z"/>
+  <path stroke="#123d1d" stroke-width="2.5" stroke-linejoin="round" fill="url(#stone)" fill-rule="evenodd" d="M17 49 20 19 39 7 46 18 46 49 52 49 52 57 12 57 12 49ZM27 24 39 16 39 24 27 32Z"/>
 </svg>
