@@ -254,7 +254,7 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-c
 @media (min-width: 761px) {
   .deck-detail-identity { align-self: stretch; }
   #decks-view.deck-detail-open .deck-detail-title-group { justify-content: flex-end; }
-  .deck-detail-author { align-self: end; margin-inline-start: 1.15rem; max-width: min(calc(100% - 1.15rem), 13rem); }
+  .deck-detail-author { align-self: end; margin-inline-start: 1.65rem; max-width: min(calc(100% - 1.65rem), 13rem); }
 }
 .deck-detail-author > strong { display: block; font-size: .95rem; text-align: left; }
 .deck-detail-author .author-display { display: flex; justify-content: flex-start; }
