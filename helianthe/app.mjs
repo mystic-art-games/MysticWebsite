@@ -1,6 +1,6 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-table-edit-1';
-import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner } from './card-renderer.mjs?v=faction-outline-2';
+import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=faction-outline-2';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=card-status-labels-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=tags-3';
@@ -1300,6 +1300,27 @@ async function saveCardTableField(card, select, field) {
   }
 }
 
+function cardTableSetCell(card, setLabels) {
+  const set = card.card_set ?? '';
+  const cell = document.createElement('span');
+  cell.className = 'card-list-set-cell';
+  if (set === 'core' || set === 'deckbuilding-box') {
+    const icon = document.createElement('canvas');
+    icon.width = 22;
+    icon.height = 22;
+    icon.className = 'card-list-set-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    const context = icon.getContext('2d');
+    context.fillStyle = '#141d19';
+    context.strokeStyle = context.fillStyle;
+    context.lineWidth = 2;
+    drawCardSetIcon(context, set, 11, 11);
+    cell.append(icon);
+  }
+  cell.append(cardTableField(card, 'card_set', 'Set', set, setLabels, 'card-list-set'));
+  return cell;
+}
+
 function renderCardList() {
   const query = $('#card-search').value.trim().toLocaleLowerCase();
   const types = selectedFilterValues('card-filter-type');
@@ -1362,7 +1383,7 @@ function renderCardList() {
     const onlineStatusStyle = card.fullArtTerrain ? '' : ` card-testing-status${onlineStatusValue === 'done' ? ' ready' : ''}`;
     row.append(cardTableField(card, 'online_status', 'Online', onlineStatusValue, onlineStatusLabels,
       `card-list-online-status${onlineStatusStyle}`));
-    row.append(cardTableField(card, 'card_set', 'Set', card.card_set ?? '', setLabels, 'card-list-set'));
+    row.append(cardTableSetCell(card, setLabels));
     const meta = document.createElement('small');
     meta.className = 'card-list-owner';
     const authorIds = initialCardAuthorIds(card);

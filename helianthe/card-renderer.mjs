@@ -166,9 +166,15 @@ function drawSetMark(ctx, card) {
   const y = 999;
   if (number) ctx.fillText(number, right, y);
   const x = right - (number ? ctx.measureText(number).width + 16 : 8);
+  drawCardSetIcon(ctx, card.card_set, x, y);
+  ctx.restore();
+}
+
+export function drawCardSetIcon(ctx, set, x, y) {
+  ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  if (card.card_set === 'core') {
+  if (set === 'core') {
     ctx.beginPath();
     ctx.arc(x, y, 3.8, 0, Math.PI * 2);
     ctx.fill();
@@ -181,7 +187,7 @@ function drawSetMark(ctx, card) {
       ctx.lineTo(x + dx * 9, y + dy * 9);
     }
     ctx.stroke();
-  } else if (card.card_set === 'deckbuilding-box') {
+  } else if (set === 'deckbuilding-box') {
     ctx.translate(x, y);
     ctx.beginPath();
     ctx.moveTo(0, 9);
