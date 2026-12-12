@@ -195,8 +195,8 @@ body.dark-mode .about-section p, body.dark-mode .about-section li { color: #d1df
 #decks-view:not(.deck-detail-open) > .decks-sidebar { width: min(100%, 1100px); justify-self: center; }
 .sidebar .panel-head, #cards-view .cards-toolbar .panel-head { justify-content: flex-start; }
 #new-card, #new-deck { margin-left: .75rem; }
-#cards-view .cards-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1.45rem; min-width: 0; margin-bottom: .45rem; }
-#cards-view .cards-toolbar .panel-head { flex: 0 0 auto; justify-content: flex-start; }
+#cards-view .cards-toolbar { display: flex; flex-wrap: wrap; align-items: flex-start; gap: .45rem 1.45rem; min-width: 0; margin-bottom: .45rem; }
+#cards-view .cards-toolbar .panel-head { flex: 0 0 auto; }
 
 
 @media (min-width: 851px) and (max-width: 1070px) { #cards-view .cards-toolbar { flex-wrap: wrap; gap: .75rem .45rem; } #cards-view .cards-toolbar .cards-summary { flex-basis: 100%; } }
@@ -354,6 +354,8 @@ body.dark-mode #play-view.play-workspace { background: var(--frame-gradient-dark
 .panel-head > :is(h1, h2), .about-intro h1, .guide-intro h1, .play-heading h1 { margin: 0; font: 800 1.7rem/1.2 Nunito, Arial, sans-serif; }
 
 .sidebar > .panel-head { margin-bottom: .45rem; }
+:is(#decks-view, #profiles-view) > .sidebar > .panel-head,
+#cards-view .cards-toolbar > .panel-head { min-height: 2.5rem; }
 #profile-heading { display: flex; align-items: center; gap: .6rem; }
 .tag { display: inline-flex; align-items: center; gap: .35rem; font-size: .82rem; color: #50705e; }
 .item-list { display: flex; flex-direction: column; gap: .35rem; margin-top: .8rem; }
