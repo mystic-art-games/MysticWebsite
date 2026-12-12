@@ -3354,10 +3354,19 @@ function alignDeckSummaryWithPreviews() {
   const summary = toolbar.querySelector('#deck-summary');
   const layout = $('#decks-view .deck-card-layout');
   const filters = layout.querySelector('.deck-card-filters-row');
+  const search = $('#deck-card-search');
+  const patronField = toolbar.querySelector('.deck-patron-field');
   const previews = ['.deck-card-preview-shell', '.deck-patron-preview-shell'].map(selector =>
     [...$(selector).querySelectorAll('.card-terrain-aura, .deck-empty-preview')]
   );
   const observer = new ResizeObserver(() => {
+    const searchBox = search.getBoundingClientRect();
+    const patronBox = patronField.getBoundingClientRect();
+    if (searchBox.width && patronBox.width) {
+      const width = searchBox.right - patronBox.left;
+      if (width > 0) toolbar.style.setProperty('--deck-patron-width', width + 'px');
+      else toolbar.style.removeProperty('--deck-patron-width');
+    }
     const [leftCard, rightCard] = previews.map(elements =>
       elements.map(element => element.getBoundingClientRect()).find(rect => rect.width > 0)
     );
@@ -3369,7 +3378,7 @@ function alignDeckSummaryWithPreviews() {
     toolbar.style.setProperty('--deck-preview-right-inset', (toolbarRight - rightCard.right) + 'px');
     layout.style.setProperty('--deck-table-top-offset', tableTopOffset + 'px');
   });
-  for (const element of [toolbar, summary, layout, ...previews.flat()]) observer.observe(element);
+  for (const element of [toolbar, summary, layout, search, patronField, ...previews.flat()]) observer.observe(element);
 }
 
 for (const trigger of document.querySelectorAll('.card-field-pickers > [popovertarget]')) {
