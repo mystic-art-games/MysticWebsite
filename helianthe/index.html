@@ -26,7 +26,7 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-324">
+  <link rel="stylesheet" href="./style.css?v=helianthe-ui-325">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
@@ -241,21 +241,19 @@
                 </div>
               </div>
             </div>
-            <div class="actions">
+            <div class="deck-detail-controls">
+              <div class="deck-detail-author">
+                <strong>Author</strong>
+                <div id="deck-detail-author"></div>
+                <select id="deck-author-select" aria-label="Author" hidden>
+                  <button id="deck-author-current" type="button"></button>
+                </select>
+              </div>
+              <div class="actions">
 
-              <button id="duplicate-deck" type="button" hidden>Duplicate Deck</button>
-              <button id="download-all-cards" type="button" disabled>Download PDF</button>
-              <button id="delete-deck" class="danger-button action-delete" type="button" hidden>Delete Deck</button>
-            </div>
-            <div class="deck-author-slot">
-              <div class="deck-summary-stack">
-                <div class="deck-detail-author">
-                  <strong>Author</strong>
-                  <div id="deck-detail-author"></div>
-                  <select id="deck-author-select" aria-label="Author" hidden>
-                    <button id="deck-author-current" type="button"></button>
-                  </select>
-                </div>
+                <button id="duplicate-deck" type="button" hidden>Duplicate Deck</button>
+                <button id="download-all-cards" type="button" disabled>Download PDF</button>
+                <button id="delete-deck" class="danger-button action-delete" type="button" hidden>Delete Deck</button>
               </div>
             </div>
           </div>
