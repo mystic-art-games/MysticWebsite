@@ -94,6 +94,14 @@ function readLegacyPatronData(key, fallback) {
   catch { return fallback; }
 }
 
+function refreshTerrainSets() {
+  for (const card of terrainCards) {
+    if (card.id !== 'terrain:card-back') {
+      card.card_set = sharedPatronOverrides?.get(card.id)?.card_set ?? null;
+    }
+  }
+}
+
 function updatePatronImportButton() {
   $('#import-ready-patrons').hidden = !state.isAdmin || !sharedPatronOverrides
     || FIRST_BOX_PATRON_IDS.every(id => sharedPatronOverrides.has(id));
@@ -1106,8 +1114,15 @@ function syncSelectedCardRow(cardId) {
 
 const pendingCardTableEdits = new Set();
 
+function canEditCardTableField(card, field) {
+  if (card.fullArtTerrain) {
+    return field === 'card_set' && card.id !== 'terrain:card-back' && Boolean(state.user && state.isAdmin);
+  }
+  return canEditCard(card);
+}
+
 function cardTableField(card, field, label, value, options, className) {
-  if (!canEditCard(card)) {
+  if (!canEditCardTableField(card, field)) {
     const cell = document.createElement('span');
     cell.className = className;
     cell.textContent = options.get(value) ?? value;
@@ -1126,7 +1141,7 @@ function cardTableField(card, field, label, value, options, className) {
 }
 
 async function saveCardTableField(card, select, field) {
-  if (!canEditCard(card) || pendingCardTableEdits.has(card.id)) return;
+  if (!canEditCardTableField(card, field) || pendingCardTableEdits.has(card.id)) return;
   const value = select.value;
   const notice = $('#card-table-edit-error');
   notice.hidden = true;
@@ -1136,7 +1151,14 @@ async function saveCardTableField(card, select, field) {
   for (const control of row.querySelectorAll('select')) control.disabled = true;
   try {
     let saved;
-    if (card.patron) {
+    if (card.fullArtTerrain) {
+      if (!sharedPatronOverrides) throw new Error('Shared card storage is unavailable.');
+      const override = await api.savePatronOverride(card.id, { card_set: value || null });
+      patronSyncVersion++;
+      sharedPatronOverrides.set(override.patron_id, override);
+      refreshTerrainSets();
+      saved = card;
+    } else if (card.patron) {
       saved = await saveSharedPatron(card.id, {
         [field]: field === 'card_set' ? value || null : value,
         rules_revision: PATRON_RULES_REVISION,
@@ -2407,6 +2429,7 @@ async function reloadCollections() {
   if (patronVersion === patronSyncVersion) {
     sharedPatronOverrides = patronRows && new Map(patronRows.map(row => [row.patron_id, row]));
     refreshPatronCards();
+    refreshTerrainSets();
   }
   state.cards = resolveLegacyCardAuthors(state.cards, state.profiles).map(card => (
     card.card_type === 'Patron' ? { ...card, title: patronDisplayName(card.title) } : card
@@ -2445,7 +2468,7 @@ function startRealtimeSync() {
     const selectedId = state.card?.id;
     try {
       await reloadCollections();
-      if (selectedId && !$('#card-field-modal').open) selectCard([...state.cards, ...patronCards].find(card => card.id === selectedId) || state.cards[0] || patronCards[0]);
+      if (selectedId && !$('#card-field-modal').open) selectCard([...state.cards, ...patronCards, ...terrainCards].find(card => card.id === selectedId) || state.cards[0] || patronCards[0]);
       else renderCardList();
       if (state.deck) void renderDeckPatron(patronByName(state.deck.patron_name));
     } catch (cause) { status(cause.message, true); }
