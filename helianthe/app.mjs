@@ -382,6 +382,7 @@ function syncPatronPicker(select) {
     menu.hidden = true;
     wrapper.append(trigger, menu);
     patronPicker = { trigger, menu };
+    initArtDecoScrollbars();
     const close = () => { menu.hidden = true; trigger.setAttribute('aria-expanded', 'false'); };
     const open = () => { menu.hidden = false; trigger.setAttribute('aria-expanded', 'true'); };
     trigger.addEventListener('click', () => menu.hidden ? open() : close());
@@ -3498,8 +3499,8 @@ document.addEventListener('keydown', event => {
 });
 
 function initArtDecoScrollbars() {
-  for (const element of document.querySelectorAll('.item-list, .deck-cards, .about-content, .card-search-suggestions, .favorite-card-menu, .play-archive-browser-list, .filter-menu-options, #cards-view .card-preview-shell')) {
-    const dropdown = element.matches('.card-search-suggestions, .favorite-card-menu');
+  for (const element of document.querySelectorAll('.item-list, .deck-cards, .about-content, .card-search-suggestions, .favorite-card-menu, .patron-picker-menu, .play-archive-browser-list, .filter-menu-options, #cards-view .card-preview-shell')) {
+    const dropdown = element.matches('.card-search-suggestions, .favorite-card-menu, .patron-picker-menu');
     const existingWrapper = dropdown ? element.parentElement : (element.parentElement?.classList.contains('art-scroll-wrap') ? element.parentElement : null);
     if (existingWrapper && element.dataset.artScrollReady === 'true') continue;
     const wrapper = existingWrapper || document.createElement('div');
