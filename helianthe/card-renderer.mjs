@@ -166,26 +166,38 @@ function drawSetMark(ctx, card) {
   const y = 999;
   if (number) ctx.fillText(number, right, y);
   const x = right - (number ? ctx.measureText(number).width + 16 : 8);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   if (card.card_set === 'core') {
     ctx.beginPath();
-    ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.arc(x, y, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
     for (let ray = 0; ray < 8; ray++) {
       const angle = ray * Math.PI / 4;
       const dx = Math.cos(angle);
       const dy = Math.sin(angle);
-      ctx.moveTo(x + dx * 6, y + dy * 6);
+      ctx.moveTo(x + dx * 6.5, y + dy * 6.5);
       ctx.lineTo(x + dx * 9, y + dy * 9);
     }
     ctx.stroke();
   } else if (card.card_set === 'deckbuilding-box') {
     ctx.translate(x, y);
-    for (const angle of [-0.38, 0.38]) {
-      ctx.save();
-      ctx.rotate(angle);
-      ctx.strokeRect(-5, -8, 10, 16);
-      ctx.restore();
+    ctx.beginPath();
+    ctx.moveTo(0, 9);
+    ctx.lineTo(0, -9);
+    ctx.moveTo(-2.5, -6.5);
+    ctx.lineTo(0, -9);
+    ctx.lineTo(2.5, -6.5);
+    for (const side of [-1, 1]) {
+      ctx.moveTo(0, 2.5);
+      ctx.quadraticCurveTo(side * 6.5, 2.5, side * 6.5, -2);
+      ctx.lineTo(side * 6.5, -6);
+      ctx.moveTo(side * 4.5, -4);
+      ctx.lineTo(side * 6.5, -6);
+      ctx.lineTo(side * 8.5, -4);
     }
-    ctx.fillRect(-4, -7, 8, 14);
+    ctx.stroke();
   }
   ctx.restore();
 }
