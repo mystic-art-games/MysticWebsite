@@ -945,6 +945,8 @@ function initializeCardFilters(prefix, types, render) {
   renderFilterOptions(`${prefix}-filter-terrain`, ['Symbiosis', 'Flow', 'Verdant', 'Radiance', 'none']
     .map(terrain => [terrain, terrain === 'none' ? 'Nomads' : terrain]), render, { iconKind: 'terrain' });
   renderFilterOptions(`${prefix}-filter-status`, ['draft', 'ready'].map(status => [status, cardTestingStatusLabel(status)]), render, { single: true });
+  const sets = [...$('#card-form').elements.card_set.options].map(option => [option.value, option.textContent]);
+  renderFilterOptions(`${prefix}-filter-set`, sets, render);
   const trigger = $(`#${prefix}-filter-trigger`);
   initializePickerMenu(trigger, $(`#${prefix}-filter-menu`), trigger.closest('.card-filters'));
 }
@@ -1081,6 +1083,7 @@ function renderCardList() {
   const query = $('#card-search').value.trim().toLocaleLowerCase();
   const types = selectedFilterValues('card-filter-type');
   const [testingStatus] = selectedFilterValues('card-filter-status');
+  const sets = selectedFilterValues('card-filter-set');
   const [author] = selectedFilterValues('card-filter-author');
   const terrains = selectedFilterValues('card-filter-terrain');
   const list = $('#card-list');
@@ -1096,7 +1099,8 @@ function renderCardList() {
     const matchesStatus = !testingStatus || (!item.fullArtTerrain && (item.testing_status === 'ready' ? 'ready' : 'draft') === testingStatus);
     const matchesAuthor = !author || cardAuthorNames(item).includes(author);
     const matchesTerrain = matchesCardTerrainFilter(item, terrains);
-    return matchesSearch && matchesType && matchesStatus && matchesAuthor && matchesTerrain && matchesCardTags(item, selectedTags);
+    const matchesSet = !sets.size || sets.has(item.card_set ?? '');
+    return matchesSearch && matchesType && matchesStatus && matchesSet && matchesAuthor && matchesTerrain && matchesCardTags(item, selectedTags);
   })) {
     const row = button('', () => selectCardFromList(card), `card-list-item${state.card?.id === card.id ? ' selected' : ''}`);
     row.dataset.cardId = card.id;
@@ -1705,6 +1709,7 @@ function renderDeckCards() {
   if (!state.deck) { renderDeckSummary(); return; }
   const types = selectedFilterValues('deck-card-filter-type');
   const [statusFilter] = selectedFilterValues('deck-card-filter-status');
+  const sets = selectedFilterValues('deck-card-filter-set');
   const [author] = selectedFilterValues('deck-card-filter-author');
   const terrains = selectedFilterValues('deck-card-filter-terrain');
   const deckCards = state.cards.filter(card => state.deckCards.some(item => item.card_id === card.id && item.copies > 0));
@@ -1717,6 +1722,7 @@ function renderDeckCards() {
     if (!copies) continue;
     if (types.size && !types.has(card.card_type)) continue;
     if (statusFilter && (card.testing_status === 'ready' ? 'ready' : 'draft') !== statusFilter) continue;
+    if (sets.size && !sets.has(card.card_set ?? '')) continue;
     if (author && !cardAuthorNames(card).includes(author)) continue;
     if (!matchesCardTerrainFilter(card, terrains)) continue;
     if (!matchesCardTags(card, selectedTags)) continue;

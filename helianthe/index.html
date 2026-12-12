@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-ui-488').catch(error => {
+    import('./app.mjs?v=helianthe-ui-489').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -184,6 +184,7 @@
             <div class="filter-group" role="group" aria-label="Type"><span>Type</span><div id="card-filter-type" class="filter-options"></div></div>
             <div class="filter-group" role="group" aria-label="Terrain"><span>Terrain</span><div id="card-filter-terrain" class="filter-options"></div></div>
             <div class="filter-group" role="group" aria-label="Status"><span>Status</span><div id="card-filter-status" class="filter-options"></div></div>
+            <div class="filter-group" role="group" aria-label="Set"><span>Set</span><div id="card-filter-set" class="filter-options"></div></div>
             <div class="filter-group" role="group" aria-label="Author"><span>Author</span><div id="card-filter-author" class="filter-options"></div></div>
             <div class="filter-group" role="group" aria-label="Tags"><span>Tags</span><div id="card-filter-tags" class="filter-options"></div></div>
           </div>
@@ -265,6 +266,7 @@
                   <div class="filter-group" role="group" aria-label="Type"><span>Type</span><div id="deck-card-filter-type" class="filter-options"></div></div>
                   <div class="filter-group" role="group" aria-label="Terrain"><span>Terrain</span><div id="deck-card-filter-terrain" class="filter-options"></div></div>
                   <div class="filter-group" role="group" aria-label="Status"><span>Status</span><div id="deck-card-filter-status" class="filter-options"></div></div>
+                  <div class="filter-group" role="group" aria-label="Set"><span>Set</span><div id="deck-card-filter-set" class="filter-options"></div></div>
                   <div class="filter-group" role="group" aria-label="Author"><span>Author</span><div id="deck-card-filter-author" class="filter-options"></div></div>
                   <div class="filter-group" role="group" aria-label="Tags"><span>Tags</span><div id="deck-card-filter-tags" class="filter-options"></div></div>
                 </div>
