@@ -1492,6 +1492,11 @@ function renderCardPickerSelection(source, summary, trigger, kind) {
       const next = summary.children[index] || summary.lastElementChild || trigger;
       next.focus();
     });
+    if (kind === 'author') {
+      const avatar = avatarElement(profileById(input.value), 'small');
+      avatar.setAttribute('aria-hidden', 'true');
+      chip.prepend(avatar);
+    }
     chip.disabled = input.disabled;
     return chip;
   }));
