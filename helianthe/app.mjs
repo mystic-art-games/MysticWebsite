@@ -1116,6 +1116,8 @@ function cardTableField(card, field, label, value, options, className) {
 async function saveCardTableField(card, select, field) {
   if (!canEditCard(card) || pendingCardTableEdits.has(card.id)) return;
   const value = select.value;
+  const notice = $('#card-table-edit-error');
+  notice.hidden = true;
   const restoreFocus = document.activeElement === select;
   const row = select.closest('.card-list-item');
   pendingCardTableEdits.add(card.id);
@@ -1140,7 +1142,11 @@ async function saveCardTableField(card, select, field) {
     }
     status('Card saved.');
   } catch (cause) {
-    status(cause.message || 'Card could not be saved.', true);
+    const message = cause.message || 'Card could not be saved.';
+    const needsSetMigration = field === 'card_set' && value === 'friend-patrons' && /card_set_check/i.test(message);
+    notice.textContent = needsSetMigration ? 'Friend Patrons cannot be saved until the database migration is applied.' : message;
+    notice.hidden = false;
+    status(message, true);
   } finally {
     pendingCardTableEdits.delete(card.id);
     renderCardList();
