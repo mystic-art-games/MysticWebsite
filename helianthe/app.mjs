@@ -572,25 +572,61 @@ function setupFavoriteCardPicker(select) {
   const trigger = document.createElement('button');
   trigger.type = 'button';
   trigger.className = 'favorite-card-trigger action-choose';
-  trigger.setAttribute('aria-haspopup', 'listbox');
   trigger.setAttribute('aria-expanded', 'false');
   const menu = document.createElement('div');
   menu.className = 'favorite-card-menu';
-  menu.setAttribute('role', 'listbox');
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.placeholder = 'Search by card name…';
+  search.setAttribute('aria-label', 'Search by card name');
+  const options = document.createElement('div');
+  options.setAttribute('role', 'listbox');
+  options.setAttribute('aria-label', 'Favorite cards');
+  const empty = document.createElement('p');
+  empty.textContent = 'No cards found.';
+  empty.hidden = true;
+  menu.append(search, options, empty);
   menu.hidden = true;
   wrapper.append(trigger, menu);
   initArtDecoScrollbars();
-  const stateForPicker = { wrapper, trigger, menu };
+  const filter = () => {
+    const query = search.value.trim().toLocaleLowerCase();
+    let matches = 0;
+    for (const option of options.children) {
+      option.hidden = Boolean(query) && !option.dataset.cardTitle.includes(query);
+      if (!option.hidden) matches++;
+    }
+    empty.hidden = matches > 0;
+    hideFavoriteCardPreview();
+  };
+  const stateForPicker = { wrapper, trigger, menu, options, filter };
+  search.addEventListener('input', filter);
+  wrapper.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || menu.hidden) return;
+    event.preventDefault();
+    closeFavoriteCardPicker(menu);
+    trigger.focus();
+  });
   favoritePickerStates.set(select, stateForPicker);
   trigger.addEventListener('click', event => {
     event.stopPropagation();
     const open = !menu.hidden;
-    document.querySelectorAll('.favorite-card-menu').forEach(item => { item.hidden = true; });
-    menu.hidden = open;
-    trigger.setAttribute('aria-expanded', String(!open));
+    document.querySelectorAll('.favorite-card-menu').forEach(closeFavoriteCardPicker);
+    if (open) return;
+    menu.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    search.value = '';
+    filter();
+    search.focus();
   });
   wrapper.addEventListener('mouseleave', hideFavoriteCardPreview);
   return stateForPicker;
+}
+
+function closeFavoriteCardPicker(menu) {
+  menu.hidden = true;
+  menu.closest('.favorite-card-picker').querySelector('.favorite-card-trigger').setAttribute('aria-expanded', 'false');
+  hideFavoriteCardPreview();
 }
 
 function populateFavoriteCards(select, selectedId = '') {
@@ -598,12 +634,13 @@ function populateFavoriteCards(select, selectedId = '') {
   select.replaceChildren(new Option('Choose a card', ''));
   for (const card of state.cards) select.append(new Option(card.title, card.id));
   select.value = selectedId || '';
-  picker.menu.replaceChildren();
+  picker.options.replaceChildren();
   const addOption = (card, value = '') => {
     const option = document.createElement('button');
     option.type = 'button';
     option.className = card ? 'favorite-card-option' : 'favorite-card-option action-choose';
     option.setAttribute('role', 'option');
+    option.dataset.cardTitle = card?.title.toLocaleLowerCase() ?? '';
     option.append(card ? cardTypeIconElement(card) : document.createElement('span'));
     const label = document.createElement('span');
     label.className = card ? `favorite-card-option-label card-list-title ${terrainClass(card.terrain)}` : 'favorite-card-option-label';
@@ -617,14 +654,14 @@ function populateFavoriteCards(select, selectedId = '') {
       select.value = value;
       select.dispatchEvent(new Event('change', { bubbles: true }));
       updateFavoriteCardTrigger(select);
-      picker.menu.hidden = true;
-      picker.trigger.setAttribute('aria-expanded', 'false');
-      hideFavoriteCardPreview();
+      closeFavoriteCardPicker(picker.menu);
+      picker.trigger.focus();
     });
-    picker.menu.append(option);
+    picker.options.append(option);
   };
   addOption(null);
   for (const card of state.cards) addOption(card, card.id);
+  picker.filter();
   updateFavoriteCardTrigger(select);
 }
 
@@ -644,7 +681,7 @@ function updateFavoriteCardTrigger(select) {
 
 document.addEventListener('click', event => {
   if (event.target.closest('.favorite-card-picker')) return;
-  document.querySelectorAll('.favorite-card-menu').forEach(menu => { menu.hidden = true; });
+  document.querySelectorAll('.favorite-card-menu').forEach(closeFavoriteCardPicker);
 });
 
 function authorNames(ids, fallbackId) {
