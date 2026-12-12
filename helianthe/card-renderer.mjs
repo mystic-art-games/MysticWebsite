@@ -1,8 +1,6 @@
 // All cards share the editor's 750 × 1050 drawing geometry. Editor previews
 // and PNG exports use a 1500 × 2100 bitmap.
 const ASSETS = new URL('./assets/', import.meta.url);
-const DEFAULT_ARTWORK = asset('Poseidons_Chosen_One_Comic.png?v=3');
-const DEFAULT_ARTWORK_SCALE = 0.88;
 const imageCache = new Map();
 const ARTWORK_IMAGE_CACHE_LIMIT = 24;
 const artworkWindows = new WeakMap();
@@ -127,7 +125,7 @@ function artworkWindow(frame) {
   return window;
 }
 
-function drawArtwork(ctx, frame, art, scale = 1) {
+function drawArtwork(ctx, frame, art) {
   const window = artworkWindow(frame);
   const layer = document.createElement('canvas');
   layer.width = ctx.canvas.width; layer.height = ctx.canvas.height;
@@ -136,7 +134,7 @@ function drawArtwork(ctx, frame, art, scale = 1) {
   const scaleX = layer.width / frame.naturalWidth;
   const scaleY = layer.height / frame.naturalHeight;
   const boxWidth = window.width * scaleX, boxHeight = window.height * scaleY;
-  const ratio = Math.max(boxWidth / art.width, boxHeight / art.height) * scale;
+  const ratio = Math.max(boxWidth / art.width, boxHeight / art.height);
   const width = art.width * ratio, height = art.height * ratio;
   context.drawImage(art, window.left * scaleX + (boxWidth - width) / 2, window.top * scaleY + (boxHeight - height) / 2, width, height);
   context.globalCompositeOperation = 'destination-in';
@@ -208,7 +206,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
   const symbolType = type === 'Patron' ? 'Patron' : type === 'Event' ? 'Event' : 'Entity';
   const symbolName = `Type_${symbolType}_${terrain || 'Nomads'}.svg?v=faction-outline-2`;
   const [frame, art, symbol, factionSymbol] = await Promise.all([
-    loadImage(asset(`${frameName}?v=2`)), options.skipArtwork ? Promise.resolve(null) : loadImage(artworkUrl || DEFAULT_ARTWORK), loadImage(asset(symbolName)),
+    loadImage(asset(`${frameName}?v=2`)), options.skipArtwork ? Promise.resolve(null) : loadImage(artworkUrl), loadImage(asset(symbolName)),
     loadImage(asset(terrain ? factionSymbols[terrain] : 'Faction_Nomads_Cairn.png?v=small-icons')), fontsReady().catch(() => null),
   ]);
   if (!shouldDraw()) return { cancelled: true };
@@ -234,7 +232,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
   ctx.scale(frame.naturalWidth / (frame.naturalWidth - 2 * insetX), frame.naturalHeight / visibleFrameHeight);
   ctx.drawImage(frame, 0, 0, 750, 1050);
 
-  if (art) drawArtwork(ctx, frame, art, artworkUrl ? 1 : DEFAULT_ARTWORK_SCALE);
+  if (art) drawArtwork(ctx, frame, art);
 
   const title = (card.title || 'New card').replace(/\s+/g, ' ').trim() || 'New card';
   canvas.setAttribute('aria-label', `${title}, ${type} card preview`);
