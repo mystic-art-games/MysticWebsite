@@ -205,6 +205,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
   ]);
   if (!shouldDraw()) return { cancelled: true };
   if (!frame) throw new Error('The card frame could not be loaded.');
+  if (artworkUrl && !art && !options.skipArtwork) throw new Error('Artwork could not be loaded.');
   // Measure at paint time, after the images and fonts have loaded.
   const pixelWidth = options.getPixelWidth?.();
   const useDisplaySize = Number.isFinite(pixelWidth) && pixelWidth > 0;

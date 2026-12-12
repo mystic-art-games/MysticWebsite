@@ -2671,23 +2671,25 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     canvas.hidden = true;
     image.hidden = true;
     fallback.hidden = false;
-    fallback.textContent = card.title || 'Card';
+    fallback.textContent = 'Loading artwork…';
     panel.setAttribute('aria-label', `Preview of ${card.title || 'card'}`);
     panel.hidden = false;
-    if (card.fullArtTerrain && card.fullArtUrl) {
-      image.src = card.fullArtUrl;
-      image.hidden = false;
-      fallback.hidden = true;
-      return;
-    }
     void (async () => {
-      const artwork = card.artwork_id ? await getArtworkUrl(card.artwork_id).catch(() => '') : '';
-      const result = await renderPlayCard(canvas, card, artwork, () => serial === cardPreviewSerial);
-      if (serial === cardPreviewSerial && result && !result.cancelled) {
+      if (card.fullArtTerrain && card.fullArtUrl) {
+        image.src = card.fullArtUrl;
+        await image.decode();
+        if (serial !== cardPreviewSerial) return;
+        image.hidden = false;
+      } else {
+        const artwork = card.artwork_id ? await getArtworkUrl(card.artwork_id) : '';
+        const result = await renderPlayCard(canvas, card, artwork, () => serial === cardPreviewSerial);
+        if (serial !== cardPreviewSerial || !result || result.cancelled) return;
         canvas.hidden = false;
-        fallback.hidden = true;
       }
-    })().catch(() => {});
+      fallback.hidden = true;
+    })().catch(() => {
+      if (serial === cardPreviewSerial) fallback.textContent = 'Artwork could not be loaded.';
+    });
   }
   function syncHoveredCardPreview() {
     if (!mousePosition || $('game').hidden || !$('game-archive-browser').hidden) {

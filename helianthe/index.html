@@ -155,6 +155,7 @@
   </div>
 
   <div id="favorite-card-preview" class="favorite-card-hover-preview" hidden aria-hidden="true">
+    <p id="favorite-card-hover-status" class="favorite-card-hover-status" role="status" hidden></p>
     <canvas id="favorite-card-preview-canvas" width="1500" height="2100"></canvas>
   </div>
 
@@ -200,8 +201,8 @@
       <div class="panel-head"><h2 id="card-heading">Select a card</h2><button id="close-mobile-editor" class="mobile-editor-close" type="button" aria-label="Close card editor">×</button></div>
       <div class="card-layout art-scroll-wrap">
         <section class="card-preview-shell" aria-label="Card preview and export">
-          <div class="card-terrain-aura"><canvas id="card-canvas" width="1500" height="2100" aria-label="Card preview"></canvas></div>
           <p id="preview-note" role="status"></p>
+          <div class="card-terrain-aura"><canvas id="card-canvas" width="1500" height="2100" aria-label="Card preview"></canvas></div>
           <div class="card-preview-actions">
             <button id="edit-card" class="edit-card-button action-add-save" type="button" aria-label="Edit Card" title="Edit Card" disabled hidden></button>
             <button id="add-to-deck" class="add-to-deck-button action-add-save" type="button" aria-label="Add to Deck" title="Add to Deck" disabled></button>
@@ -299,12 +300,12 @@
         <section class="deck-card-preview-shell" aria-label="Selected card preview">
           <button id="close-deck-card-preview" class="deck-card-preview-close" type="button" aria-label="Close card preview">×</button>
           <div class="card-terrain-aura"><canvas id="deck-card-canvas" width="1500" height="2100" aria-label="Selected card preview"></canvas></div>
-          <div id="deck-card-preview-note" class="deck-empty-preview">Select a card to preview it.</div>
+          <div id="deck-card-preview-note" role="status" class="deck-empty-preview">Select a card to preview it.</div>
           <div class="card-preview-actions deck-preview-actions"><button id="deck-add-to-deck" class="add-to-deck-button action-add-save" type="button" aria-label="Add to Deck" title="Add to Deck" disabled hidden></button><button id="deck-edit-card" class="edit-card-button action-add-save" type="button" aria-label="Edit Card" title="Edit Card" disabled hidden></button><button id="deck-download-png" class="download-png-button" type="button" aria-label="Download PNG" title="Download PNG" disabled>Download PNG</button><button id="deck-delete-card" class="delete-card-button danger-button action-delete" type="button" aria-label="Delete Card" title="Delete Card" disabled hidden>Delete Card</button></div>
         </section>
         <section class="deck-patron-preview-shell" aria-label="Deck patron preview">
           <div class="card-terrain-aura"><canvas id="deck-patron-canvas" width="1500" height="2100" aria-label="Deck patron card preview"></canvas></div>
-          <div id="deck-patron-preview-note" class="deck-empty-preview">Select a Patron to preview it.</div>
+          <div id="deck-patron-preview-note" role="status" class="deck-empty-preview">Select a Patron to preview it.</div>
           <div class="card-preview-actions deck-preview-actions"><button id="patron-add-to-deck" class="add-to-deck-button action-add-save" type="button" aria-label="Add to Deck" title="Add to Deck" disabled hidden></button><button id="patron-edit-card" class="edit-card-button action-add-save" type="button" aria-label="Edit Card" title="Edit Card" disabled hidden></button><button id="patron-download-png" class="download-png-button" type="button" aria-label="Download PNG" title="Download PNG" disabled>Download PNG</button><button id="patron-delete-card" class="delete-card-button danger-button action-delete" type="button" aria-label="Delete Card" title="Delete Card" disabled hidden>Delete Card</button></div>
         </section>
       </div>
@@ -348,7 +349,7 @@
         <section id="profile-favorite-card" class="profile-favorite-card" aria-labelledby="profile-favorite-card-title" hidden>
           <h3 id="profile-favorite-card-title">Favorite Card</h3>
           <canvas id="profile-favorite-card-canvas" width="1500" height="2100" role="img" hidden></canvas>
-          <p id="profile-favorite-card-empty" hidden></p>
+          <p id="profile-favorite-card-empty" role="status" hidden></p>
         </section>
       </div>
     </section>

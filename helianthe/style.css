@@ -91,6 +91,8 @@ select option { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: 
 .favorite-card-menu .favorite-card-search input[type="search"] { margin: 0; padding: .32rem .55rem; }
 .favorite-card-menu > :is([role="listbox"], p) { padding-inline: .4rem 1.65rem; }
 .favorite-card-hover-preview { position: fixed; z-index: 60; width: 250px; height: 350px; pointer-events: none; filter: drop-shadow(0 10px 20px #16373755); }
+.favorite-card-hover-status { display: grid; place-items: center; height: 100%; margin: 0; border-radius: 12px; background: #fffefa; color: #163737; }
+body.dark-mode .favorite-card-hover-status { background: #173f32; color: #eef8ed; }
 .favorite-card-hover-preview canvas { display: block; width: 100%; height: 100%; border-radius: 12px; background: #ece6d8; }
 input[type=file] { display: block; width: 100%; margin-top: .3rem; font-weight: 400; }
 input[type=file]::file-selector-button { margin-right: .6rem; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #163737; padding: .55rem .8rem; font: inherit; cursor: pointer; }
@@ -365,7 +367,9 @@ body.dark-mode #play-view.play-workspace { background: var(--frame-gradient-dark
 .profile-crop::backdrop { background: rgba(0, 20, 15, .55); }
 #profile-edit-dialog { width: min(32rem, calc(100% - 2rem)); }
 #profile-edit-dialog .profile-save-actions { flex-wrap: wrap; }
-#profile-edit-dialog .favorite-card-hover-preview canvas { width: 100%; margin: 0; border-radius: 12px; }
+#profile-edit-dialog .favorite-card-hover-status { display: grid; place-items: center; height: 100%; margin: 0; border-radius: 12px; background: #fffefa; color: #163737; }
+body.dark-mode .favorite-card-hover-status { background: #173f32; color: #eef8ed; }
+.favorite-card-hover-preview canvas { width: 100%; margin: 0; border-radius: 12px; }
 .profile-crop h2 { margin: 0 0 .75rem; }
 .profile-crop canvas { display: block; width: min(100%, 12rem); height: auto; margin: 0 auto .75rem; border-radius: 50%; }
 .profile-crop label { display: grid; gap: .2rem; margin-bottom: .45rem; }
@@ -908,7 +912,8 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
   }
 }
 #decks-view .deck-empty-preview { display: none; place-items: center; box-sizing: border-box; padding: 1.5rem; border: 1px solid rgba(255, 255, 255, .72); border-radius: 18px; background: linear-gradient(145deg, rgba(255, 255, 255, .7), rgba(224, 234, 229, .42) 52%, rgba(202, 219, 211, .28)); color: #68756d; text-align: center; font-size: .86rem; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .9), inset -1px -1px 0 rgba(160, 185, 170, .18), 0 10px 24px rgba(34, 48, 41, .14); backdrop-filter: blur(12px) saturate(.75); -webkit-backdrop-filter: blur(12px) saturate(.75); pointer-events: none; cursor: default; }
-#decks-view .is-empty .deck-empty-preview { display: grid; }
+#decks-view :is(.is-empty, .is-waiting-for-artwork) .deck-empty-preview { display: grid; }
+#decks-view .is-waiting-for-artwork > .card-terrain-aura { display: none; }
 body.dark-mode #decks-view .deck-empty-preview { border-color: rgba(226, 246, 235, .3); background: linear-gradient(145deg, rgba(220, 244, 226, .22), rgba(91, 143, 111, .16) 52%, rgba(28, 70, 52, .24)); color: #bfd1be; box-shadow: inset 1px 1px 0 rgba(235, 255, 243, .22), inset -1px -1px 0 rgba(5, 30, 21, .2), 0 10px 24px rgba(0, 18, 12, .24); }
 #decks-view #deck-card-canvas:focus-visible, #decks-view #deck-patron-canvas:focus-visible { outline: 3px solid #8da97e; outline-offset: 3px; }
 :root {
@@ -1034,7 +1039,7 @@ body.dark-mode .card-field-dialog { border-color: #416853; background: #173f32; 
 
 @media (min-width: 851px) {
   #cards-view > .editor-panel #card-heading,
-  #cards-view > .editor-panel #preview-note { display: none; }
+  #cards-view > .editor-panel #preview-note:empty { display: none; }
   #cards-view > .editor-panel #download-png { margin-top: .65rem; }
 }
 #preview-note { min-height: 1.5rem; margin: .2rem 0; color: #a04034; text-align: center; }

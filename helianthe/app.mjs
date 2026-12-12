@@ -538,12 +538,11 @@ function renderProfileFavoriteCard(profile) {
   section.hidden = false;
   const card = state.cards.find(item => item.id === profile.favorite_card_id);
   canvas.hidden = true;
-  empty.hidden = Boolean(card);
-  empty.textContent = NO_FAVORITE_CARD_LABEL;
+  empty.hidden = false;
+  empty.textContent = card ? 'Loading artwork…' : NO_FAVORITE_CARD_LABEL;
   if (!card) return;
   canvas.setAttribute('aria-label', card.title);
-  const isCurrent = () => serial === profileFavoritePreviewSerial;
-  void renderFavoriteCardArtwork(canvas, card, isCurrent, () => { canvas.hidden = false; });
+  void renderFavoriteCardArtwork(canvas, card, empty, () => serial === profileFavoritePreviewSerial);
 }
 
 let favoritePreviewSerial = 0;
@@ -570,20 +569,25 @@ async function showFavoriteCardPreview(card, event) {
   favoritePreviewCard = card;
   const serial = ++favoritePreviewSerial;
   positionFavoriteCardPreview(event.clientX, event.clientY);
+  const note = $('#favorite-card-hover-status');
+  canvas.hidden = true;
+  note.textContent = 'Loading artwork…';
+  note.hidden = false;
   preview.hidden = false;
-  await renderFavoriteCardArtwork(canvas, card, () => serial === favoritePreviewSerial);
+  await renderFavoriteCardArtwork(canvas, card, note, () => serial === favoritePreviewSerial);
 }
 
-async function renderFavoriteCardArtwork(canvas, card, isCurrent, onRendered = () => {}) {
-  const previewCard = { ...card, author: cardAuthorText(card) };
+async function renderFavoriteCardArtwork(canvas, card, note, isCurrent) {
   try {
-    await renderCard(canvas, previewCard, '', isCurrent);
+    const artworkUrl = card.artwork_id ? await getArtworkUrl(card.artwork_id) : '';
     if (!isCurrent()) return;
-    onRendered();
-    if (!card.artwork_id) return;
-    const artworkUrl = await getArtworkUrl(card.artwork_id);
-    if (isCurrent()) await renderCard(canvas, previewCard, artworkUrl, isCurrent);
-  } catch {}
+    const result = await renderCard(canvas, { ...card, author: cardAuthorText(card) }, artworkUrl, isCurrent);
+    if (!isCurrent() || result.cancelled) return;
+    canvas.hidden = false;
+    note.hidden = true;
+  } catch {
+    if (isCurrent()) note.textContent = 'Artwork could not be loaded.';
+  }
 }
 
 function setupFavoriteCardPicker(select) {
@@ -1624,15 +1628,20 @@ async function showArtwork(card) {
 function renderPreview() {
   if ($('#card-field-modal').open) renderEditCardPreview();
   const serial = ++state.renderSerial;
+  const canvas = $('#card-canvas');
+  const downloadButton = $('#download-png');
+  const note = $('#preview-note');
+  canvas.style.visibility = 'hidden';
+  downloadButton.disabled = true;
+  note.textContent = state.artworkError || 'Loading artwork…';
+  if (state.artworkLoading || state.artworkError) return;
   if (state.card?.fullArtTerrain) {
-    const canvas = $('#card-canvas');
-    const downloadButton = $('#download-png');
-    downloadButton.disabled = true;
-    $('#preview-note').textContent = '';
     const image = new Image();
     image.onload = () => {
       if (serial !== state.renderSerial) return;
       drawFullArtCard(canvas, image);
+      canvas.style.visibility = '';
+      note.textContent = '';
       downloadButton.disabled = false;
     };
     image.onerror = () => {
@@ -1642,23 +1651,18 @@ function renderPreview() {
     image.src = state.card.fullArtUrl;
     return;
   }
-  const skipArtwork = state.artworkLoading || Boolean(state.artworkError);
   const card = { ...state.card, author: state.card ? cardAuthorText(state.card) : '' };
-  const downloadButton = $('#download-png');
-  downloadButton.classList.toggle('is-rendering', !downloadButton.disabled || downloadButton.classList.contains('is-rendering'));
-  downloadButton.disabled = true;
-  void renderCard($('#card-canvas'), card, state.artworkUrl || '', () => serial === state.renderSerial, { skipArtwork })
+  void renderCard(canvas, card, state.artworkUrl || '', () => serial === state.renderSerial)
     .then(result => {
       if (serial !== state.renderSerial || result.cancelled) return;
-      $('#preview-note').textContent = state.artworkLoading ? 'Loading artwork…' : state.artworkError || (result.clipped ? 'Text is too long — shorten the effect before exporting.' : '');
-      downloadButton.classList.remove('is-rendering');
-      downloadButton.disabled = skipArtwork || result.clipped;
+      canvas.style.visibility = '';
+      note.textContent = result.clipped ? 'Text is too long — shorten the effect before exporting.' : '';
+      downloadButton.disabled = result.clipped;
       $('#delete-card').disabled = !canDeleteCard(state.card);
     })
     .catch(cause => {
       if (serial !== state.renderSerial) return;
-      downloadButton.classList.remove('is-rendering');
-      $('#preview-note').textContent = cause.message;
+      note.textContent = cause.message;
     });
 }
 
@@ -1671,7 +1675,10 @@ function renderEditCardPreview() {
   const serial = ++editCardRenderSerial;
   const note = $('#card-edit-preview-note');
   const usesSavedArtwork = !editCardArtworkUrl;
-  const skipArtwork = usesSavedArtwork && (state.artworkLoading || Boolean(state.artworkError));
+  const canvas = $('#card-edit-canvas');
+  canvas.style.visibility = 'hidden';
+  note.textContent = (usesSavedArtwork && state.artworkError) || 'Loading artwork…';
+  if (usesSavedArtwork && (state.artworkLoading || state.artworkError)) return;
   const card = {
     title: fields.title.value,
     card_type: fields.card_type.value,
@@ -1684,11 +1691,11 @@ function renderEditCardPreview() {
       : cardAuthorText(state.card),
   };
   const stillCurrent = () => serial === editCardRenderSerial && $('#card-field-modal').open;
-  void renderCard($('#card-edit-canvas'), card, editCardArtworkUrl || state.artworkUrl || '', stillCurrent, { skipArtwork })
+  void renderCard(canvas, card, editCardArtworkUrl || state.artworkUrl || '', stillCurrent)
     .then(result => {
       if (!stillCurrent() || result.cancelled) return;
-      note.textContent = usesSavedArtwork && state.artworkLoading ? 'Loading artwork…'
-        : (usesSavedArtwork && state.artworkError) || (result.clipped ? 'Text is too long to fit on the card.' : '');
+      canvas.style.visibility = '';
+      note.textContent = result.clipped ? 'Text is too long to fit on the card.' : '';
     })
     .catch(cause => {
       if (stillCurrent()) note.textContent = cause.message;
@@ -2209,39 +2216,43 @@ function renderDeckSummary() {
   summary.append(summaryGroup(typeCounts), summaryGroup(terrainCounts, true));
 }
 
-async function renderDeckPatron(patron, { clearPrevious = false } = {}) {
+async function renderDeckPreviewArtwork(canvas, card, isCurrent) {
+  const artworkUrl = card.artwork_id ? await getArtworkUrl(card.artwork_id) : '';
+  if (!isCurrent()) return null;
+  return renderCard(canvas, card, artworkUrl, isCurrent);
+}
+
+async function renderDeckPatron(patron) {
   const shell = $('.deck-patron-preview-shell');
   const canvas = $('#deck-patron-canvas');
   const downloadButton = $('#patron-download-png');
   const deleteButton = $('#patron-delete-card');
+  const note = $('#deck-patron-preview-note');
   const patronCard = patron ? patronCardByName(patron.name) : null;
   updateEditCardButton('#patron-edit-card', patronCard);
   deleteButton.hidden = !canDeleteCard(patronCard);
-  const keepExistingPreview = Boolean(patronCard && !clearPrevious && !shell.classList.contains('is-empty') && canvas.style.visibility !== 'hidden');
   updateAddToDeckButtons(null);
   const serial = ++state.deckPatronSerial;
   shell.className = `deck-patron-preview-shell patron-faction-${(patron?.faction || 'none').toLowerCase().replaceAll(/[^a-z]+/g, '-')}${patronCard ? '' : ' is-empty'}`;
   canvas.tabIndex = -1;
   canvas.setAttribute('aria-disabled', 'true');
   canvas.style.pointerEvents = patron ? 'none' : '';
-  canvas.style.visibility = patron && !keepExistingPreview ? 'hidden' : '';
-  downloadButton.classList.toggle('is-rendering', Boolean(keepExistingPreview && (!downloadButton.disabled || downloadButton.classList.contains('is-rendering'))));
+  canvas.style.visibility = patronCard ? 'hidden' : '';
+  shell.classList.toggle('is-waiting-for-artwork', Boolean(patronCard));
+  note.textContent = patronCard ? 'Loading artwork…' : 'Select a Patron to preview it.';
+  downloadButton.classList.remove('is-rendering');
   downloadButton.disabled = true;
-  deleteButton.classList.toggle('is-rendering', Boolean(keepExistingPreview && (!deleteButton.disabled || deleteButton.classList.contains('is-rendering'))));
+  deleteButton.classList.remove('is-rendering');
   deleteButton.disabled = true;
   if (!patronCard) return;
-  let artworkUrl = '';
-  if (patronCard.artwork_id) {
-    try { artworkUrl = await getArtworkUrl(patronCard.artwork_id); }
-    catch { /* Keep the default illustration if the custom one is unavailable. */ }
-  }
-  if (serial !== state.deckPatronSerial) return;
   const stagedCanvas = document.createElement('canvas');
-  const result = await renderCard(stagedCanvas, patronCard, artworkUrl, () => serial === state.deckPatronSerial).catch(() => null);
+  const result = await renderDeckPreviewArtwork(stagedCanvas, patronCard, () => serial === state.deckPatronSerial).catch(() => null);
   if (serial !== state.deckPatronSerial) return;
-  downloadButton.classList.remove('is-rendering');
-  deleteButton.classList.remove('is-rendering');
-  if (!result || result.cancelled) return;
+  if (!result || result.cancelled) {
+    note.textContent = 'Artwork could not be loaded.';
+    return;
+  }
+  shell.classList.remove('is-waiting-for-artwork');
   canvas.width = stagedCanvas.width;
   canvas.height = stagedCanvas.height;
   canvas.getContext('2d').drawImage(stagedCanvas, 0, 0);
@@ -2256,24 +2267,25 @@ async function renderDeckPatron(patron, { clearPrevious = false } = {}) {
 
 async function showDeckCardPreview(card) {
   const serial = ++state.deckPreviewSerial;
-  const previousCard = state.deckPreviewCard;
   state.deckPreviewCard = card;
   const shell = $('.deck-card-preview-shell');
   const canvas = $('#deck-card-canvas');
   const downloadButton = $('#deck-download-png');
   const deleteButton = $('#deck-delete-card');
+  const note = $('#deck-card-preview-note');
   updateEditCardButton('#deck-edit-card', card);
   deleteButton.hidden = !canDeleteCard(card);
-  const keepExistingPreview = Boolean(card && previousCard && canvas.style.visibility !== 'hidden');
   updateAddToDeckButtons(card);
   shell.classList.toggle('is-empty', !card);
   canvas.tabIndex = -1;
   canvas.setAttribute('aria-disabled', 'true');
   canvas.style.pointerEvents = card ? 'none' : '';
-  canvas.style.visibility = card && !keepExistingPreview ? 'hidden' : '';
-  downloadButton.classList.toggle('is-rendering', Boolean(keepExistingPreview && (!downloadButton.disabled || downloadButton.classList.contains('is-rendering'))));
+  canvas.style.visibility = card ? 'hidden' : '';
+  shell.classList.toggle('is-waiting-for-artwork', Boolean(card));
+  note.textContent = card ? 'Loading artwork…' : 'Select a card to preview it.';
+  downloadButton.classList.remove('is-rendering');
   downloadButton.disabled = true;
-  deleteButton.classList.toggle('is-rendering', Boolean(keepExistingPreview && (!deleteButton.disabled || deleteButton.classList.contains('is-rendering'))));
+  deleteButton.classList.remove('is-rendering');
   deleteButton.disabled = true;
   renderDeckCards();
   if (!card) {
@@ -2282,18 +2294,14 @@ async function showDeckCardPreview(card) {
   }
   openDeckCardPreview();
   const previewCard = { ...card, author: cardAuthorText(card) };
-  let artworkUrl = '';
-  if (card.artwork_id) {
-    try { artworkUrl = await getArtworkUrl(card.artwork_id); }
-    catch { /* Keep the deck preview usable when artwork is unavailable. */ }
-  }
-  if (serial !== state.deckPreviewSerial) return;
   const stagedCanvas = document.createElement('canvas');
-  const result = await renderCard(stagedCanvas, previewCard, artworkUrl, () => serial === state.deckPreviewSerial).catch(() => null);
+  const result = await renderDeckPreviewArtwork(stagedCanvas, previewCard, () => serial === state.deckPreviewSerial).catch(() => null);
   if (serial !== state.deckPreviewSerial) return;
-  downloadButton.classList.remove('is-rendering');
-  deleteButton.classList.remove('is-rendering');
-  if (!result || result.cancelled) return;
+  if (!result || result.cancelled) {
+    note.textContent = 'Artwork could not be loaded.';
+    return;
+  }
+  shell.classList.remove('is-waiting-for-artwork');
   canvas.width = stagedCanvas.width;
   canvas.height = stagedCanvas.height;
   canvas.getContext('2d').drawImage(stagedCanvas, 0, 0);
@@ -2327,7 +2335,7 @@ async function selectDeck(deck, { updateUrl = true } = {}) {
   $('#deck-cover').value = '';
   state.deckCards = [];
   $('#decks-view').classList.toggle('deck-detail-open', Boolean(deck));
-  void renderDeckPatron(patronByName(deck?.patron_name || DEFAULT_PATRON_NAME), { clearPrevious: true });
+  void renderDeckPatron(patronByName(deck?.patron_name || DEFAULT_PATRON_NAME));
   renderDeckList();
   renderDeckHeader();
   const canDelete = Boolean(deck && state.user && (deck.owner_id === state.user.id || state.isAdmin));
@@ -2438,7 +2446,7 @@ async function saveDeckHeader(changes, { file, rename = false } = {}) {
       updateDeckUrl(saved);
       renderDeckSummary();
       if (saved.patron_name !== deck.patron_name) {
-        void renderDeckPatron(patronByName(saved.patron_name), { clearPrevious: true });
+        void renderDeckPatron(patronByName(saved.patron_name));
       }
       if (rename) closeDeckEdit();
       showDeckHeaderStatus();
