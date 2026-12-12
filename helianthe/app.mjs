@@ -1106,6 +1106,7 @@ function renderCardList() {
   const selectedTags = selectedFilterValues('card-filter-tags');
   renderActiveCardFilters('card', renderCardList, $('#card-search').value.trim());
   renderCollectionSummary(allCards);
+  const setLabels = new Map([...$('#card-form').elements.card_set.options].map(option => [option.value, option.textContent]));
   for (const card of allCards.sort((a, b) => a.title.localeCompare(b.title)).filter(item => {
     const matchesSearch = item.title.toLocaleLowerCase().includes(query);
     const matchesType = !types.size || types.has(item.filterType ?? item.card_type);
@@ -1117,7 +1118,9 @@ function renderCardList() {
   })) {
     const row = button('', () => selectCardFromList(card), `card-list-item${state.card?.id === card.id ? ' selected' : ''}`);
     row.dataset.cardId = card.id;
-    row.setAttribute('aria-label', card.fullArtTerrain ? `${card.title} Terrain full art` : `${card.terrain || 'Neutral'} ${card.card_type}: ${card.title}, ${cardTestingStatusLabel(card.testing_status)}`);
+    const setLabel = setLabels.get(card.card_set ?? '') || card.card_set || '';
+    const cardLabel = card.fullArtTerrain ? `${card.title} Terrain full art` : `${card.terrain || 'Neutral'} ${card.card_type}: ${card.title}, ${cardTestingStatusLabel(card.testing_status)}`;
+    row.setAttribute('aria-label', `${cardLabel}, Set: ${setLabel}`);
     if (card.artwork_id) {
       const preloadArtwork = () => { void getArtworkUrl(card.artwork_id).catch(() => {}); };
       row.addEventListener('pointerenter', preloadArtwork, { once: true });
@@ -1131,7 +1134,10 @@ function renderCardList() {
     testingStatus.className = `card-testing-status${card.testing_status === 'ready' ? ' ready' : ''}`;
     testingStatus.textContent = card.fullArtTerrain ? '' : cardTestingStatusLabel(card.testing_status);
     testingStatus.hidden = Boolean(card.fullArtTerrain);
-    row.append(testingStatus);
+    const set = document.createElement('span');
+    set.className = 'card-list-set';
+    set.textContent = setLabel;
+    row.append(testingStatus, set);
     const meta = document.createElement('small');
     meta.className = 'card-list-owner';
     const authorIds = initialCardAuthorIds(card);
