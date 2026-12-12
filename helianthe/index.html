@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-298">
+  <link rel="stylesheet" href="./style.css?v=helianthe-ui-299">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-ui-480').catch(error => {
+    import('./app.mjs?v=helianthe-ui-481').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -484,8 +484,14 @@
           <div class="two-cols"><label>Set<select name="card_set"><option value="">Unassigned</option><option value="core">Core</option><option value="deckbuilding-box">Deckbuilding Box</option></select></label><label>Card number<input name="collector_number" inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6"></label></div>
           <label>Effect<textarea name="effect" rows="4" maxlength="6000"></textarea></label>
           <label>Status<select name="testing_status"><option value="draft">Draft</option><option value="ready">Ready</option></select></label>
-          <fieldset id="card-tag-options" class="tag-picker"><legend>Tags</legend></fieldset>
-          <fieldset class="author-picker"><legend>Authors</legend><div id="card-author-options"></div></fieldset>
+          <details class="card-field-picker">
+            <summary>Tags</summary>
+            <fieldset id="card-tag-options" class="tag-picker" aria-label="Tags"></fieldset>
+          </details>
+          <details class="card-field-picker">
+            <summary>Authors</summary>
+            <fieldset class="author-picker" aria-label="Authors"><div id="card-author-options"></div></fieldset>
+          </details>
           <label>Artwork<input id="card-artwork" type="file" accept="image/png,image/jpeg,image/webp"></label>
           <p class="hint">Artwork is automatically compressed to 100 KB before upload. Source files can be up to 20 MB.</p>
 

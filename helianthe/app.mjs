@@ -1491,7 +1491,8 @@ function openCardEditor(card = state.card) {
 
   const tags = $('#card-tag-options');
   const selected = new Set(cardTags(card));
-  tags.replaceChildren(tags.querySelector('legend'));
+  for (const picker of form.querySelectorAll('.card-field-picker')) picker.open = false;
+  tags.replaceChildren();
   for (const [id, label, description] of CARD_TAGS) {
     const option = document.createElement('label');
     option.className = 'tag-picker-option';
