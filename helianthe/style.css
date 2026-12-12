@@ -264,7 +264,8 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar #back-to-decks 
 #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-item { grid-row: auto; justify-self: start; font-size: .72rem; }
 body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-colors { border-top-color: rgba(226, 246, 235, .2); }
 .deck-detail-identity { grid-column: 2; grid-row: 1; align-self: start; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .55rem; min-width: 0; }
-.deck-detail-cover { position: relative; display: block; align-self: stretch; width: clamp(3.75rem, 10vw, 112px); min-height: 56px; overflow: hidden; border-radius: 8px; background: #d9e5d7; }
+:root { --deck-cover-aspect: 1.9; }
+.deck-detail-cover { position: relative; display: block; align-self: start; width: clamp(3.75rem, 10vw, 112px); aspect-ratio: var(--deck-cover-aspect); overflow: hidden; border-radius: 8px; background: #d9e5d7; }
 .deck-detail-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #decks-view.deck-detail-open .deck-detail-title-group { display: flex; min-width: 0; flex-direction: column; justify-content: center; gap: .12rem; }
 #deck-detail-name { min-width: 0; margin: 0; font-size: 1.45rem; line-height: 1.15; overflow-wrap: anywhere; }
@@ -847,7 +848,7 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
   #decks-view .deck-copy-controls { width: 100%; }
 }
 .deck-list-item { display: grid; grid-template-columns: 1fr; gap: .35rem; align-items: stretch; }
-.deck-tile-cover { display: block; aspect-ratio: 1.9 / 1; overflow: hidden; border-radius: 10px; background: #d9e5d7; }
+.deck-tile-cover { display: block; aspect-ratio: var(--deck-cover-aspect); overflow: hidden; border-radius: 10px; background: #d9e5d7; }
 .deck-tile-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .deck-list-title-wrap { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
 .deck-list-item .deck-list-title-wrap { padding-left: .45rem; }
@@ -2338,7 +2339,6 @@ body.dark-mode #factions-view .faction-card { border-color: rgba(var(--faction-c
   #decks-view:not(.deck-detail-open) .deck-gallery-section h2 { margin-bottom: .35rem; }
   #decks-view:not(.deck-detail-open) .deck-gallery-tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 180px)); gap: .55rem; }
   #decks-view:not(.deck-detail-open) #deck-list .deck-list-item { padding: .3rem; }
-  #decks-view:not(.deck-detail-open) .deck-tile-cover { aspect-ratio: 2.2 / 1; }
   #decks-view:not(.deck-detail-open) #deck-list .deck-list-title { font-size: .82rem; }
   #decks-view:not(.deck-detail-open) #deck-list .deck-list-owner { font-size: .65rem; }
 }

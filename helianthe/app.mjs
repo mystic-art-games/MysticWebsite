@@ -3425,8 +3425,7 @@ initializePickerMenu($('#deck-author-trigger'), $('#deck-author-menu'), $('#deck
 $('#deck-cover').addEventListener('change', event => {
   const deckId = state.deck?.id;
   if (!canEditDeck(state.deck) || savingDeckEdit) return;
-  const { width, height } = $('#deck-cover-button').getBoundingClientRect();
-  const aspect = width > 0 && height > 0 ? width / height : 2;
+  const aspect = Number(getComputedStyle($('#deck-cover-button')).getPropertyValue('--deck-cover-aspect'));
   const isCurrent = () => state.deck?.id === deckId && canEditDeck(state.deck) && !savingDeckEdit;
   void openImageCrop(event.currentTarget, {
     cover: true,
@@ -3541,7 +3540,7 @@ async function openImageCrop(input, { cover = false, aspect = 1, isCurrent, onSa
       return;
     }
     imageCrop = { image, canOpen, onSave, onError };
-    const resolution = cover ? 768 : 256;
+    const resolution = cover ? 760 : 256;
     imageCropCanvas.width = Math.max(1, Math.round(resolution * Math.min(aspect, 1)));
     imageCropCanvas.height = Math.max(1, Math.round(resolution / Math.max(aspect, 1)));
     imageCropDialog.classList.toggle('is-cover-crop', cover);

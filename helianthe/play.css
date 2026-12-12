@@ -89,7 +89,7 @@ body.dark-mode #play-session .play-menu-toggle:hover, body.dark-mode #play-sessi
 .play-deck-faction-label { display: inline-flex; align-items: center; gap: .45rem; max-width: 100%; overflow-wrap: anywhere; vertical-align: middle; }
 .play-deck-faction-label > span { min-width: 0; }
 body.dark-mode .play-deck-options { background: #173f34; }
-.play-deck-cover { display: block; flex: 0 0 68px; width: 68px; aspect-ratio: 1.9 / 1; object-fit: cover; border-radius: 6px; background: #d9e5d7; }
+.play-deck-cover { display: block; flex: 0 0 68px; width: 68px; aspect-ratio: var(--deck-cover-aspect); object-fit: cover; border-radius: 6px; background: #d9e5d7; }
 .play-deck-cover[hidden] { display: none; }
 .play-deck-field select { display: block; flex: 1 1 auto; min-width: 0; width: 100%; }
 .play-deck-field.is-locked { color: #6c786f; }
