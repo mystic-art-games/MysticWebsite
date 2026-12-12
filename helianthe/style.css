@@ -270,6 +270,7 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-c
 body.dark-mode #deck-author-select::picker-icon { border-color: #d5e6cf; }
 #deck-author-select option { margin: 0; padding: .45rem .55rem; border-radius: 7px; }
 #deck-author-select option::checkmark { display: none; }
+#deck-author-select:not(:disabled), #deck-author-select option:not(:disabled), #deck-author-select:not(:disabled) > #deck-author-current { cursor: pointer; }
 #deck-author-current { min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: start; }
 .deck-author-choice { display: flex; align-items: center; gap: .5rem; min-width: 0; }
 .deck-author-choice > .user-avatar { flex: 0 0 auto; }
