@@ -525,7 +525,7 @@ function renderAccountButton(profile) {
 }
 
 function favoriteCardName(cardId) {
-  return state.cards.find(card => card.id === cardId)?.title || 'Not selected';
+  return state.cards.find(card => card.id === cardId)?.title || NO_FAVORITE_CARD_LABEL;
 }
 
 let favoritePreviewSerial = 0;
