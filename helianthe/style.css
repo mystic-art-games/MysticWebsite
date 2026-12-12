@@ -259,8 +259,8 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-c
 #decks-view.deck-detail-open .deck-detail-topbar .deck-detail-cover { padding: 0; border: 0; }
 .deck-detail-cover:disabled { opacity: 1; cursor: default; }
 .deck-detail-cover:hover:not(:disabled) img { filter: brightness(1.12); }
-.deck-detail-name-row { display: flex; align-items: center; gap: .35rem; min-width: 0; }
-#decks-view.deck-detail-open .deck-detail-name-row .edit-card-button { flex: 0 0 2rem; width: 2rem; padding: 0; }
+.deck-detail-name-row { display: flex; align-items: center; gap: .65rem; min-width: 0; }
+#decks-view.deck-detail-open .deck-detail-name-row .edit-card-button { display: inline-grid; place-items: center; flex: 0 0 2rem; width: 2rem; padding: 0; }
 .deck-detail-title-group .deck-patron-field { width: min(100%, 16rem); }
 .deck-detail-title-group .patron-picker-trigger { min-height: 2rem; padding-block: .2rem; font-size: .85rem; }
 .deck-detail-author #deck-author-select { padding: .2rem .4rem; margin-top: .2rem; font-size: .75rem; }
