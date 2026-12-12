@@ -1776,6 +1776,10 @@ function openCardEditor(card = state.card) {
   form.elements.card_type.disabled = Boolean(card.patron);
   form.elements.terrain.value = card.terrain || '';
   form.elements.testing_status.value = card.testing_status === 'ready' ? 'ready' : 'draft';
+  const onlineStatusAvailable = Object.hasOwn(card, 'online_status') || [...(sharedPatronOverrides?.values() ?? [])].some(row => Object.hasOwn(row, 'online_status')) || state.cards.some(item => Object.hasOwn(item, 'online_status'));
+  form.elements.online_status.value = card.online_status === 'done' ? 'done' : 'todo';
+  form.elements.online_status.disabled = !onlineStatusAvailable;
+  $('#card-online-status-note').hidden = onlineStatusAvailable;
   form.elements.effect.value = card.effect || '';
   form.elements.card_set.value = card.card_set || '';
   syncTerrain();
@@ -3259,9 +3263,10 @@ async function saveCardForm() {
       if (!sharedPatronOverrides) throw new Error('Shared Patron storage is unavailable. Try again after the database migration.');
       const patronId = editingCard.id;
       const artwork = file ? await api.uploadArtwork(file) : null;
-      const { title, terrain, effect, testing_status, tags, author_ids, author, card_set, collector_number } = values;
+      const { title, terrain, effect, testing_status, online_status, tags, author_ids, author, card_set, collector_number } = values;
       card = await saveSharedPatron(patronId, {
         title, terrain, effect, testing_status, tags, author_ids, author, rules_revision: PATRON_RULES_REVISION,
+        ...(online_status === undefined ? {} : { online_status }),
         ...((card_set || collector_number || editingCard.card_set || editingCard.collector_number) ? {
           card_set: card_set || null, collector_number: collector_number || null,
         } : {}),

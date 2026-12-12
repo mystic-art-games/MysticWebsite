@@ -51,6 +51,10 @@ async function writeCardWithLegacyFallback(write, input) {
       if (values.card_set || values.collector_number) throw new Error('Apply the card sets database migration before saving set details.');
       const { card_set, collector_number, ...legacyValues } = values;
       values = legacyValues;
+    } else if (/\bonline_status\b/i.test(message) && Object.hasOwn(values, 'online_status')) {
+      if (values.online_status === 'done') throw new Error('Apply the Online Status database migration before marking the card Done.');
+      const { online_status, ...legacyValues } = values;
+      values = legacyValues;
     } else if (/author_ids/i.test(message) && Object.hasOwn(values, 'author_ids')) {
       const { author_ids, ...legacyValues } = values;
       values = legacyValues;
@@ -79,6 +83,10 @@ async function writeDeckWithLegacyFallback(write, input) {
       if (values.cover_artwork_id) throw new Error('Deck covers are not enabled in the database yet. Apply the deck cover migration, then try again.');
       const { cover_artwork_id, ...legacyValues } = values;
       values = legacyValues;
+    } else if (/\bonline_status\b/i.test(message) && Object.hasOwn(values, 'online_status')) {
+      if (values.online_status === 'done') throw new Error('Apply the Online Status database migration before marking the card Done.');
+      const { online_status, ...legacyValues } = values;
+      values = legacyValues;
     } else if (/author_ids/i.test(message) && Object.hasOwn(values, 'author_ids')) {
       const { author_ids, ...legacyValues } = values;
       values = legacyValues;
@@ -97,9 +105,12 @@ export function cardInput(form) {
   if ((card_type === 'Entity' || card_type === 'Patron') && !terrain) throw new Error(`Choose a Terrain for the ${card_type}.`);
   if (terrain && !TERRAINS.has(terrain)) throw new Error('Unknown Terrain.');
   if (!TESTING_STATUSES.has(testing_status)) throw new Error('Choose New or Balanced.');
+  const onlineStatus = form.online_status;
+  if (onlineStatus !== undefined && onlineStatus !== 'todo' && onlineStatus !== 'done') throw new Error('Choose To Do or Done.');
   const tags = normalizeCardTags(form.tags);
   return {
     title, card_type, terrain, testing_status, tags,
+    ...(onlineStatus === undefined ? {} : { online_status: onlineStatus }),
     card_set: form.card_set || null,
     collector_number: form.collector_number || null,
     effect: text(form.effect, 6000),
@@ -187,7 +198,7 @@ export function createCommunityApi(client) {
     },
 
     async listCards() {
-      const columns = ['id', 'owner_id', 'source_path', 'title', 'polish_name', 'card_type', 'terrain', 'effect', 'author', 'author_ids', 'artwork_id', 'legacy_image_ref', 'testing_status', 'tags', 'card_set', 'collector_number', 'updated_at'];
+      const columns = ['id', 'owner_id', 'source_path', 'title', 'polish_name', 'card_type', 'terrain', 'effect', 'author', 'author_ids', 'artwork_id', 'legacy_image_ref', 'testing_status', 'online_status', 'tags', 'card_set', 'collector_number', 'updated_at'];
       for (let attempt = 0; attempt < 6; attempt++) {
         const response = await client.from('cards').select(columns.join(',')).order('title', { ascending: true });
         if (!response.error) return result(response).map(card => normalizeCardTerrain({
@@ -196,7 +207,7 @@ export function createCommunityApi(client) {
           legacy_author_ids: !columns.includes('author_ids'),
           legacy_tags: !columns.includes('tags'),
         }));
-        const missing = ['tags', 'testing_status', 'author_ids', 'card_set', 'collector_number'].find(column => columns.includes(column) && new RegExp(`\\b${column}\\b`, 'i').test(response.error.message || ''));
+        const missing = ['tags', 'testing_status', 'online_status', 'author_ids', 'card_set', 'collector_number'].find(column => columns.includes(column) && new RegExp(`\\b${column}\\b`, 'i').test(response.error.message || ''));
         if (!missing) throw new Error(response.error.message || 'Could not load cards.');
         columns.splice(columns.indexOf(missing), 1);
       }

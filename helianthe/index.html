@@ -525,6 +525,8 @@
           <div class="card-form-title-row">
             <label>Title<input name="title" required maxlength="200"></label>
             <label>Status<select name="testing_status"><option value="draft">New</option><option value="ready">Balanced</option></select></label>
+            <label>Online Status<select name="online_status" aria-describedby="card-online-status-note"><option value="todo">To Do</option><option value="done">Done</option></select></label>
+            <p id="card-online-status-note" class="form-hint" hidden>Apply the Online Status database migration to edit this field.</p>
           </div>
           <div class="card-form-classification-row">
             <label>Type
