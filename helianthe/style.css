@@ -231,7 +231,7 @@ body.dark-mode #decks-view:not(.deck-detail-open) #deck-list .deck-list-item:hov
 #decks-view.deck-detail-open .deck-detail-toolbar #back-to-decks { justify-self: start; border: 0; background: transparent; box-shadow: none; }
 #decks-view.deck-detail-open .deck-detail-toolbar #back-to-decks:hover:not(:disabled) { background: transparent; box-shadow: none; }
 body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar #back-to-decks { color: #e5eee0; }
-#decks-view.deck-detail-open .deck-detail-toolbar #deck-download-status { grid-column: 1 / -1; margin: 0; font-size: .75rem; text-align: right; overflow-wrap: anywhere; }
+#decks-view.deck-detail-open .deck-detail-toolbar :is(#deck-download-status, #deck-header-status) { grid-column: 1 / -1; margin: 0; font-size: .75rem; text-align: right; overflow-wrap: anywhere; }
 .deck-summary-slot { grid-column: -2 / -1; display: flex; justify-content: flex-end; align-self: stretch; min-width: 0; contain: inline-size; }
 #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary { display: grid; grid-template-columns: repeat(5, max-content); justify-content: space-between; align-self: stretch; align-content: center; flex: none; width: 100%; min-width: 0; min-height: 0; gap: .1rem .25rem; margin: 0; padding: .25rem .6rem; box-sizing: border-box; }
 @media (min-width: 851px) {
@@ -256,17 +256,18 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-c
 .deck-detail-author .author-person { white-space: normal; overflow-wrap: anywhere; }
 .deck-detail-patron { display: flex; align-items: center; gap: .3rem; min-width: 0; font-size: .85rem; }
 #deck-detail-patron-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.deck-cover-field > .deck-cover-label { font-weight: 700; }
-#deck-cover { display: none; }
-#deck-cover-button { width: 100%; margin-top: .2rem; }
-.deck-cover-status { display: block; margin-top: .25rem; font-size: .75rem; line-height: 1.25; color: #315f4b; }
-.deck-cover-status[hidden] { display: none; }
-.deck-cover-status.error { color: #a23d35; }
-body.dark-mode .deck-cover-status { color: #e5eee0; }
-body.dark-mode .deck-cover-status.error { color: #ef9187; }
+#decks-view.deck-detail-open .deck-detail-topbar .deck-detail-cover { padding: 0; border: 0; }
+.deck-detail-cover:disabled { opacity: 1; cursor: default; }
+.deck-detail-cover:hover:not(:disabled) img { filter: brightness(1.12); }
+.deck-detail-name-row { display: flex; align-items: center; gap: .35rem; min-width: 0; }
+#decks-view.deck-detail-open .deck-detail-name-row .edit-card-button { flex: 0 0 2rem; width: 2rem; padding: 0; }
+.deck-detail-title-group .deck-patron-field { width: min(100%, 16rem); }
+.deck-detail-title-group .patron-picker-trigger { min-height: 2rem; padding-block: .2rem; font-size: .85rem; }
+.deck-detail-author #deck-author-select { padding: .2rem .4rem; margin-top: .2rem; font-size: .75rem; }
+#deck-header-status.error, #deck-rename-status { color: light-dark(#9d3027, #ffb5a9); }
 .deck-edit-card h2 { margin: 0; }
 .deck-edit-card #deck-form { display: grid; gap: .8rem; margin-top: 1rem; }
-.deck-edit-card #deck-form > label, .deck-edit-card .deck-patron-field > label { margin: 0; }
+.deck-edit-card #deck-form > label { margin: 0; }
 .deck-edit-card #deck-form .actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .4rem; }
 .deck-patron-field { min-width: 0; margin: 0; }
 .deck-patron-field select { width: 100%; margin-top: .2rem; }
@@ -1808,7 +1809,6 @@ body.dark-mode #auth-modal #auth-mode-toggle {
 }
 body.dark-mode #auth-modal #auth-mode-toggle:hover:not(:disabled) { filter: brightness(1.12); box-shadow: inset 1px 1px 0 rgba(235, 255, 243, .34), 0 6px 16px rgba(0, 18, 12, .38); }
 body:not(.dark-mode) #sign-out,
-body:not(.dark-mode) #deck-cover-button,
 body:not(.dark-mode) #edit-deck,
 body:not(.dark-mode) #duplicate-deck,
 body:not(.dark-mode) #cancel-deck-edit,
@@ -1819,9 +1819,8 @@ body:not(.dark-mode) #sign-out:hover:not(:disabled) {
   box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .58), 0 2px 8px rgba(34, 98, 49, .2);
   transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
 }
-body:not(.dark-mode) #sign-out:hover:not(:disabled), body:not(.dark-mode) #deck-cover-button:hover:not(:disabled), body:not(.dark-mode) #edit-deck:hover:not(:disabled), body:not(.dark-mode) #duplicate-deck:hover:not(:disabled), body:not(.dark-mode) #cancel-deck-edit:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .7), 0 5px 12px rgba(34, 98, 49, .28); }
+body:not(.dark-mode) #sign-out:hover:not(:disabled), body:not(.dark-mode) #edit-deck:hover:not(:disabled), body:not(.dark-mode) #duplicate-deck:hover:not(:disabled), body:not(.dark-mode) #cancel-deck-edit:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .7), 0 5px 12px rgba(34, 98, 49, .28); }
 body.dark-mode #sign-out,
-body.dark-mode #deck-cover-button,
 body.dark-mode #edit-deck,
 body.dark-mode #duplicate-deck,
 body.dark-mode #cancel-deck-edit,
@@ -1832,7 +1831,7 @@ body.dark-mode #sign-out:hover:not(:disabled) {
   box-shadow: inset 1px 1px 0 rgba(235, 255, 243, .28), 0 8px 24px rgba(0, 18, 12, .28);
   transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
 }
-body.dark-mode #sign-out:hover:not(:disabled), body.dark-mode #deck-cover-button:hover:not(:disabled), body.dark-mode #edit-deck:hover:not(:disabled), body.dark-mode #duplicate-deck:hover:not(:disabled), body.dark-mode #cancel-deck-edit:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.12); box-shadow: inset 1px 1px 0 rgba(235, 255, 243, .34), 0 6px 16px rgba(0, 18, 12, .38); }
+body.dark-mode #sign-out:hover:not(:disabled), body.dark-mode #edit-deck:hover:not(:disabled), body.dark-mode #duplicate-deck:hover:not(:disabled), body.dark-mode #cancel-deck-edit:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.12); box-shadow: inset 1px 1px 0 rgba(235, 255, 243, .34), 0 6px 16px rgba(0, 18, 12, .38); }
 #confirm-add-to-deck {
   border-color: rgba(73, 120, 94, .55);
   background: linear-gradient(145deg, rgba(64, 112, 79, .92), rgba(52, 117, 90, .9) 52%, rgba(38, 88, 71, .88));

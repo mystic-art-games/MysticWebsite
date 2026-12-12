@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-305">
+  <link rel="stylesheet" href="./style.css?v=helianthe-ui-306">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-ui-489').catch(error => {
+    import('./app.mjs?v=helianthe-ui-490').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -225,9 +225,16 @@
           <div class="deck-detail-topbar">
             <button id="back-to-decks" class="back-to-decks" type="button"><span aria-hidden="true">←</span> Back</button>
             <div class="deck-detail-identity">
-              <span class="deck-detail-cover"><img id="deck-detail-cover-image" src="./assets/site-background.jpg" alt=""></span>
+              <button id="deck-cover-button" class="deck-detail-cover" type="button" aria-label="Change deck cover" title="Change deck cover" disabled><img id="deck-detail-cover-image" src="./assets/site-background.jpg" alt=""></button>
+              <input id="deck-cover" type="file" accept="image/*" aria-label="Deck cover image" hidden>
               <div class="deck-detail-title-group">
-                <h2 id="deck-detail-name"></h2>
+                <div class="deck-detail-name-row">
+                  <h2 id="deck-detail-name"></h2>
+                  <button id="edit-deck" class="edit-card-button action-add-save" type="button" aria-label="Rename Deck" title="Rename Deck" hidden></button>
+                </div>
+                <div class="deck-patron-field" hidden>
+                  <select id="deck-patron-select" name="patron_name" aria-label="Patron"></select>
+                </div>
                 <div id="deck-detail-patron" class="deck-detail-patron" hidden>
                   <span class="patron-picker-icon" aria-hidden="true"></span>
                   <span id="deck-detail-patron-name"></span>
@@ -237,15 +244,17 @@
             <div class="deck-detail-author">
               <strong>Author</strong>
               <div id="deck-detail-author"></div>
+              <select id="deck-author-select" aria-label="Author" hidden></select>
             </div>
             <div class="actions">
-              <button id="edit-deck" type="button" hidden>Edit Deck</button>
+
               <button id="duplicate-deck" type="button" hidden>Duplicate Deck</button>
               <button id="download-all-cards" type="button" disabled>Download PDF</button>
               <button id="delete-deck" class="danger-button action-delete" type="button" hidden>Delete Deck</button>
             </div>
           </div>
           <p id="deck-download-status" role="status" hidden></p>
+          <p id="deck-header-status" role="status" hidden></p>
           <div class="deck-summary-slot">
             <section id="deck-summary" class="deck-summary" aria-label="Deck card summary"></section>
           </div>
@@ -296,16 +305,12 @@
   <div id="deck-edit-modal" class="auth-modal" hidden>
     <button id="deck-edit-backdrop" class="auth-modal-backdrop" type="button" aria-label="Close deck editor"></button>
     <section class="auth-modal-card deck-edit-card" role="dialog" aria-modal="true" aria-labelledby="deck-edit-title">
-      <div class="auth-modal-head"><h2 id="deck-edit-title">Edit Deck</h2><button id="close-deck-edit" class="auth-modal-close" type="button" aria-label="Close deck editor">×</button></div>
+      <div class="auth-modal-head"><h2 id="deck-edit-title">Rename Deck</h2><button id="close-deck-edit" class="auth-modal-close" type="button" aria-label="Close deck editor">×</button></div>
       <form id="deck-form">
         <label>Deck name<input name="name" required maxlength="100"></label>
-        <label>Author<select id="deck-author-select"></select></label>
-        <div class="deck-patron-field">
-          <label for="deck-patron-select">Patron</label>
-          <select id="deck-patron-select" name="patron_name"></select>
-        </div>
-        <div class="deck-cover-field"><span class="deck-cover-label">Cover image</span><input id="deck-cover" type="file" accept="image/*" aria-label="Deck cover image"><button id="deck-cover-button" class="action-choose" type="button">Choose Cover</button><span id="deck-cover-status" class="deck-cover-status" role="status" aria-live="polite" hidden></span></div>
-        <div class="actions"><button id="cancel-deck-edit" class="action-cancel" type="button">Cancel</button><button id="save-deck-edit" class="action-add-save" type="submit">Save Deck</button></div>
+        <p id="deck-rename-status" role="alert" hidden></p>
+
+        <div class="actions"><button id="cancel-deck-edit" class="action-cancel" type="button">Cancel</button><button id="save-deck-edit" class="action-add-save" type="submit">Save Name</button></div>
       </form>
     </section>
   </div>

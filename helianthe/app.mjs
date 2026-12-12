@@ -186,7 +186,7 @@ $('#theme-toggle').addEventListener('click', () => {
   const dark = !document.body.classList.contains('dark-mode');
   localStorage.setItem('mystic-art-theme', dark ? 'dark' : 'light');
   applyTheme(dark);
-  if (patronPicker) syncPatronPicker($('#deck-form').elements.patron_name);
+  if (patronPicker) syncPatronPicker($('#deck-patron-select'));
 });
 
 async function compressedArtwork(file) {
@@ -336,7 +336,7 @@ function patronPickerTerrain(patron) {
 }
 
 function refreshDeckPatronOptions() {
-  const select = $('#deck-form').elements.patron_name;
+  const select = $('#deck-patron-select');
   const selected = patronByName(select.value)?.name || DEFAULT_PATRON_NAME;
   select.replaceChildren();
   for (const patron of availablePatrons()) select.append(new Option(patronDisplayName(patron.name), patron.name));
@@ -682,7 +682,11 @@ function renderDeckAuthorSelect(selectedId) {
   const select = $('#deck-author-select');
   select.replaceChildren();
   for (const profile of state.profiles) select.append(new Option(profile.display_name || ownerName(profile.id), profile.id));
-  select.value = selectedId && [...select.options].some(option => option.value === selectedId) ? selectedId : (state.user?.id || '');
+  const authorId = selectedId || state.user?.id || '';
+  if (authorId && ![...select.options].some(option => option.value === authorId)) {
+    select.append(new Option(ownerName(authorId), authorId));
+  }
+  select.value = authorId;
 }
 
 function cardTypeIconElement(card) {
@@ -1667,11 +1671,23 @@ function renderDeckList() {
 
 function renderDeckHeader() {
   const deck = state.deck;
-  $('#download-all-cards').classList.toggle('is-compact', !canEditDeck(deck));
+  const editable = canEditDeck(deck);
+  const controlsDisabled = !editable || savingDeckEdit;
+  const rename = $('#edit-deck');
+  rename.hidden = !editable;
+  rename.disabled = controlsDisabled;
+  $('#deck-cover-button').disabled = controlsDisabled;
+  $('#deck-cover').disabled = controlsDisabled;
+  $('#download-all-cards').classList.toggle('is-compact', !editable);
   $('#deck-detail-name').textContent = deck?.name || '';
   const patron = deck && patronByName(deck.patron_name || DEFAULT_PATRON_NAME);
   const patronDetail = $('#deck-detail-patron');
-  patronDetail.hidden = !patron;
+  patronDetail.hidden = editable || !patron;
+  const patronSelect = $('#deck-patron-select');
+  patronSelect.closest('.deck-patron-field').hidden = !editable;
+  patronSelect.disabled = controlsDisabled;
+  patronSelect.value = patron?.name || DEFAULT_PATRON_NAME;
+  syncPatronPicker(patronSelect);
   patronDetail.className = patron
     ? 'deck-detail-patron patron-picker-terrain-' + patronPickerTerrain(patron).toLowerCase()
     : 'deck-detail-patron';
@@ -1679,6 +1695,11 @@ function renderDeckHeader() {
   const author = $('#deck-detail-author');
   author.replaceChildren();
   if (deck) author.append(authorDisplayElement(deck.author_ids, deck.owner_id));
+  author.hidden = editable;
+  const authorSelect = $('#deck-author-select');
+  authorSelect.hidden = !editable;
+  authorSelect.disabled = controlsDisabled;
+  if (editable) renderDeckAuthorSelect(deck.author_ids?.[0] || deck.owner_id);
   const image = $('#deck-detail-cover-image');
   image.src = deckCoverArtworkUrls.get(deck?.cover_artwork_id) || './assets/site-background.jpg';
   if (deck?.cover_artwork_id && !deckCoverArtworkUrls.has(deck.cover_artwork_id)) {
@@ -2071,6 +2092,8 @@ async function selectDeck(deck, { updateUrl = true } = {}) {
   $('#deck-download-status').hidden = true;
   $('#deck-download-status').textContent = '';
   closeDeckEdit();
+  showDeckHeaderStatus();
+  $('#deck-cover').value = '';
   state.deckCards = [];
   $('#decks-view').classList.toggle('deck-detail-open', Boolean(deck));
   void renderDeckPatron(patronByName(deck?.patron_name || DEFAULT_PATRON_NAME), { clearPrevious: true });
@@ -2081,23 +2104,6 @@ async function selectDeck(deck, { updateUrl = true } = {}) {
   $('#delete-deck').disabled = !canDelete;
   await showDeckCardPreview(null);
   if (version !== deckSelectionVersion) return;
-  const form = $('#deck-form');
-  form.reset();
-  form.elements.name.value = deck?.name || '';
-  const patronSelect = form.elements.patron_name;
-  refreshDeckPatronOptions();
-  patronSelect.value = patronByName(deck?.patron_name)?.name || DEFAULT_PATRON_NAME;
-  renderDeckAuthorSelect(deck?.author_ids?.[0] || deck?.owner_id || state.user?.id);
-  $('#deck-cover').value = '';
-  $('#deck-cover-button').disabled = !deck || !canEditDeck(deck) || savingDeckCover;
-  $('#edit-deck').hidden = !canEditDeck(deck);
-  $('#edit-deck').disabled = !deck || !canEditDeck(deck);
-  showDeckCoverStatus();
-  const mine = Boolean(state.user && (!deck || canEditDeck(deck)));
-  for (const field of form.querySelectorAll('input,select, #duplicate-deck, #delete-deck')) field.disabled = !mine;
-  syncPatronPicker(patronSelect);
-  $('#duplicate-deck').disabled = !deck || !state.user;
-  $('#delete-deck').disabled = !deck || !state.user || (!mine && !state.isAdmin);
   const deckCards = deck ? await api.listDeckCards(deck.id) : [];
   if (version !== deckSelectionVersion) return;
   state.deckCards = deckCards;
@@ -2131,8 +2137,7 @@ function nextDuplicateDeckName(deck) {
 async function createNewDeck() {
   deckSaveQueue = deckSaveQueue.catch(() => {}).then(async () => {
     await selectDeck(null);
-    $('#deck-form').elements.name.value = nextNewDeckName();
-    const values = deckFormValues();
+    const values = { name: nextNewDeckName(), patron_name: DEFAULT_PATRON_NAME, author_ids: [state.user.id] };
     const saved = await api.createDeck(state.user.id, values);
     rememberDeckPatron(saved.id, values.patron_name);
     state.decks = [saved, ...state.decks.filter(deck => deck.id !== saved.id)];
@@ -2145,80 +2150,89 @@ async function createNewDeck() {
 
 let deckSaveQueue = Promise.resolve();
 
-function deckFormValues() {
-  const form = $('#deck-form');
-  return { ...Object.fromEntries(new FormData(form)), is_public: true, author_ids: [$('#deck-author-select').value].filter(Boolean), cover_artwork_id: state.deck?.cover_artwork_id || '' };
+let savingDeckEdit = false;
+
+function closeDeckEdit() {
+  const modal = $('#deck-edit-modal');
+  if (modal.hidden) return;
+  modal.hidden = true;
+  document.body.classList.remove('auth-modal-open');
 }
 
-let savingDeckCover = false;
-function closeDeckEdit() {
-  $('#deck-edit-modal').hidden = true;
-  document.body.classList.remove('auth-modal-open');
-  $('#deck-cover').value = '';
-  showDeckCoverStatus();
-}
 function openDeckEdit() {
-  if (!canEditDeck(state.deck)) return;
+  if (!canEditDeck(state.deck) || savingDeckEdit) return;
   const form = $('#deck-form');
   form.elements.name.value = state.deck.name;
-  const patronSelect = form.elements.patron_name;
-  patronSelect.value = patronByName(state.deck.patron_name)?.name || DEFAULT_PATRON_NAME;
-  syncPatronPicker(patronSelect);
-  renderDeckAuthorSelect(state.deck.author_ids?.[0] || state.deck.owner_id);
-  $('#deck-cover').value = '';
-  showDeckCoverStatus();
+  $('#deck-rename-status').hidden = true;
   $('#deck-edit-modal').hidden = false;
   document.body.classList.add('auth-modal-open');
-  form.elements.name.focus();
+  form.elements.name.select();
 }
-function showDeckCoverStatus(message = '', error = false) {
-  const element = $('#deck-cover-status');
+
+function showDeckHeaderStatus(message = '', error = false) {
+  const element = $('#deck-header-status');
   element.textContent = message;
   element.hidden = !message;
   element.classList.toggle('error', error);
 }
-async function saveDeckEdit() {
-  if (!state.user || !canEditDeck(state.deck) || savingDeckCover) return;
-  savingDeckCover = true;
-  const input = $('#deck-cover');
-  const button = $('#save-deck-edit');
-  const file = input.files?.[0];
-  const stopLoading = setButtonLoading(button, file ? 'Uploading…' : 'Saving…');
-  const selectedDeck = state.deck;
-  const values = deckFormValues();
-  input.disabled = true;
+
+async function saveDeckHeader(changes, { file, rename = false } = {}) {
+  const deck = state.deck;
+  if (!canEditDeck(deck) || savingDeckEdit) return;
+  const userId = state.user.id;
+  const isAdmin = state.isAdmin;
+  const saveButton = $('#save-deck-edit');
+  const stopLoading = rename ? setButtonLoading(saveButton, 'Saving…') : null;
+  const previousArtworkId = deck.cover_artwork_id;
   let artwork = null;
-  const previousArtworkId = selectedDeck.cover_artwork_id || null;
+  let persisted = false;
+  savingDeckEdit = true;
+  renderDeckHeader();
+  showDeckHeaderStatus(file ? 'Uploading cover…' : '');
   try {
     await deckSaveQueue.catch(() => {});
     if (file) artwork = await api.uploadArtwork(await compressedArtwork(file));
-    const saved = await api.saveDeck(state.user.id, selectedDeck.id, { ...values, cover_artwork_id: artwork?.id || previousArtworkId }, state.isAdmin);
+    const saved = await api.saveDeck(userId, deck.id, {
+      ...deck,
+      ...changes,
+      ...(artwork ? { cover_artwork_id: artwork.id } : {}),
+    }, isAdmin);
+    persisted = true;
     rememberDeckPatron(saved.id, saved.patron_name);
-    state.decks = state.decks.map(deck => deck.id === saved.id ? saved : deck);
+    state.decks = state.decks.map(item => item.id === saved.id ? saved : item);
     if (state.deck?.id === saved.id) {
       state.deck = saved;
       updateDeckUrl(saved);
-      renderDeckHeader();
       renderDeckSummary();
-      if (saved.patron_name !== selectedDeck.patron_name) {
+      if (saved.patron_name !== deck.patron_name) {
         void renderDeckPatron(patronByName(saved.patron_name), { clearPrevious: true });
       }
+      if (rename) closeDeckEdit();
+      showDeckHeaderStatus();
     }
     renderDeckList();
     if (state.profile) selectProfile(state.profiles.find(profile => profile.id === state.profile.id) || null);
     play.refreshCollections();
-    if (artwork && previousArtworkId && previousArtworkId !== artwork.id) await api.deleteArtwork(previousArtworkId).catch(console.error);
-    closeDeckEdit();
+    if (artwork && previousArtworkId && previousArtworkId !== artwork.id
+        && !state.decks.some(item => item.cover_artwork_id === previousArtworkId)) {
+      await api.deleteArtwork(previousArtworkId).catch(console.error);
+    }
   } catch (cause) {
-    if (artwork) await api.deleteArtwork(artwork.id).catch(console.error);
-    showDeckCoverStatus(cause.message || 'Deck save failed.', true);
-    status(cause.message, true);
+    if (artwork && !persisted) await api.deleteArtwork(artwork.id).catch(console.error);
+    if (state.deck?.id === deck.id) {
+      if (rename) {
+        const error = $('#deck-rename-status');
+        error.textContent = cause.message || 'Deck save failed.';
+        error.hidden = false;
+      } else {
+        showDeckHeaderStatus(cause.message || 'Deck save failed.', true);
+      }
+    }
   } finally {
-    savingDeckCover = false;
-    input.value = '';
-    input.disabled = !canEditDeck(state.deck);
-    button.disabled = !canEditDeck(state.deck);
-    stopLoading();
+    savingDeckEdit = false;
+    $('#deck-cover').value = '';
+    stopLoading?.();
+    renderDeckHeader();
   }
 }
 
@@ -2325,7 +2339,7 @@ function startRealtimeSync() {
       const deckEditable = Boolean(state.user && (!state.deck || canEditDeck(state.deck)));
       for (const input of $('#card-author-options').querySelectorAll('input')) input.disabled = !cardEditable;
       renderSelectedCardAuthors();
-      $('#deck-author-select').disabled = !deckEditable;
+      $('#deck-author-select').disabled = !deckEditable || savingDeckEdit;
     } catch (cause) { status(cause.message, true); }
   };
   const refreshDecks = async () => {
@@ -2394,7 +2408,7 @@ async function applyPendingAvatar(user, profile) {
 function updateAuthenticatedControls() {
   void play.refreshIdentity();
   const signedIn = Boolean(state.user);
-  for (const id of ['new-card', 'new-deck', 'duplicate-deck', 'edit-deck', 'delete-deck']) {
+  for (const id of ['new-card', 'new-deck', 'duplicate-deck', 'delete-deck']) {
     $(`#${id}`).hidden = !signedIn;
   }
   const patronCard = patronCardByName(patronByName(state.deck?.patron_name)?.name);
@@ -3005,7 +3019,7 @@ async function saveCardForm() {
     closeCardField();
     const savedCard = state.cards.find(item => item.id === card.id) || patronCards.find(item => item.id === card.id) || card;
     selectCard(savedCard);
-    if (card.patron && patronPicker) syncPatronPicker($('#deck-form').elements.patron_name);
+    if (card.patron && patronPicker) syncPatronPicker($('#deck-patron-select'));
     if (state.deckPreviewCard?.id === card.id) await showDeckCardPreview(savedCard);
     if (card.patron && patronByName(state.deck?.patron_name)?.name === card.patron.name) await renderDeckPatron(card.patron);
     renderCardList();
@@ -3135,10 +3149,28 @@ $('#confirm-delete-deck').addEventListener('click', async () => {
     button.disabled = !state.deck || !state.user || (!canEditDeck(state.deck) && !state.isAdmin);
   }
 });
-$('#deck-form').elements.patron_name.addEventListener('change', event => syncPatronPicker(event.target));
-$('#deck-cover').addEventListener('change', event => showDeckCoverStatus(event.target.files?.[0]?.name || ''));
+$('#deck-patron-select').addEventListener('change', event => {
+  void saveDeckHeader({ patron_name: event.target.value });
+});
+$('#deck-author-select').addEventListener('change', event => {
+  void saveDeckHeader({ author_ids: [event.target.value].filter(Boolean) });
+});
+$('#deck-cover').addEventListener('change', event => {
+  const file = event.target.files?.[0];
+  if (file) void saveDeckHeader({}, { file });
+});
 $('#deck-cover-button').addEventListener('click', () => $('#deck-cover').click());
-$('#deck-form').addEventListener('submit', event => { event.preventDefault(); void saveDeckEdit(); });
+$('#deck-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const name = event.currentTarget.elements.name.value.trim();
+  if (name) {
+    void saveDeckHeader({ name }, { rename: true });
+  } else {
+    const error = $('#deck-rename-status');
+    error.textContent = 'Deck name is required.';
+    error.hidden = false;
+  }
+});
 
 $('#profile-form').addEventListener('submit', async event => {
   event.preventDefault();
