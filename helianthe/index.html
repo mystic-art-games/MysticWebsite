@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-320">
+  <link rel="stylesheet" href="./style.css?v=helianthe-ui-321">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-ui-491').catch(error => {
+    import('./app.mjs?v=helianthe-ui-492').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -241,13 +241,6 @@
                 </div>
               </div>
             </div>
-            <div class="deck-detail-author">
-              <strong>Author</strong>
-              <div id="deck-detail-author"></div>
-              <select id="deck-author-select" aria-label="Author" hidden>
-                <button id="deck-author-current" type="button"></button>
-              </select>
-            </div>
             <div class="actions">
 
               <button id="duplicate-deck" type="button" hidden>Duplicate Deck</button>
@@ -258,7 +251,16 @@
           <p id="deck-download-status" role="status" hidden></p>
           <p id="deck-header-status" role="status" hidden></p>
           <div class="deck-summary-slot">
-            <section id="deck-summary" class="deck-summary" aria-label="Deck card summary"></section>
+            <div class="deck-summary-stack">
+              <div class="deck-detail-author">
+                <strong>Author</strong>
+                <div id="deck-detail-author"></div>
+                <select id="deck-author-select" aria-label="Author" hidden>
+                  <button id="deck-author-current" type="button"></button>
+                </select>
+              </div>
+              <section id="deck-summary" class="deck-summary" aria-label="Deck card summary"></section>
+            </div>
           </div>
       </div>
       <div class="deck-card-layout">

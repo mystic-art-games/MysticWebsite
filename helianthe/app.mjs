@@ -3331,8 +3331,9 @@ function initArtDecoScrollbars() {
 
 function alignDeckSummaryWithPreviews() {
   const toolbar = $('#decks-view .deck-detail-toolbar');
-  const summarySlot = toolbar.querySelector('.deck-summary-slot');
+  const summary = toolbar.querySelector('#deck-summary');
   const layout = $('#decks-view .deck-card-layout');
+  const filters = layout.querySelector('.deck-card-filters-row');
   const previews = ['.deck-card-preview-shell', '.deck-patron-preview-shell'].map(selector =>
     [...$(selector).querySelectorAll('.card-terrain-aura, .deck-empty-preview')]
   );
@@ -3342,12 +3343,13 @@ function alignDeckSummaryWithPreviews() {
     );
     if (!leftCard || !rightCard) return;
     const toolbarRight = toolbar.getBoundingClientRect().right;
-    const tableTopOffset = Math.max(0, layout.getBoundingClientRect().top - summarySlot.getBoundingClientRect().top);
+    const searchMargin = Number.parseFloat(getComputedStyle(filters).marginTop) || 0;
+    const tableTopOffset = Math.max(0, layout.getBoundingClientRect().top + searchMargin - summary.getBoundingClientRect().top);
     toolbar.style.setProperty('--deck-preview-span', (rightCard.right - leftCard.left) + 'px');
     toolbar.style.setProperty('--deck-preview-right-inset', (toolbarRight - rightCard.right) + 'px');
     layout.style.setProperty('--deck-table-top-offset', tableTopOffset + 'px');
   });
-  for (const element of [toolbar, summarySlot, layout, ...previews.flat()]) observer.observe(element);
+  for (const element of [toolbar, summary, layout, ...previews.flat()]) observer.observe(element);
 }
 
 for (const trigger of document.querySelectorAll('.card-field-pickers > [popovertarget]')) {
