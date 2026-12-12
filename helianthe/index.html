@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-302">
+  <link rel="stylesheet" href="./style.css?v=helianthe-ui-303">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-ui-484').catch(error => {
+    import('./app.mjs?v=helianthe-ui-485').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -479,11 +479,16 @@
       <div class="panel-head"><h2 id="card-field-title">Edit Card</h2></div>
       <div class="card-field-content">
         <form id="card-form" novalidate>
-          <label>Title<input name="title" required maxlength="200"></label>
-          <div class="two-cols"><label>Type<select name="card_type"><option>Entity</option><option>Event</option><option>Patron</option></select></label><label>Terrain<select name="terrain"><option value="">Nomads</option><option>Symbiosis</option><option>Flow</option><option>Verdant</option><option>Radiance</option></select></label></div>
-          <div class="two-cols"><label>Set<select name="card_set"><option value="">Unassigned</option><option value="core">Core</option><option value="deckbuilding-box">Deckbuilding Box</option></select></label><label>Card number<input name="collector_number" inputmode="numeric" pattern="[0-9]{1,6}" maxlength="6"></label></div>
+          <div class="card-form-title-row">
+            <label>Title<input name="title" required maxlength="200"></label>
+            <label>Status<select name="testing_status"><option value="draft">Draft</option><option value="ready">Ready</option></select></label>
+          </div>
+          <div class="card-form-classification-row">
+            <label>Type<select name="card_type"><option>Entity</option><option>Event</option><option>Patron</option></select></label>
+            <label>Terrain<select name="terrain"><option value="">Nomads</option><option>Symbiosis</option><option>Flow</option><option>Verdant</option><option>Radiance</option></select></label>
+            <label>Set<select name="card_set"><option value="">Unassigned</option><option value="core">Core</option><option value="deckbuilding-box">Deckbuilding Box</option></select></label>
+          </div>
           <label>Effect<textarea name="effect" rows="4" maxlength="6000"></textarea></label>
-          <label>Status<select name="testing_status"><option value="draft">Draft</option><option value="ready">Ready</option></select></label>
           <div class="card-field-pickers">
             <button id="card-tag-picker-trigger" class="filter-trigger" type="button" popovertarget="card-tag-picker-menu" aria-controls="card-tag-picker-menu" aria-expanded="false">Tags</button>
             <button id="card-author-picker-trigger" class="filter-trigger" type="button" popovertarget="card-author-picker-menu" aria-controls="card-author-picker-menu" aria-expanded="false">Authors</button>

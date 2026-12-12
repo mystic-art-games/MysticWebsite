@@ -915,10 +915,12 @@ body.dark-mode :is(#card-canvas, #deck-card-canvas, #deck-patron-canvas, #patron
 .card-field-dialog .panel-head h2 { margin: 0; }
 .card-field-content { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; gap: clamp(.55rem, 2vw, 1.35rem); min-width: 0; overflow-x: hidden; overflow-y: auto; }
 #card-form { display: grid; align-content: start; gap: .45rem; min-width: 0; }
-#card-form > label, #card-form .two-cols > label { display: block; margin: 0; }
+#card-form > label, #card-form :is(.card-form-title-row, .card-form-classification-row) > label { display: block; margin: 0; }
 #card-form :is(input:not([type=checkbox]):not([type=file]), textarea, select) { margin-top: .2rem; padding-block: .3rem; }
 #card-form .artwork-file-button { padding-block: .3rem; }
-#card-form .two-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+#card-form :is(.card-form-title-row, .card-form-classification-row) { display: grid; gap: .45rem; }
+#card-form .card-form-title-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+#card-form .card-form-classification-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #card-form textarea { min-height: 5rem; }
 #card-form fieldset { min-width: 0; margin: 0; }
 #card-form .hint { margin: 0; }
@@ -928,7 +930,7 @@ body.dark-mode :is(#card-canvas, #deck-card-canvas, #deck-patron-canvas, #patron
 #card-edit-preview-note { margin: .35rem 0 0; color: #963b31; font-size: .85rem; }
 body.dark-mode #card-edit-preview-note { color: #ffb5a9; }
 @media (max-width: 570px) {
-  #card-form .two-cols, .card-field-dialog #card-tag-options { grid-template-columns: minmax(0, 1fr); }
+  #card-form :is(.card-form-title-row, .card-form-classification-row), .card-field-dialog #card-tag-options { grid-template-columns: minmax(0, 1fr); }
 }
 .card-field-dialog .tag-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; max-height: min(50dvh, 340px); overflow-y: auto; margin: 0; padding: .6rem; border: 1px solid #a4b6a5; border-radius: 10px; }
 .card-field-pickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: .45rem; }

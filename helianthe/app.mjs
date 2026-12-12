@@ -1444,7 +1444,7 @@ function renderEditCardPreview() {
     card_type: fields.card_type.value,
     terrain: fields.terrain.value,
     card_set: fields.card_set.value,
-    collector_number: fields.collector_number.value,
+    collector_number: state.card?.collector_number,
     effect: fields.effect.value,
     author: state.cardAuthorEdited
       ? authorNames(selectedAuthorIds($('#card-author-options'))).join(', ')
@@ -1519,7 +1519,6 @@ function openCardEditor(card = state.card) {
   form.elements.testing_status.value = card.testing_status === 'ready' ? 'ready' : 'draft';
   form.elements.effect.value = card.effect || '';
   form.elements.card_set.value = card.card_set || '';
-  form.elements.collector_number.value = card.collector_number || '';
   syncTerrain();
   renderAuthorOptions($('#card-author-options'), initialCardAuthorIds(card), card.author);
 
@@ -2940,6 +2939,7 @@ async function saveCardForm() {
     const values = Object.fromEntries(submitted);
     delete values['card-tag'];
     values.card_type = form.elements.card_type.value;
+    values.collector_number = editingCard.collector_number;
     values.tags = normalizeCardTags(submitted.getAll('card-tag'));
     if (editingCard.legacy_tags && JSON.stringify(values.tags) === JSON.stringify(cardTags(editingCard))) values.tags = [];
     const selectedAuthors = selectedAuthorIds($('#card-author-options'));
