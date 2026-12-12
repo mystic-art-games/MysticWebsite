@@ -74,7 +74,7 @@ export function firstBoxPatronImportRows(overrides) {
     const name = patronDisplayName(patron.name);
     if (card.testing_status !== 'ready' || !uuid.test(card.artwork_id || '')
       || typeof card.title !== 'string' || typeof card.effect !== 'string') {
-      throw new Error(`The Chrome export must contain the complete Ready card and artwork for ${name}.`);
+      throw new Error(`The Chrome export must contain the complete Balanced card and artwork for ${name}.`);
     }
     if (card.rules_revision !== PATRON_RULES_REVISION) card.effect = updatePatronVision(card.effect, patron);
     return { ...card, patron_id, title: patronDisplayName(card.title), rules_revision: PATRON_RULES_REVISION };

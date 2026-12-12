@@ -1,8 +1,8 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
-import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-sets-1';
+import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-status-labels-1';
 import { renderCard, drawFullArtCard, downloadCardPNG } from './card-renderer.mjs?v=faction-outline-2';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
-import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=card-sets-1';
+import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=card-status-labels-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=tags-3';
 import { createPlayView } from './play.mjs?v=play-322';
 
@@ -145,7 +145,7 @@ async function importReadyPatrons(rows) {
       selectCard(patronCards.find(card => card.id === state.card.id) || state.cards[0] || patronCards[0]);
     }
     if (state.deck) void renderDeckPatron(patronByName(state.deck.patron_name));
-    patronImportStatus(added.length ? 'Ready Patrons imported. Existing shared cards were kept.' : 'The shared Patron cards already exist.');
+    patronImportStatus(added.length ? 'Balanced Patrons imported. Existing shared cards were kept.' : 'The shared Patron cards already exist.');
   } catch (cause) {
     patronImportStatus(cause.message);
   } finally {
@@ -158,7 +158,7 @@ $('#import-ready-patrons').addEventListener('click', () => {
   try {
     void importReadyPatrons(firstBoxPatronImportRows(readLegacyPatronData(PATRON_CARD_OVERRIDES_KEY, {})));
   } catch {
-    patronImportStatus('Choose the JSON export from the Chrome session that has all four Ready Patrons.');
+    patronImportStatus('Choose the JSON export from the Chrome session that has all four Balanced Patrons.');
     $('#patron-import-file').click();
   }
 });
@@ -944,7 +944,7 @@ function initializeCardFilters(prefix, types, render) {
   renderFilterOptions(`${prefix}-filter-type`, types.map(type => [type, type]), render, { iconKind: 'type' });
   renderFilterOptions(`${prefix}-filter-terrain`, ['Symbiosis', 'Flow', 'Verdant', 'Radiance', 'none']
     .map(terrain => [terrain, terrain === 'none' ? 'Nomads' : terrain]), render, { iconKind: 'terrain' });
-  renderFilterOptions(`${prefix}-filter-status`, [['draft', 'Draft'], ['ready', 'Ready']], render, { single: true });
+  renderFilterOptions(`${prefix}-filter-status`, ['draft', 'ready'].map(status => [status, cardTestingStatusLabel(status)]), render, { single: true });
   const trigger = $(`#${prefix}-filter-trigger`);
   initializePickerMenu(trigger, $(`#${prefix}-filter-menu`), trigger.closest('.card-filters'));
 }
@@ -1059,7 +1059,7 @@ function matchesCardTerrainFilter(card, terrains) {
 }
 
 function cardTestingStatusLabel(status) {
-  return status === 'ready' ? 'Ready' : 'Draft';
+  return status === 'ready' ? 'Balanced' : 'New';
 }
 
 function selectCardFromList(card) {
@@ -1112,7 +1112,7 @@ function renderCardList() {
     row.append(cardListIcons(card), title);
     const testingStatus = document.createElement('span');
     testingStatus.className = `card-testing-status${card.testing_status === 'ready' ? ' ready' : ''}`;
-    testingStatus.textContent = card.fullArtTerrain ? '' : card.testing_status === 'ready' ? 'Ready' : 'Draft';
+    testingStatus.textContent = card.fullArtTerrain ? '' : cardTestingStatusLabel(card.testing_status);
     testingStatus.hidden = Boolean(card.fullArtTerrain);
     row.append(testingStatus);
     const meta = document.createElement('small');
@@ -1723,7 +1723,7 @@ function renderDeckCards() {
     row.append(label);
     const testingStatus = document.createElement('span');
     testingStatus.className = `card-testing-status${card.testing_status === 'ready' ? ' ready' : ''}`;
-    testingStatus.textContent = card.testing_status === 'ready' ? 'Ready' : 'Draft';
+    testingStatus.textContent = cardTestingStatusLabel(card.testing_status);
     row.append(testingStatus);
     if (mine) {
       const controls = document.createElement('span');

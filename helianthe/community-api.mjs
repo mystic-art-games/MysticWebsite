@@ -96,7 +96,7 @@ export function cardInput(form) {
   if (!CARD_TYPES.has(card_type)) throw new Error('Choose Entity, Event, or Patron.');
   if ((card_type === 'Entity' || card_type === 'Patron') && !terrain) throw new Error(`Choose a Terrain for the ${card_type}.`);
   if (terrain && !TERRAINS.has(terrain)) throw new Error('Unknown Terrain.');
-  if (!TESTING_STATUSES.has(testing_status)) throw new Error('Choose Draft or Ready.');
+  if (!TESTING_STATUSES.has(testing_status)) throw new Error('Choose New or Balanced.');
   const tags = normalizeCardTags(form.tags);
   return {
     title, card_type, terrain, testing_status, tags,
@@ -249,7 +249,7 @@ export function createCommunityApi(client) {
 
     async saveCardStatus(userId, cardId, testingStatus) {
       if (!userId || !cardId) throw new Error('Select your own card.');
-      if (!TESTING_STATUSES.has(testingStatus)) throw new Error('Choose Draft or Ready.');
+      if (!TESTING_STATUSES.has(testingStatus)) throw new Error('Choose New or Balanced.');
       const response = await client.from('cards').update({ testing_status: testingStatus, updated_at: new Date().toISOString() }).eq('id', cardId).select();
       const rows = result(response);
       if (!rows?.length) throw new Error('Only a card author or designated administrator can edit this card.');
