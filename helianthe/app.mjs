@@ -600,6 +600,25 @@ function setupFavoriteCardPicker(select) {
     empty.hidden = matches > 0;
     hideFavoriteCardPreview();
   };
+  const frame = wrapper.closest('.panel, .auth-modal-card');
+  const positionMenu = () => {
+    if (menu.hidden) return;
+    const inset = 6;
+    const gap = 4;
+    const anchor = wrapper.getBoundingClientRect();
+    const bounds = frame?.getBoundingClientRect();
+    const top = Math.max(bounds?.top ?? 0, 0) + inset;
+    const bottom = Math.min(bounds?.bottom ?? document.documentElement.clientHeight, document.documentElement.clientHeight) - inset;
+    const below = bottom - anchor.bottom - gap;
+    const above = anchor.top - top - gap;
+    const opensAbove = below < 160 && above > below;
+    menu.classList.toggle('opens-above', opensAbove);
+    menu.style.setProperty('--favorite-menu-space', `${Math.max(0, opensAbove ? above : below)}px`);
+  };
+  if (frame) new ResizeObserver(positionMenu).observe(frame);
+  window.addEventListener('resize', positionMenu);
+  window.addEventListener('scroll', positionMenu, { capture: true, passive: true });
+
   const stateForPicker = { wrapper, trigger, menu, options, filter };
   search.addEventListener('input', filter);
   wrapper.addEventListener('keydown', event => {
@@ -618,7 +637,8 @@ function setupFavoriteCardPicker(select) {
     trigger.setAttribute('aria-expanded', 'true');
     search.value = '';
     filter();
-    search.focus();
+    positionMenu();
+    search.focus({ preventScroll: true });
   });
   wrapper.addEventListener('mouseleave', hideFavoriteCardPreview);
   return stateForPicker;
