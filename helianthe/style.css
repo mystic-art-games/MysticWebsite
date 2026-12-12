@@ -362,6 +362,7 @@ body.dark-mode #play-view.play-workspace { background: var(--frame-gradient-dark
 .profile-crop canvas { display: block; width: min(100%, 12rem); height: auto; margin: 0 auto .75rem; border-radius: 50%; }
 .profile-crop label { display: grid; gap: .2rem; margin-bottom: .45rem; }
 .profile-crop input[type="range"] { width: 100%; margin: 0; padding: 0; }
+.profile-crop .profile-save-actions { justify-content: flex-end; }
 body.dark-mode .profile-crop { background: #173f32; color: #eef8ed; }
 #profile-heading { display: flex; align-items: center; gap: .6rem; }
 #profile-heading .profile-avatar-edit { position: relative; display: inline-flex; flex: 0 0 auto; padding: 0; border: 0; border-radius: 50%; background: transparent; }
