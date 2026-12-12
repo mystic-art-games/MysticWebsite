@@ -483,16 +483,28 @@ function avatarElement(profile, className = '') {
   return avatar;
 }
 
-function authorDisplayElement(ids, fallbackId) {
+function authorDisplayElement(ids, fallbackId, { avatarsOnly = false, names = [] } = {}) {
   const display = document.createElement('span');
   display.className = 'author-display';
   const profileIds = Array.isArray(ids) && ids.length ? ids : (fallbackId ? [fallbackId] : []);
-  for (const id of profileIds) {
+  const authors = profileIds.length ? profileIds.map(id => {
     const profile = profileById(id);
-    const person = document.createElement('span');
-    person.className = 'author-person';
-    person.append(avatarElement(profile, 'small'), document.createTextNode(profile?.display_name || ownerName(id)));
-    display.append(person);
+    const name = profile?.display_name || ownerName(id);
+    return { profile, name };
+  }) : names.map(name => ({ profile: null, name }));
+  for (const { profile, name } of authors) {
+    if (avatarsOnly && authors.length > 1) {
+      const avatar = avatarElement(profile || { display_name: name }, 'small');
+      avatar.title = name;
+      avatar.setAttribute('role', 'img');
+      avatar.setAttribute('aria-label', name);
+      display.append(avatar);
+    } else {
+      const person = document.createElement('span');
+      person.className = 'author-person';
+      person.append(avatarElement(profile, 'small'), document.createTextNode(name));
+      display.append(person);
+    }
   }
   return display;
 }
@@ -1215,8 +1227,12 @@ function renderCardList() {
     const meta = document.createElement('small');
     meta.className = 'card-list-owner';
     const authorIds = initialCardAuthorIds(card);
-    if (authorIds.length) meta.append(authorDisplayElement(authorIds));
-    else meta.textContent = cardAuthorText(card);
+    const names = authorIds.length ? [] : cardAuthorNames(card);
+    if (authorIds.length || names.length > 1) {
+      meta.append(authorDisplayElement(authorIds, null, { avatarsOnly: true, names }));
+    } else {
+      meta.textContent = names.join(', ');
+    }
     row.append(meta);
     list.append(row);
   }
