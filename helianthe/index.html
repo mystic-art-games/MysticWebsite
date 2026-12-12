@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-326">
+  <link rel="stylesheet" href="./style.css?v=helianthe-ui-327">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-ui-495').catch(error => {
+    import('./app.mjs?v=helianthe-ui-496').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -245,9 +245,12 @@
               <div class="deck-detail-author">
                 <strong>Author</strong>
                 <div id="deck-detail-author"></div>
-                <select id="deck-author-select" aria-label="Author" hidden>
-                  <button id="deck-author-current" type="button"></button>
-                </select>
+                <div class="deck-author-picker" hidden>
+                  <button id="deck-author-trigger" class="patron-picker-trigger" type="button" aria-label="Author" popovertarget="deck-author-menu" aria-controls="deck-author-menu" aria-expanded="false"></button>
+                  <div id="deck-author-menu" class="filter-menu" popover="auto">
+                    <div class="filter-menu-options"><div id="deck-author-options"></div></div>
+                  </div>
+                </div>
               </div>
               <div class="actions">
 

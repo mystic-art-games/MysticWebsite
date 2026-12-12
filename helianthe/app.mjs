@@ -693,19 +693,21 @@ function deckAuthorChoice(id) {
   return choice;
 }
 
-function renderDeckAuthorSelect(selectedId) {
-  const select = $('#deck-author-select');
-  for (const option of [...select.options]) option.remove();
-  const authorId = selectedId || state.user?.id || '';
+function renderDeckAuthorPicker(selectedId) {
+  const trigger = $('#deck-author-trigger');
+  trigger.replaceChildren(...(selectedId ? [deckAuthorChoice(selectedId)] : []));
   const authorIds = new Set(state.profiles.map(profile => profile.id));
-  if (authorId) authorIds.add(authorId);
-  for (const id of authorIds) {
-    const option = new Option('', id);
+  if (selectedId) authorIds.add(selectedId);
+  $('#deck-author-options').replaceChildren(...[...authorIds].map(id => {
+    const option = button('', () => {
+      $('#deck-author-menu:popover-open')?.hidePopover();
+      if (id !== selectedId) void saveDeckHeader({ author_ids: [id] });
+    }, 'patron-picker-option');
+    option.type = 'button';
+    if (id === selectedId) option.setAttribute('aria-current', 'true');
     option.append(deckAuthorChoice(id));
-    select.append(option);
-  }
-  select.value = authorId;
-  $('#deck-author-current').replaceChildren(...(authorId ? [deckAuthorChoice(authorId)] : []));
+    return option;
+  }));
 }
 
 function cardTypeIconElement(card) {
@@ -1735,10 +1737,10 @@ function renderDeckHeader() {
   author.replaceChildren();
   if (deck) author.append(authorDisplayElement(deck.author_ids, deck.owner_id));
   author.hidden = editable;
-  const authorSelect = $('#deck-author-select');
-  authorSelect.hidden = !editable;
-  authorSelect.disabled = controlsDisabled;
-  if (editable) renderDeckAuthorSelect(deck.author_ids?.[0] || deck.owner_id);
+  const authorTrigger = $('#deck-author-trigger');
+  authorTrigger.closest('.deck-author-picker').hidden = !editable;
+  authorTrigger.disabled = controlsDisabled;
+  if (editable) renderDeckAuthorPicker(deck.author_ids?.[0] || deck.owner_id);
   const image = $('#deck-detail-cover-image');
   image.src = deckCoverArtworkUrls.get(deck?.cover_artwork_id) || './assets/site-background.jpg';
   if (deck?.cover_artwork_id && !deckCoverArtworkUrls.has(deck.cover_artwork_id)) {
@@ -2371,16 +2373,15 @@ function startRealtimeSync() {
   };
   const refreshProfiles = async () => {
     const selectedCardAuthors = selectedAuthorIds($('#card-author-options'));
-    const selectedDeckAuthor = $('#deck-author-select').value;
+
     try {
       await reloadCollections();
       renderAuthorOptions($('#card-author-options'), selectedCardAuthors, state.card?.author);
-      renderDeckAuthorSelect(selectedDeckAuthor);
+      if (state.deck) renderDeckHeader();
       const cardEditable = canEditCard(state.card);
-      const deckEditable = Boolean(state.user && (!state.deck || canEditDeck(state.deck)));
       for (const input of $('#card-author-options').querySelectorAll('input')) input.disabled = !cardEditable;
       renderSelectedCardAuthors();
-      $('#deck-author-select').disabled = !deckEditable || savingDeckEdit;
+
     } catch (cause) { status(cause.message, true); }
   };
   const refreshDecks = async () => {
@@ -3193,9 +3194,7 @@ $('#confirm-delete-deck').addEventListener('click', async () => {
 $('#deck-patron-select').addEventListener('change', event => {
   void saveDeckHeader({ patron_name: event.target.value });
 });
-$('#deck-author-select').addEventListener('change', event => {
-  void saveDeckHeader({ author_ids: [event.target.value].filter(Boolean) });
-});
+initializePickerMenu($('#deck-author-trigger'), $('#deck-author-menu'), $('#deck-author-trigger'));
 $('#deck-cover').addEventListener('change', event => {
   const file = event.target.files?.[0];
   if (file) void saveDeckHeader({}, { file });
