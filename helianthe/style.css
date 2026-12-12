@@ -550,7 +550,7 @@ body.dark-mode .patron-detail-panel::-webkit-scrollbar-thumb {
     padding-right: 2.5rem;
   }
   #decks-view .deck-card-table {
-    --deck-table-rail-inset: .85rem;
+    --deck-table-rail-inset: .1rem;
     height: calc(100% + var(--deck-table-top-offset, 0px));
     margin-block-start: calc(-1 * var(--deck-table-top-offset, 0px));
   }
