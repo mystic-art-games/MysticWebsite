@@ -251,7 +251,7 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-c
 .deck-detail-cover { position: relative; display: block; align-self: stretch; width: clamp(3.75rem, 11vw, 120px); min-height: 48px; overflow: hidden; border-radius: 8px; background: #d9e5d7; }
 .deck-detail-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #decks-view.deck-detail-open .deck-detail-title-group { display: flex; min-width: 0; flex-direction: column; justify-content: center; gap: .12rem; }
-#deck-detail-name { min-width: 0; max-width: 260px; margin: 0; font-size: 1.45rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#deck-detail-name { min-width: 0; margin: 0; font-size: 1.45rem; line-height: 1.15; overflow-wrap: anywhere; }
 .deck-detail-author { min-width: 0; max-width: min(100%, 13rem); font-size: .75rem; text-align: left; }
 @media (min-width: 761px) {
   .deck-detail-identity { align-self: stretch; }

@@ -1688,6 +1688,25 @@ function renderDeckList() {
   }
 }
 
+const deckTitleMeasure = document.createElement('canvas').getContext('2d');
+
+function fitDeckTitle() {
+  const title = $('#deck-detail-name');
+  const row = title.parentElement;
+  if (!row.clientWidth || !title.textContent || !deckTitleMeasure) return;
+  const renameWidth = $('#edit-deck').offsetWidth;
+  const gap = Number.parseFloat(getComputedStyle(row).columnGap) || 0;
+  const available = row.clientWidth - (renameWidth ? renameWidth + gap : 0);
+  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const maxSize = 1.45 * rem;
+  const { fontStyle, fontWeight, fontFamily } = getComputedStyle(title);
+  deckTitleMeasure.font = `${fontStyle} ${fontWeight} ${maxSize}px ${fontFamily}`;
+  const width = deckTitleMeasure.measureText(title.textContent).width;
+  if (!width) return;
+  const fitted = Math.min(maxSize, maxSize * (available - 1) / width);
+  title.style.fontSize = Math.max(.75 * rem, Math.floor(fitted * 10) / 10) + 'px';
+}
+
 function renderDeckHeader() {
   const deck = state.deck;
   const editable = canEditDeck(deck);
@@ -1699,6 +1718,7 @@ function renderDeckHeader() {
   $('#deck-cover').disabled = controlsDisabled;
   $('#download-all-cards').classList.toggle('is-compact', !editable);
   $('#deck-detail-name').textContent = deck?.name || '';
+  fitDeckTitle();
   const patron = deck && patronByName(deck.patron_name || DEFAULT_PATRON_NAME);
   const patronDetail = $('#deck-detail-patron');
   patronDetail.hidden = editable || !patron;
@@ -3357,6 +3377,8 @@ for (const trigger of document.querySelectorAll('.card-field-pickers > [popovert
 }
 initArtDecoScrollbars();
 alignDeckSummaryWithPreviews();
+new ResizeObserver(fitDeckTitle).observe($('.deck-detail-name-row'));
+void document.fonts.ready.then(fitDeckTitle);
 
 client.auth.onAuthStateChange((event, session) => {
   if (event === 'SIGNED_OUT') void loadPublicWorkspace();
