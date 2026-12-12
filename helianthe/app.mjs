@@ -1427,10 +1427,10 @@ function validateSignUpForm(form) {
   else if (password.length < form.elements.password.minLength) markInvalid(form.elements.password, `Password must contain at least ${form.elements.password.minLength} characters.`);
 
   const displayName = form.elements.display_name.value.trim();
-  if (!displayName) markInvalid(form.elements.display_name, 'Display name is required.');
-  else if (displayName.length < form.elements.display_name.minLength) markInvalid(form.elements.display_name, `Display name must contain at least ${form.elements.display_name.minLength} characters.`);
+  if (!displayName) markInvalid(form.elements.display_name, 'Display Name is required.');
+  else if (displayName.length < form.elements.display_name.minLength) markInvalid(form.elements.display_name, `Display Name must contain at least ${form.elements.display_name.minLength} characters.`);
 
-  if (!form.elements.favorite_card_id.value) markInvalid(form.elements.favorite_card_id, 'Favorite card is required.');
+  if (!form.elements.favorite_card_id.value) markInvalid(form.elements.favorite_card_id, 'Favorite Card is required.');
   if (!issues.length) return true;
   showAuthMessage(`Please correct the highlighted fields: ${issues.map(([, message]) => message).join(' ')}`, true);
   issues[0][0].focus();
@@ -2467,7 +2467,7 @@ function selectProfile(profile) {
   $('#profile-bio').hidden = mine;
   $('#profile-bio').textContent = profile.bio || (mine ? 'Add a short bio to your profile.' : 'No bio yet.');
   $('#profile-favorite-card').hidden = mine;
-  $('#profile-favorite-card').textContent = `Favorite card: ${favoriteCardName(profile.favorite_card_id)}`;
+  $('#profile-favorite-card').textContent = `Favorite Card: ${favoriteCardName(profile.favorite_card_id)}`;
   renderProfileList();
 }
 

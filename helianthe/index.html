@@ -95,9 +95,9 @@
         <label>Password<input name="password" type="password" autocomplete="current-password" required minlength="6"></label>
         <label id="auth-confirm-password-field" hidden>Confirm new password<input name="confirm_password" type="password" autocomplete="new-password" minlength="6"></label>
         <div id="sign-up-fields" hidden>
-          <label>Display name<input name="display_name" autocomplete="nickname" minlength="2" maxlength="60"></label>
+          <label>Display Name<input name="display_name" autocomplete="nickname" minlength="2" maxlength="60"></label>
           <label>Bio<textarea name="bio" rows="3" maxlength="500"></textarea></label>
-          <label>Favorite card<select name="favorite_card_id"></select></label>
+          <label>Favorite Card<select name="favorite_card_id"></select></label>
           <label>Profile photo<input id="sign-up-avatar" type="file" accept="image/png,image/jpeg,image/webp"></label>
           <p class="hint">The photo is cropped to a square and uploaded after your first confirmed sign-in in this browser.</p>
         </div>
@@ -332,9 +332,9 @@
     <section class="panel editor-panel">
       <div class="panel-head"><h2 id="profile-heading">Select a player</h2></div>
       <form id="profile-form" hidden>
-        <label>Display name<input name="display_name" required minlength="2" maxlength="60" autocomplete="nickname"></label>
+        <label>Display Name<input name="display_name" required minlength="2" maxlength="60" autocomplete="nickname"></label>
         <label>Bio<textarea name="bio" rows="3" maxlength="500"></textarea></label>
-        <label>Favorite card<select name="favorite_card_id"></select></label>
+        <label>Favorite Card<select name="favorite_card_id"></select></label>
         <input id="profile-avatar" type="file" accept="image/png,image/jpeg,image/webp" hidden>
         <p id="profile-avatar-selection" class="hint" role="status" hidden></p>
         <div class="profile-save-actions"><button class="action-add-save" type="submit">Save profile</button><button id="delete-account" class="action-delete" type="button">Delete account</button><span id="profile-save-status" class="profile-save-status" role="status" hidden>Saved ✓</span></div>
