@@ -266,7 +266,6 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-c
 .deck-detail-author #deck-author-select { padding: .2rem .4rem; margin-top: .2rem; font-size: .75rem; }
 #deck-author-select, #deck-author-select::picker(select) { appearance: base-select; }
 #deck-author-select::picker(select) { min-width: max-content; }
-#deck-author-select::picker-icon { display: block; }
 #deck-author-current { min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: start; }
 .deck-author-choice { display: flex; align-items: center; gap: .3rem; min-width: 0; }
 .deck-author-choice > .user-avatar { flex: 0 0 auto; }
