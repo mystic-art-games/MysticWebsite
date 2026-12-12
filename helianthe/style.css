@@ -550,7 +550,7 @@ body.dark-mode .patron-detail-panel::-webkit-scrollbar-thumb {
     padding-right: 2.5rem;
   }
   #decks-view .deck-card-table {
-    --deck-table-rail-inset: 2.35rem;
+    --deck-table-rail-inset: .85rem;
     height: calc(100% + var(--deck-table-top-offset, 0px));
     margin-block-start: calc(-1 * var(--deck-table-top-offset, 0px));
   }
@@ -560,7 +560,7 @@ body.dark-mode .patron-detail-panel::-webkit-scrollbar-thumb {
   #decks-view .deck-card-table { grid-column: 1; grid-row: 1; }
   #decks-view .deck-card-preview-shell { grid-column: 2; grid-row: 1; }
   #decks-view .deck-patron-preview-shell { grid-column: 3; grid-row: 1; }
-  #decks-view .deck-card-table-shell .art-scroll-wrap > .deck-cards { height: 100%; max-height: none; overflow-y: auto; }
+  #decks-view .deck-card-table-shell .art-scroll-wrap > .deck-cards { height: 100%; padding-right: calc(var(--deck-table-rail-inset) + .15rem); max-height: none; overflow-y: auto; }
 }
 @media (min-width: 851px) and (max-height: 850px) {
   #cards-view > .editor-panel .card-preview-shell { padding-top: .4rem; }
@@ -718,7 +718,7 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 #cards-view .card-list-head, #cards-view #card-list .card-list-item { grid-template-columns: 3.5rem minmax(0, 1fr) 5.7rem 7rem; }
 .card-list-head span:last-child, .deck-list-head span:last-child { text-align: right; }
 .deck-list-head span:last-child { text-align: left; }
-.deck-card-list-head { grid-template-columns: 3.5rem minmax(0, 1fr) 5.6rem 5rem; margin: .8rem calc(24px + 2.5rem + .3rem) .15rem .3rem; }
+.deck-card-list-head { grid-template-columns: 3.5rem minmax(0, 1fr) 5.6rem 5rem; margin: .8rem calc(24px + var(--deck-table-rail-inset, 2.35rem) + .45rem) .15rem .3rem; }
 .deck-card-list-head span:nth-child(3), .deck-card-list-head span:last-child { justify-self: stretch; text-align: center; }
 .deck-list-head { grid-template-columns: minmax(0, 1fr) 7rem; }
 .deck-list-head { margin-bottom: .15rem; }
