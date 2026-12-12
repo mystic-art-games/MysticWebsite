@@ -802,11 +802,11 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 .patron-faction-brightworks { color: #a87318; }
 .patron-faction-dreamwardens { color: #784997; }
 .patron-faction-verdant { color: #488057; }
-:is(.card-list-title, .deck-summary-item).terrain-symbiosis { color: #784997; }
-:is(.card-list-title, .deck-summary-item).terrain-flow { color: #35758e; }
-:is(.card-list-title, .deck-summary-item).terrain-verdant { color: #488057; }
-:is(.card-list-title, .deck-summary-item).terrain-radiance { color: #b88425; }
-:is(.card-list-title, .deck-summary-item).terrain-event { color: #4d5b55; }
+:is(.card-list-title, .deck-summary-item, .terrain-choice).terrain-symbiosis { color: #784997; }
+:is(.card-list-title, .deck-summary-item, .terrain-choice).terrain-flow { color: #35758e; }
+:is(.card-list-title, .deck-summary-item, .terrain-choice).terrain-verdant { color: #488057; }
+:is(.card-list-title, .deck-summary-item, .terrain-choice).terrain-radiance { color: #b88425; }
+:is(.card-list-title, .deck-summary-item, .terrain-choice).terrain-event { color: #4d5b55; }
 .card-layout { display: flex; justify-content: center; }
 .card-layout > *, .deck-meta-row > *, .deck-card-layout > * { min-width: 0; }
 .two-cols { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
@@ -948,6 +948,9 @@ body.dark-mode .tag-picker-option:has(input:checked) { border-color: #b9dc8c; ba
 .card-field-dialog .card-field-content select,
 .card-field-dialog .card-field-content select::picker(select) { appearance: base-select; }
 .card-field-dialog .card-field-content select { display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .45rem .4rem; font-size: .82rem; }
+#card-form select[name="terrain"] > button { min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: start; }
+#card-form .terrain-choice { display: flex; align-items: center; gap: .3rem; min-width: 0; font-weight: 700; }
+#card-form .terrain-choice .card-faction-icon { flex-basis: 1.05rem; width: 1.05rem; height: 1.05rem; }
 .card-field-content select[name="terrain"]:disabled { border-color: #b9c1bb; background: #e3e6e3; color: #6b756f; cursor: not-allowed; opacity: 1; }
 .card-field-dialog .card-field-content select::picker(select) { margin-top: .3rem; padding: .25rem; border: 1px solid #a4b6a5; border-radius: 10px; background: #fffefa; box-shadow: 0 8px 20px rgba(22, 55, 55, .18); }
 .card-field-dialog .card-field-content select option { margin: 1px 0; padding: .25rem .55rem; border-radius: 8px; }
@@ -1349,11 +1352,11 @@ body.dark-mode .patron-card h4 { color: #d5e6cf; }
 body.dark-mode .patron-card blockquote { border-left-color: #76a889; background: #0d2b23; color: #c7d9c4; }
 body.dark-mode .deck-cards { border-top-color: #416853; }
 body.dark-mode .deck-card-row:hover { background: #204b3b; box-shadow: inset 0 0 0 1px #416853; }
-body.dark-mode :is(.card-list-title, .deck-summary-item).terrain-symbiosis { color: #c18ad5; }
-body.dark-mode :is(.card-list-title, .deck-summary-item).terrain-flow { color: #83bfd1; }
-body.dark-mode :is(.card-list-title, .deck-summary-item).terrain-verdant { color: #8fc99a; }
-body.dark-mode :is(.card-list-title, .deck-summary-item).terrain-radiance { color: #e2bd70; }
-body.dark-mode :is(.card-list-title, .deck-summary-item).terrain-event { color: #c0cec7; }
+body.dark-mode :is(.card-list-title, .deck-summary-item, .terrain-choice).terrain-symbiosis { color: #c18ad5; }
+body.dark-mode :is(.card-list-title, .deck-summary-item, .terrain-choice).terrain-flow { color: #83bfd1; }
+body.dark-mode :is(.card-list-title, .deck-summary-item, .terrain-choice).terrain-verdant { color: #8fc99a; }
+body.dark-mode :is(.card-list-title, .deck-summary-item, .terrain-choice).terrain-radiance { color: #e2bd70; }
+body.dark-mode :is(.card-list-title, .deck-summary-item, .terrain-choice).terrain-event { color: #c0cec7; }
 body.dark-mode #decks-view.mobile-card-preview-open .deck-card-preview-shell { border-color: #416853; background: #12372c; }
 body.dark-mode #cards-view .cards-sidebar,
 body.dark-mode #cards-view > .editor-panel,
