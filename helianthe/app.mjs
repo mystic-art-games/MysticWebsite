@@ -2413,8 +2413,16 @@ function renderProfileList() {
 
 function selectProfile(profile) {
   state.profile = profile;
-  $('#profile-heading').replaceChildren(avatarElement(profile), document.createTextNode(profile.display_name || 'Player'));
   const mine = profile.id === state.user?.id;
+  const avatar = avatarElement(profile);
+  const heading = $('#profile-heading');
+  heading.replaceChildren(avatar, document.createTextNode(profile.display_name || 'Player'));
+  if (mine) {
+    const avatarButton = button('', () => $('#profile-avatar').click(), 'profile-avatar-edit');
+    avatarButton.setAttribute('aria-label', 'Change profile photo');
+    avatarButton.append(avatar);
+    heading.prepend(avatarButton);
+  }
   $('#profile-form').hidden = !mine;
   $('#profile-form').elements.display_name.value = profile.display_name;
   $('#profile-form').elements.bio.value = profile.bio;
@@ -3335,6 +3343,7 @@ $('#profile-form').addEventListener('submit', async event => {
     selectProfile(ownProfile);
     renderAccountButton(ownProfile);
     $('#profile-avatar').value = '';
+    $('#profile-avatar-selection').hidden = true;
     if (uploadedAvatar && previousAvatarId && previousAvatarId !== uploadedAvatar.id) await api.deleteArtwork(previousAvatarId).catch(console.error);
     $('#profile-save-status').hidden = true;
   } catch (cause) {
@@ -3343,6 +3352,13 @@ $('#profile-form').addEventListener('submit', async event => {
   } finally {
     stopLoading();
   }
+});
+
+$('#profile-avatar').addEventListener('change', event => {
+  const file = event.currentTarget.files?.[0];
+  const selection = $('#profile-avatar-selection');
+  selection.hidden = !file;
+  selection.textContent = file ? `${file.name} — select Save profile to apply.` : '';
 });
 
 $('#profile-form').addEventListener('input', () => {

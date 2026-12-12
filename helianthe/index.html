@@ -335,8 +335,8 @@
         <label>Display name<input name="display_name" required minlength="2" maxlength="60" autocomplete="nickname"></label>
         <label>Bio<textarea name="bio" rows="3" maxlength="500"></textarea></label>
         <label>Favorite card<select name="favorite_card_id"></select></label>
-        <label>Profile photo<input id="profile-avatar" type="file" accept="image/png,image/jpeg,image/webp"></label>
-        <p class="hint">The photo is cropped to a square and automatically compressed before upload.</p>
+        <input id="profile-avatar" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <p id="profile-avatar-selection" class="hint" role="status" hidden></p>
         <div class="profile-save-actions"><button class="action-add-save" type="submit">Save profile</button><button id="delete-account" class="action-delete" type="button">Delete account</button><span id="profile-save-status" class="profile-save-status" role="status" hidden>Saved ✓</span></div>
       </form>
       <p id="profile-bio"></p>

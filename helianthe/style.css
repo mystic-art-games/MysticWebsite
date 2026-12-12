@@ -357,6 +357,9 @@ body.dark-mode #play-view.play-workspace { background: var(--frame-gradient-dark
 :is(#decks-view, #profiles-view) > .sidebar > .panel-head,
 #cards-view .cards-toolbar > .panel-head { min-height: 2.5rem; }
 #profile-heading { display: flex; align-items: center; gap: .6rem; }
+#profile-heading .profile-avatar-edit { position: relative; display: inline-flex; flex: 0 0 auto; padding: 0; border: 0; border-radius: 50%; background: transparent; }
+.profile-avatar-edit::after { content: '\270e' / ''; position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: rgba(0, 0, 0, .35); color: #fff; font-size: 1.15rem; opacity: 0; pointer-events: none; }
+.profile-avatar-edit:is(:hover, :focus-visible)::after { opacity: 1; }
 .tag { display: inline-flex; align-items: center; gap: .35rem; font-size: .82rem; color: #50705e; }
 .item-list { display: flex; flex-direction: column; gap: .35rem; margin-top: .8rem; }
 /* Art-deco scroll rails for the card and deck tables. */
