@@ -1092,6 +1092,7 @@ function initializeCardFilters(prefix, types, render) {
 }
 
 function initializePickerMenu(trigger, menu, anchor, rightEdgeTarget = null) {
+  const sizeToAuthors = menu.classList.contains('author-content-menu');
   const positionMenu = () => {
     const gap = 6;
     const viewport = document.documentElement;
@@ -1102,8 +1103,12 @@ function initializePickerMenu(trigger, menu, anchor, rightEdgeTarget = null) {
     const openBelow = below >= Math.min(280, above);
     const targetRight = rightEdgeTarget?.getBoundingClientRect().right ?? toolbar.right;
     const preferredWidth = rightEdgeTarget ? Math.max(toolbar.right, targetRight) - toolbar.left : Math.min(toolbar.width, 608);
-    const width = Math.min(preferredWidth, viewport.clientWidth - 2 * gap);
-    menu.style.width = `${width}px`;
+    const availableWidth = viewport.clientWidth - 2 * gap;
+    if (sizeToAuthors) menu.style.minWidth = `${Math.min(toolbar.width, availableWidth)}px`;
+    const width = sizeToAuthors
+      ? menu.getBoundingClientRect().width || Math.min(toolbar.width, availableWidth)
+      : Math.min(preferredWidth, availableWidth);
+    if (!sizeToAuthors) menu.style.width = `${width}px`;
     menu.style.left = `${Math.max(gap, Math.min(toolbar.left, viewport.clientWidth - width - gap))}px`;
     menu.style.top = openBelow ? `${button.bottom + gap}px` : 'auto';
     menu.style.bottom = openBelow ? 'auto' : `${viewport.clientHeight - button.top + gap}px`;
@@ -1112,7 +1117,11 @@ function initializePickerMenu(trigger, menu, anchor, rightEdgeTarget = null) {
   menu.addEventListener('beforetoggle', event => {
     if (event.newState === 'open') positionMenu();
   });
-  menu.addEventListener('toggle', event => trigger.setAttribute('aria-expanded', String(event.newState === 'open')));
+  menu.addEventListener('toggle', event => {
+    const open = event.newState === 'open';
+    trigger.setAttribute('aria-expanded', String(open));
+    if (open && sizeToAuthors) positionMenu();
+  });
   const repositionOpenMenu = () => {
     if (menu.matches(':popover-open')) positionMenu();
   };

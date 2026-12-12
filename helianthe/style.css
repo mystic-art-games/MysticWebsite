@@ -295,6 +295,8 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-c
 .deck-author-choice > .user-avatar { flex: 0 0 auto; }
 .deck-author-choice > .user-avatar::before { content: attr(data-initial); }
 .deck-author-choice > span:last-child { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.author-content-menu { width: max-content; max-width: calc(100vw - 12px); }
+.author-content-menu :is(.deck-author-choice > span:last-child, .author-option, .author-picker > div > .form-hint) { white-space: nowrap; overflow-wrap: normal; }
 #deck-header-status.error, #deck-rename-status { color: light-dark(#9d3027, #ffb5a9); }
 .deck-edit-card h2 { margin: 0; }
 .deck-edit-card #deck-form { display: grid; gap: .8rem; margin-top: 1rem; }
