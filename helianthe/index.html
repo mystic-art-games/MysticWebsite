@@ -161,7 +161,8 @@
   <main id="play-view" class="play-workspace" hidden></main>
 
   <main id="cards-view" class="workspace" hidden>
-    <div class="cards-toolbar">
+    <aside class="panel sidebar cards-sidebar">
+      <div class="cards-toolbar">
       <div class="panel-head">
         <h1>Cards</h1>
         <button id="new-card" class="action-add-save" type="button" hidden>Add New Card</button>
@@ -170,8 +171,7 @@
       </div>
       <p id="patron-import-status" role="status" hidden></p>
       <section id="cards-summary" class="deck-summary cards-summary" aria-label="All cards summary"></section>
-    </div>
-    <aside class="panel sidebar cards-sidebar">
+      </div>
       <div class="card-search-field">
         <input id="card-search" type="search" placeholder="Search by card name…" aria-label="Search by card name" autocomplete="off">
       </div>

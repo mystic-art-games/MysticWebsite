@@ -7,7 +7,7 @@
 .play-heading, .play-room-bar, .play-table-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .play-heading { margin-bottom: 1.5rem; }
 .play-workspace.is-at-table .play-heading { display: none; }
-.play-heading h1 { margin: .2rem 0; font-size: 2.4rem; font-weight: 800; }
+
 .play-eyebrow { display: block; color: #577268; font-size: .68rem; letter-spacing: .14em; font-weight: 800; }
 .play-pill { display: inline-block; flex: 0 0 auto; border: 1px solid #a4b6a5; border-radius: 999px; padding: .3rem .65rem; font-size: .75rem; white-space: nowrap; }
 .play-pill.is-live { border-color: #52986d; background: #e2f2e3; color: #20543a; }
