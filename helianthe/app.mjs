@@ -419,10 +419,10 @@ function syncPatronPicker(select) {
   }
   const selectedName = document.createElement('span');
   selectedName.className = 'patron-picker-name';
-  selectedName.textContent = patronDisplayName(selected?.name) || 'No Patron';
+  selectedName.textContent = deckPatronDisplayName(selected) || 'No Patron';
   selectedName.style.color = patronPickerColor(selected);
   trigger.append(selectedName);
-  trigger.setAttribute('aria-label', `Patron: ${patronDisplayName(selected?.name) || 'No Patron'}`);
+  trigger.setAttribute('aria-label', `Patron: ${deckPatronDisplayName(selected) || 'No Patron'}`);
   trigger.disabled = select.disabled;
   menu.replaceChildren();
   for (const patron of availablePatrons()) {
@@ -440,7 +440,7 @@ function syncPatronPicker(select) {
     }
     const name = document.createElement('span');
     name.className = 'patron-picker-name';
-    name.textContent = patronDisplayName(patron?.name) || 'No Patron';
+    name.textContent = deckPatronDisplayName(patron) || 'No Patron';
     name.style.color = patronPickerColor(patron);
     option.append(name);
     option.addEventListener('click', () => {
@@ -455,11 +455,15 @@ function syncPatronPicker(select) {
   }
 }
 
+function deckPatronDisplayName(patron) {
+  return patron ? patronCardByName(patron.name)?.title || patronDisplayName(patron.name) : '';
+}
+
 function deckPatronElement(deck, className = 'deck-patron') {
   const patron = patronByName(deck?.patron_name);
   const label = document.createElement('span');
   label.className = `${className}${patron ? ` ${patronFactionClass(patron.faction)}` : ''}`;
-  label.textContent = patron ? patronDisplayName(patron.name) : 'No Patron';
+  label.textContent = deckPatronDisplayName(patron) || 'No Patron';
   return label;
 }
 
@@ -1922,7 +1926,7 @@ function renderDeckHeader() {
   patronDetail.className = patron
     ? 'deck-detail-patron patron-picker-terrain-' + patronPickerTerrain(patron).toLowerCase()
     : 'deck-detail-patron';
-  $('#deck-detail-patron-name').textContent = patron ? patronDisplayName(patron.name) : '';
+  $('#deck-detail-patron-name').textContent = deckPatronDisplayName(patron);
   const author = $('#deck-detail-author');
   author.replaceChildren();
   if (deck) author.append(authorDisplayElement(deck.author_ids, deck.owner_id));
@@ -2542,6 +2546,19 @@ function showProfileSaveStatus(message = 'Saved ✓', error = false) {
   profileSaveStatusTimer = setTimeout(() => { statusElement.hidden = true; }, error ? 6000 : 2600);
 }
 
+function refreshCardNameDisplays() {
+  if (!$('#card-search-suggestions').hidden) renderCardSearchSuggestions();
+  if (!$('#deck-card-search-suggestions').hidden) renderDeckCardSuggestions();
+  const editForm = $('#profile-form');
+  const favoriteSelect = editForm.elements.favorite_card_id;
+  if (editForm.closest('dialog').open) populateFavoriteCards(favoriteSelect, favoriteSelect.value);
+  if ($('#auth-form').elements.favorite_card_id.options.length) {
+    const signUpFavorite = $('#auth-form').elements.favorite_card_id;
+    populateFavoriteCards(signUpFavorite, signUpFavorite.value);
+  }
+  if (state.deck) renderDeckHeader();
+}
+
 function startRealtimeSync() {
   if (state.realtimeChannel) return;
   const refreshCards = async () => {
@@ -2550,7 +2567,13 @@ function startRealtimeSync() {
       await reloadCollections();
       if (selectedId && !$('#card-field-modal').open) selectCard([...state.cards, ...patronCards, ...terrainCards].find(card => card.id === selectedId) || state.cards[0] || patronCards[0]);
       else renderCardList();
-      if (state.deck) void renderDeckPatron(patronByName(state.deck.patron_name));
+      refreshCardNameDisplays();
+      if (state.deck) {
+        const previewId = state.deckPreviewCard?.id;
+        const updatedPreview = state.cards.find(card => card.id === previewId);
+        if (previewId && updatedPreview?.title !== state.deckPreviewCard.title) void showDeckCardPreview(updatedPreview ?? null);
+        void renderDeckPatron(patronByName(state.deck.patron_name));
+      }
     } catch (cause) { status(cause.message, true); }
   };
   const refreshProfiles = async () => {
@@ -3239,11 +3262,18 @@ async function saveCardForm() {
         catch (cause) { cleanupWarning = cause.message; console.error('Old artwork cleanup failed', cause); }
       }
     }
+    if (card.title !== editingCard.title && $('#card-search').value === editingCard.title) {
+      $('#card-search').value = card.title;
+    }
     if (!editingCard.patron) await reloadCollections();
+    else {
+      renderDeckList();
+      if (state.profile) renderProfileFavoriteCard(state.profile);
+    }
     closeCardField();
     const savedCard = state.cards.find(item => item.id === card.id) || patronCards.find(item => item.id === card.id) || card;
     selectCard(savedCard);
-    if (card.patron && patronPicker) syncPatronPicker($('#deck-patron-select'));
+    refreshCardNameDisplays();
     if (state.deckPreviewCard?.id === card.id) await showDeckCardPreview(savedCard);
     if (card.patron && patronByName(state.deck?.patron_name)?.name === card.patron.name) await renderDeckPatron(card.patron);
     renderCardList();
