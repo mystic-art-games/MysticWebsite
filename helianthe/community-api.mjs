@@ -256,6 +256,16 @@ export function createCommunityApi(client) {
       return normalizeCardTerrain(rows[0]);
     },
 
+    async saveCardSet(userId, cardId, cardSet) {
+      if (!userId || !cardId) throw new Error('Select your own card.');
+      const { data, error } = await client.from('cards')
+        .update({ card_set: cardSet || null, updated_at: new Date().toISOString() })
+        .eq('id', cardId).select();
+      if (error) throw new Error(error.message);
+      if (!data?.length) throw new Error('Only a card author or designated administrator can edit this card.');
+      return normalizeCardTerrain(data[0]);
+    },
+
     async deleteCard(userId, cardId, isAdmin = false) {
       if (!userId || !cardId) throw new Error('Select a card first.');
       let query = client.from('cards').delete().eq('id', cardId);

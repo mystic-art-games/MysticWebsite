@@ -769,7 +769,12 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 #cards-view .card-table-shell .art-scroll-wrap > #card-list { height: 100%; min-height: 0; padding-bottom: .7rem; box-sizing: border-box; overflow-y: auto; }
 #cards-view #card-list .card-list-item,
 .deck-card-row { min-height: 2.25rem; padding: .22rem .3rem; }
-#cards-view #card-list .card-list-item { border: 0; border-bottom: 1px solid #e0e5dc; border-radius: 10px; background: transparent; }
+#cards-view #card-list .card-list-item { border: 0; border-bottom: 1px solid #e0e5dc; border-radius: 10px; background: transparent; cursor: pointer; }
+#cards-view #card-list .card-table-edit {
+  width: 100%; min-width: 0; margin: 0; padding: .18rem .95rem .18rem .25rem !important;
+  background-position: calc(100% - .52rem) 50%, calc(100% - .3rem) 50% !important;
+  background-size: .25rem .25rem !important; cursor: pointer; font-family: inherit;
+}
 #cards-view #card-list .card-list-item:last-child { border-bottom-color: transparent; }
 #cards-view #card-list .card-list-item:hover:not(:disabled) { background: #eef3e8; }
 #cards-view #card-list .card-type-icon { width: 1.65rem; height: 1.65rem; }

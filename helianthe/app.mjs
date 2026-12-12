@@ -1,5 +1,5 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
-import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=deck-author-1';
+import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-table-edit-1';
 import { renderCard, drawFullArtCard, downloadCardPNG } from './card-renderer.mjs?v=faction-outline-2';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=card-status-labels-1';
@@ -1092,6 +1092,65 @@ function syncSelectedCardRow(cardId) {
   if (cardId != null) [...list.children].find(row => row.dataset.cardId === String(cardId))?.classList.add('selected');
 }
 
+const pendingCardTableEdits = new Set();
+
+function cardTableField(card, field, label, value, options, className) {
+  if (!canEditCard(card)) {
+    const cell = document.createElement('span');
+    cell.className = className;
+    cell.textContent = options.get(value) ?? value;
+    return cell;
+  }
+  const select = document.createElement('select');
+  select.name = field;
+  select.className = className + ' card-table-edit';
+  select.setAttribute('aria-label', `${label}: ${card.title}`);
+  for (const [optionValue, optionLabel] of options) select.append(new Option(optionLabel, optionValue));
+  if (!options.has(value)) select.append(new Option(value, value));
+  select.value = value;
+  select.disabled = pendingCardTableEdits.has(card.id);
+  select.addEventListener('change', () => void saveCardTableField(card, select, field));
+  return select;
+}
+
+async function saveCardTableField(card, select, field) {
+  if (!canEditCard(card) || pendingCardTableEdits.has(card.id)) return;
+  const value = select.value;
+  const restoreFocus = document.activeElement === select;
+  const row = select.closest('.card-list-item');
+  pendingCardTableEdits.add(card.id);
+  for (const control of row.querySelectorAll('select')) control.disabled = true;
+  try {
+    let saved;
+    if (card.patron) {
+      saved = await saveSharedPatron(card.id, {
+        [field]: field === 'card_set' ? value || null : value,
+        rules_revision: PATRON_RULES_REVISION,
+      });
+    } else {
+      saved = field === 'testing_status'
+        ? await api.saveCardStatus(state.user.id, card.id, value)
+        : await api.saveCardSet(state.user.id, card.id, value);
+      state.cards = state.cards.map(item => item.id === saved.id ? { ...item, ...saved } : item);
+      play.refreshCollections();
+    }
+    if (state.card?.id === saved.id) {
+      state.card = { ...state.card, ...saved };
+      renderPreview();
+    }
+    status('Card saved.');
+  } catch (cause) {
+    status(cause.message || 'Card could not be saved.', true);
+  } finally {
+    pendingCardTableEdits.delete(card.id);
+    renderCardList();
+    if (restoreFocus && document.activeElement === document.body && !$('#cards-view').hidden) {
+      const updatedRow = [...$('#card-list').children].find(item => item.dataset.cardId === String(card.id));
+      updatedRow?.querySelector(`select[name="${field}"]`)?.focus({ preventScroll: true });
+    }
+  }
+}
+
 function renderCardList() {
   const query = $('#card-search').value.trim().toLocaleLowerCase();
   const types = selectedFilterValues('card-filter-type');
@@ -1107,6 +1166,7 @@ function renderCardList() {
   renderActiveCardFilters('card', renderCardList, $('#card-search').value.trim());
   renderCollectionSummary(allCards);
   const setLabels = new Map([...$('#card-form').elements.card_set.options].map(option => [option.value, option.textContent]));
+  const statusLabels = new Map(['draft', 'ready'].map(status => [status, cardTestingStatusLabel(status)]));
   for (const card of allCards.sort((a, b) => a.title.localeCompare(b.title)).filter(item => {
     const matchesSearch = item.title.toLocaleLowerCase().includes(query);
     const matchesType = !types.size || types.has(item.filterType ?? item.card_type);
@@ -1116,7 +1176,18 @@ function renderCardList() {
     const matchesSet = !sets.size || sets.has(item.card_set ?? '');
     return matchesSearch && matchesType && matchesStatus && matchesSet && matchesAuthor && matchesTerrain && matchesCardTags(item, selectedTags);
   })) {
-    const row = button('', () => selectCardFromList(card), `card-list-item${state.card?.id === card.id ? ' selected' : ''}`);
+    const row = document.createElement('div');
+    row.className = `card-list-item${state.card?.id === card.id ? ' selected' : ''}`;
+    row.tabIndex = 0;
+    row.setAttribute('role', 'listitem');
+    row.addEventListener('click', event => {
+      if (!event.target.closest('select')) selectCardFromList(card);
+    });
+    row.addEventListener('keydown', event => {
+      if (event.target !== row || (event.key !== 'Enter' && event.key !== ' ')) return;
+      event.preventDefault();
+      selectCardFromList(card);
+    });
     row.dataset.cardId = card.id;
     const setLabel = setLabels.get(card.card_set ?? '') || card.card_set || '';
     const cardLabel = card.fullArtTerrain ? `${card.title} Terrain full art` : `${card.terrain || 'Neutral'} ${card.card_type}: ${card.title}, ${cardTestingStatusLabel(card.testing_status)}`;
@@ -1130,14 +1201,11 @@ function renderCardList() {
     title.className = `card-list-title ${terrainClass(card.terrain)}`;
     title.textContent = card.title;
     row.append(cardListIcons(card), title);
-    const testingStatus = document.createElement('span');
-    testingStatus.className = `card-testing-status${card.testing_status === 'ready' ? ' ready' : ''}`;
-    testingStatus.textContent = card.fullArtTerrain ? '' : cardTestingStatusLabel(card.testing_status);
-    testingStatus.hidden = Boolean(card.fullArtTerrain);
-    const set = document.createElement('span');
-    set.className = 'card-list-set';
-    set.textContent = setLabel;
-    row.append(testingStatus, set);
+    const testingStatus = card.testing_status === 'ready' ? 'ready' : 'draft';
+    const statusCell = cardTableField(card, 'testing_status', 'Status', testingStatus, statusLabels,
+      `card-testing-status${testingStatus === 'ready' ? ' ready' : ''}`);
+    statusCell.hidden = Boolean(card.fullArtTerrain);
+    row.append(statusCell, cardTableField(card, 'card_set', 'Set', card.card_set ?? '', setLabels, 'card-list-set'));
     const meta = document.createElement('small');
     meta.className = 'card-list-owner';
     const authorIds = initialCardAuthorIds(card);
