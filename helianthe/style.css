@@ -240,6 +240,7 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar #back-to-decks 
 @media (min-width: 851px) {
   #decks-view.deck-detail-open .deck-detail-toolbar { grid-template-columns: auto minmax(0, 1fr) minmax(calc(var(--deck-preview-span, 0px) + var(--deck-preview-right-inset, 0px)), max-content); row-gap: .2rem; }
   .deck-summary-slot { margin-block-start: calc(-1 * var(--deck-summary-lift, 0px)); }
+  #decks-view.deck-detail-open .deck-detail-topbar .actions { margin-inline-end: var(--deck-preview-right-inset, 0px); }
   .deck-summary-stack {
     width: var(--deck-preview-span, 100%);
     margin-inline-end: var(--deck-preview-right-inset, 0px);
