@@ -1531,7 +1531,6 @@ function selectCard(card, { openMobile = false } = {}) {
   updateAddToDeckButtons(card);
   renderCardTags(card);
   $('#card-heading').textContent = card?.title || 'New card';
-  $('#card-edit-hint').hidden = !state.user || terrainPreview;
   void showArtwork(card);
   syncSelectedCardRow(card?.id);
   if (openMobile) {
@@ -2342,7 +2341,6 @@ function updateAuthenticatedControls() {
   for (const id of ['new-card', 'new-deck', 'duplicate-deck', 'edit-deck', 'delete-deck']) {
     $(`#${id}`).hidden = !signedIn;
   }
-  $('#card-edit-hint').hidden = !signedIn || Boolean(state.card?.fullArtTerrain);
   const patronCard = patronCardByName(patronByName(state.deck?.patron_name)?.name);
   $('#delete-card').hidden = !canDeleteCard(state.card);
   $('#deck-delete-card').hidden = !canDeleteCard(state.deckPreviewCard);

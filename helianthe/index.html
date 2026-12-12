@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-295">
+  <link rel="stylesheet" href="./style.css?v=helianthe-ui-296">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-ui-478').catch(error => {
+    import('./app.mjs?v=helianthe-ui-479').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -206,7 +206,6 @@
             <button id="download-png" class="download-png-button" type="button" aria-label="Download PNG" title="Download PNG" disabled>Download PNG</button>
             <button id="delete-card" class="delete-card-button danger-button action-delete" type="button" aria-label="Delete Card" title="Delete Card" disabled hidden>Delete Card</button>
           </div>
-          <p id="card-edit-hint" hidden>Click the card to edit it.</p>
           <div class="card-tag-section"><div class="card-tag-heading"><span>Tags</span></div><div id="card-tags" class="card-tags" aria-label="Card tags"></div></div>
         </section>
       </div>
