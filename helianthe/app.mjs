@@ -526,13 +526,12 @@ function renderAccountButton(profile) {
 
 let profileFavoritePreviewSerial = 0;
 
-function renderProfileFavoriteCard(profile, mine) {
+function renderProfileFavoriteCard(profile) {
   const section = $('#profile-favorite-card');
   const canvas = $('#profile-favorite-card-canvas');
   const empty = $('#profile-favorite-card-empty');
   const serial = ++profileFavoritePreviewSerial;
-  section.hidden = mine;
-  if (mine) return;
+  section.hidden = false;
   const card = state.cards.find(item => item.id === profile.favorite_card_id);
   canvas.hidden = true;
   empty.hidden = Boolean(card);
@@ -623,7 +622,7 @@ function setupFavoriteCardPicker(select) {
     empty.hidden = matches > 0;
     hideFavoriteCardPreview();
   };
-  const frame = wrapper.closest('.panel, .auth-modal-card');
+  const frame = wrapper.closest('dialog, .panel, .auth-modal-card');
   const positionMenu = () => {
     if (menu.hidden) return;
     const inset = 6;
@@ -2496,22 +2495,10 @@ function renderProfileList() {
 function selectProfile(profile) {
   state.profile = profile;
   const mine = profile.id === state.user?.id;
-  const avatar = avatarElement(profile);
-  const heading = $('#profile-heading');
-  heading.replaceChildren(avatar, document.createTextNode(profile.display_name || 'Player'));
-  if (mine) {
-    const avatarButton = button('', () => $('#profile-avatar').click(), 'profile-avatar-edit');
-    avatarButton.setAttribute('aria-label', 'Change profile photo');
-    avatarButton.append(avatar);
-    heading.prepend(avatarButton);
-  }
-  $('#profile-form').hidden = !mine;
-  $('#profile-form').elements.display_name.value = profile.display_name;
-  $('#profile-form').elements.bio.value = profile.bio;
-  populateFavoriteCards($('#profile-form').elements.favorite_card_id, profile.favorite_card_id);
-  $('#profile-bio').hidden = mine;
+  $('#profile-heading').replaceChildren(avatarElement(profile), document.createTextNode(profile.display_name || 'Player'));
+  $('#edit-profile').hidden = !mine;
   $('#profile-bio').textContent = profile.bio || (mine ? 'Add a short bio to your profile.' : 'No bio yet.');
-  renderProfileFavoriteCard(profile, mine);
+  renderProfileFavoriteCard(profile);
   renderProfileList();
 }
 
@@ -3407,6 +3394,33 @@ $('#deck-form').addEventListener('submit', event => {
   }
 });
 
+const profileEditDialog = $('#profile-edit-dialog');
+const favoritePreviewHome = $('#favorite-card-preview').parentElement;
+
+$('#edit-profile').addEventListener('click', () => {
+  const profile = state.profile;
+  if (!state.user || profile?.id !== state.user.id || profileEditDialog.open) return;
+  const form = $('#profile-form');
+  form.elements.display_name.value = profile.display_name;
+  form.elements.bio.value = profile.bio;
+  populateFavoriteCards(form.elements.favorite_card_id, profile.favorite_card_id);
+  const avatarButton = button('', () => $('#profile-avatar').click(), 'profile-avatar-edit');
+  avatarButton.setAttribute('aria-label', 'Change profile photo');
+  avatarButton.append(avatarElement(profile));
+  $('#profile-edit-avatar').replaceChildren(avatarButton);
+  profileEditDialog.append($('#favorite-card-preview'));
+  profileEditDialog.showModal();
+});
+
+$('#cancel-profile-edit').addEventListener('click', () => profileEditDialog.close());
+profileEditDialog.addEventListener('close', () => {
+  closeFavoriteCardPicker($('#profile-form .favorite-card-menu'));
+  favoritePreviewHome.append($('#favorite-card-preview'));
+  croppedProfileAvatar = null;
+  $('#profile-avatar-selection').hidden = true;
+  $('#profile-save-status').hidden = true;
+});
+
 $('#profile-form').addEventListener('submit', async event => {
   event.preventDefault();
   const submitButton = event.currentTarget.querySelector('button[type="submit"]');
@@ -3423,13 +3437,14 @@ $('#profile-form').addEventListener('submit', async event => {
     const ownProfile = savedProfile;
     selectProfile(ownProfile);
     renderAccountButton(ownProfile);
+    profileEditDialog.close();
     croppedProfileAvatar = null;
     $('#profile-avatar-selection').hidden = true;
     if (uploadedAvatar && previousAvatarId && previousAvatarId !== uploadedAvatar.id) await api.deleteArtwork(previousAvatarId).catch(console.error);
     $('#profile-save-status').hidden = true;
   } catch (cause) {
     if (uploadedAvatar) await api.deleteArtwork(uploadedAvatar.id).catch(console.error);
-    status(cause.message, true);
+    showProfileSaveStatus(cause.message, true);
   } finally {
     stopLoading();
   }
@@ -3509,6 +3524,7 @@ const openDeleteAccountModal = () => {
 
 $('#delete-account').addEventListener('click', () => {
   if (!state.user) return;
+  profileEditDialog.close();
   openDeleteAccountModal();
 });
 

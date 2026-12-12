@@ -330,15 +330,19 @@
       <div id="profile-list" class="item-list" role="list"></div>
     </aside>
     <section class="panel editor-panel">
-      <div class="panel-head"><h2 id="profile-heading">Select a player</h2></div>
-      <form id="profile-form" hidden>
+      <div class="panel-head"><h2 id="profile-heading">Select a player</h2><button id="edit-profile" class="action-choose" type="button" hidden>Edit Profile</button></div>
+      <dialog id="profile-edit-dialog" class="profile-crop" aria-labelledby="profile-edit-title">
+      <h2 id="profile-edit-title">Edit Profile</h2>
+      <form id="profile-form">
+        <div id="profile-edit-avatar"></div>
         <label>Display Name<input name="display_name" required minlength="2" maxlength="60" autocomplete="nickname"></label>
         <label>Bio<textarea name="bio" rows="3" maxlength="500"></textarea></label>
         <label>Favorite Card<select name="favorite_card_id"></select></label>
         <input id="profile-avatar" type="file" accept="image/png,image/jpeg,image/webp" hidden>
         <p id="profile-avatar-selection" class="hint" role="status" hidden></p>
-        <div class="profile-save-actions"><button class="action-add-save" type="submit">Save profile</button><button id="delete-account" class="action-delete" type="button">Delete account</button><span id="profile-save-status" class="profile-save-status" role="status" hidden>Saved ✓</span></div>
+        <div class="profile-save-actions"><button class="action-add-save" type="submit">Save profile</button><button id="cancel-profile-edit" class="action-cancel" type="button">Cancel</button><button id="delete-account" class="action-delete" type="button">Delete account</button><span id="profile-save-status" class="profile-save-status" role="status" hidden>Saved ✓</span></div>
       </form>
+      </dialog>
       <p id="profile-bio"></p>
       <section id="profile-favorite-card" class="profile-favorite-card" aria-labelledby="profile-favorite-card-title" hidden>
         <h3 id="profile-favorite-card-title">Favorite Card</h3>
