@@ -734,7 +734,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   function dreamwellCreatesTerrain(card) {
     const effect = String(card?.effect || '').replace(/\s+/g, ' ').trim().toLowerCase();
     return card?.title === 'Dreamwell Courtyard' && ['Verdant', 'Evergreen'].includes(card.terrain)
-      && effect === 'create verdant terrain, then put this entity there.';
+      && /^create verdant terrain, then (?:place|put) this entity there\.$/.test(effect);
   }
   function workshopCreatesTerrain(card) {
     return card?.title === 'Lumen Workshop District' && card.terrain === 'Radiance'
