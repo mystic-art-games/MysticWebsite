@@ -630,9 +630,11 @@ function closeFavoriteCardPicker(menu) {
   hideFavoriteCardPreview();
 }
 
+const NO_FAVORITE_CARD_LABEL = 'Not sure yet...';
+
 function populateFavoriteCards(select, selectedId = '') {
   const picker = setupFavoriteCardPicker(select);
-  select.replaceChildren(new Option('Choose a card', ''));
+  select.replaceChildren(new Option(NO_FAVORITE_CARD_LABEL, ''));
   for (const card of state.cards) select.append(new Option(card.title, card.id));
   select.value = selectedId || '';
   picker.options.replaceChildren();
@@ -641,18 +643,19 @@ function populateFavoriteCards(select, selectedId = '') {
     option.type = 'button';
     option.className = 'favorite-card-option';
     option.setAttribute('role', 'option');
-    option.dataset.cardTitle = card.title.toLocaleLowerCase();
-    option.append(cardTypeIconElement(card));
+    const title = card?.title ?? NO_FAVORITE_CARD_LABEL;
+    option.dataset.cardTitle = title.toLocaleLowerCase();
+    if (card) option.append(cardTypeIconElement(card));
     const label = document.createElement('span');
-    label.className = `favorite-card-option-label card-list-title ${terrainClass(card.terrain)}`;
-    label.textContent = card.title;
+    label.className = `favorite-card-option-label card-list-title ${terrainClass(card?.terrain)}`;
+    label.textContent = title;
     option.append(label);
-    option.addEventListener('mouseenter', event => void showFavoriteCardPreview(card, event));
+    option.addEventListener('mouseenter', event => { if (card) void showFavoriteCardPreview(card, event); });
     option.addEventListener('mousemove', event => {
       if (favoritePreviewCard === card && !$('#favorite-card-preview').hidden) positionFavoriteCardPreview(event.clientX, event.clientY);
     });
     option.addEventListener('click', () => {
-      select.value = card.id;
+      select.value = card?.id ?? '';
       select.dispatchEvent(new Event('change', { bubbles: true }));
       updateFavoriteCardTrigger(select);
       closeFavoriteCardPicker(picker.menu);
@@ -660,6 +663,7 @@ function populateFavoriteCards(select, selectedId = '') {
     });
     picker.options.append(option);
   };
+  addOption(null);
   for (const card of state.cards) addOption(card);
   picker.filter();
   updateFavoriteCardTrigger(select);
@@ -676,7 +680,7 @@ function updateFavoriteCardTrigger(select) {
     label.className = `favorite-card-option-label ${terrainClass(card.terrain)}`;
     label.textContent = card.title;
     picker.trigger.append(label);
-  } else picker.trigger.textContent = 'Choose a card';
+  } else picker.trigger.textContent = NO_FAVORITE_CARD_LABEL;
 }
 
 document.addEventListener('click', event => {
@@ -1430,7 +1434,6 @@ function validateSignUpForm(form) {
   if (!displayName) markInvalid(form.elements.display_name, 'Display Name is required.');
   else if (displayName.length < form.elements.display_name.minLength) markInvalid(form.elements.display_name, `Display Name must contain at least ${form.elements.display_name.minLength} characters.`);
 
-  if (!form.elements.favorite_card_id.value) markInvalid(form.elements.favorite_card_id, 'Favorite Card is required.');
   if (!issues.length) return true;
   showAuthMessage(`Please correct the highlighted fields: ${issues.map(([, message]) => message).join(' ')}`, true);
   issues[0][0].focus();
@@ -1464,7 +1467,6 @@ function setAuthMode(mode) {
   $('#auth-confirm-password-field').hidden = !settingPassword;
   form.elements.confirm_password.required = settingPassword;
   form.elements.display_name.required = signingUp;
-  form.elements.favorite_card_id.required = signingUp;
   form.elements.password.autocomplete = signingUp || settingPassword ? 'new-password' : 'current-password';
   $('#auth-submit').textContent = signingUp ? 'Create account' : requestingReset ? 'Send recovery link' : settingPassword ? 'Save new password' : 'Sign in';
   $('#auth-mode-toggle').textContent = signingUp || requestingReset ? 'Back to sign in' : 'Create account';
