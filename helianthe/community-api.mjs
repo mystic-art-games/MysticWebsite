@@ -52,7 +52,7 @@ async function writeCardWithLegacyFallback(write, input) {
       const { card_set, collector_number, ...legacyValues } = values;
       values = legacyValues;
     } else if (/\bonline_status\b/i.test(message) && Object.hasOwn(values, 'online_status')) {
-      if (values.online_status === 'done') throw new Error('Apply the Online Status database migration before marking the card Done.');
+      if (values.online_status === 'done') throw new Error('Apply the database migration for the Online field before marking the card Done.');
       const { online_status, ...legacyValues } = values;
       values = legacyValues;
     } else if (/author_ids/i.test(message) && Object.hasOwn(values, 'author_ids')) {
@@ -84,7 +84,7 @@ async function writeDeckWithLegacyFallback(write, input) {
       const { cover_artwork_id, ...legacyValues } = values;
       values = legacyValues;
     } else if (/\bonline_status\b/i.test(message) && Object.hasOwn(values, 'online_status')) {
-      if (values.online_status === 'done') throw new Error('Apply the Online Status database migration before marking the card Done.');
+      if (values.online_status === 'done') throw new Error('Apply the database migration for the Online field before marking the card Done.');
       const { online_status, ...legacyValues } = values;
       values = legacyValues;
     } else if (/author_ids/i.test(message) && Object.hasOwn(values, 'author_ids')) {

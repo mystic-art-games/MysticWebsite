@@ -1344,7 +1344,7 @@ function renderCardList() {
     const cardLabel = card.fullArtTerrain ? `${card.title} Terrain full art` : `${card.terrain || 'Neutral'} ${card.card_type}: ${card.title}, ${cardTestingStatusLabel(card.testing_status)}`;
     const onlineStatusValue = card.fullArtTerrain ? '—' : card.online_status || 'todo';
     const onlineStatusLabel = onlineStatusLabels.get(onlineStatusValue) ?? onlineStatusValue;
-    row.setAttribute('aria-label', `${cardLabel}, Set: ${setLabel}, Online Status: ${onlineStatusLabel}`);
+    row.setAttribute('aria-label', `${cardLabel}, Set: ${setLabel}, Online: ${onlineStatusLabel}`);
     if (card.artwork_id) {
       const preloadArtwork = () => { void getArtworkUrl(card.artwork_id).catch(() => {}); };
       row.addEventListener('pointerenter', preloadArtwork, { once: true });
@@ -1359,7 +1359,7 @@ function renderCardList() {
       `card-testing-status${testingStatus === 'ready' ? ' ready' : ''}`);
     statusCell.hidden = Boolean(card.fullArtTerrain);
     row.append(statusCell, cardTableField(card, 'card_set', 'Set', card.card_set ?? '', setLabels, 'card-list-set'));
-    row.append(cardTableField(card, 'online_status', 'Online Status', onlineStatusValue, onlineStatusLabels, 'card-list-online-status'));
+    row.append(cardTableField(card, 'online_status', 'Online', onlineStatusValue, onlineStatusLabels, 'card-list-online-status'));
     const meta = document.createElement('small');
     meta.className = 'card-list-owner';
     const authorIds = initialCardAuthorIds(card);
