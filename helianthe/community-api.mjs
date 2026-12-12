@@ -102,8 +102,8 @@ export function cardInput(form) {
   const testing_status = text(form.testing_status || 'draft', 20);
   if (!title) throw new Error('Card title is required.');
   if (!CARD_TYPES.has(card_type)) throw new Error('Choose Entity, Event, or Patron.');
-  if ((card_type === 'Entity' || card_type === 'Patron') && !terrain) throw new Error(`Choose a Terrain for the ${card_type}.`);
-  if (terrain && !TERRAINS.has(terrain)) throw new Error('Unknown Terrain.');
+  if ((card_type === 'Entity' || card_type === 'Patron') && !terrain) throw new Error(`Choose a Faction for the ${card_type}.`);
+  if (terrain && !TERRAINS.has(terrain)) throw new Error('Unknown Faction.');
   if (!TESTING_STATUSES.has(testing_status)) throw new Error('Choose New or Balanced.');
   const onlineStatus = form.online_status;
   if (onlineStatus !== undefined && onlineStatus !== 'todo' && onlineStatus !== 'done') throw new Error('Choose To Do or Done.');
