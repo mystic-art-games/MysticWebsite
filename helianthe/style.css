@@ -913,7 +913,7 @@ body.dark-mode :is(#card-canvas, #deck-card-canvas, #deck-patron-canvas, #patron
   box-sizing: border-box;
 }
 .card-field-dialog .panel-head h2 { margin: 0; }
-.card-field-content { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; gap: clamp(.55rem, 2vw, 1.35rem); overflow: auto; }
+.card-field-content { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; gap: clamp(.55rem, 2vw, 1.35rem); min-width: 0; overflow-x: hidden; overflow-y: auto; }
 #card-form { display: grid; align-content: start; gap: .45rem; min-width: 0; }
 #card-form > label, #card-form .two-cols > label { display: block; margin: 0; }
 #card-form :is(input:not([type=checkbox]):not([type=file]), textarea, select) { margin-top: .2rem; padding-block: .3rem; }
@@ -933,7 +933,8 @@ body.dark-mode #card-edit-preview-note { color: #ffb5a9; }
 .card-field-dialog .tag-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; max-height: min(50dvh, 340px); overflow-y: auto; margin: 0; padding: .6rem; border: 1px solid #a4b6a5; border-radius: 10px; }
 .card-field-picker { min-width: 0; border: 1px solid #a4b6a5; border-radius: 8px; }
 .card-field-picker summary { padding: .3rem .55rem; font-weight: 700; cursor: pointer; }
-#card-form .card-field-picker > fieldset { border: 0; padding: .35rem .55rem .5rem; }
+#card-form .card-field-picker > fieldset { max-width: 100%; border: 0; padding: .35rem .55rem .5rem; overflow-wrap: anywhere; }
+#card-form .card-field-picker :is(.tag-picker-option, .author-option) { min-width: 0; max-width: 100%; }
 body.dark-mode .card-field-picker { border-color: #587965; }
 .tag-picker-option { display: flex; align-items: center; gap: .45rem; min-height: 2rem; margin: 0; padding: .25rem .4rem; border: 1px solid #c9d7c6; border-radius: 8px; background: #f3f8ee; font-size: .77rem; font-weight: 700; cursor: pointer; }
 .tag-picker-option:has(input:checked) { border-color: #34755a; background: #d7e8d4; }
