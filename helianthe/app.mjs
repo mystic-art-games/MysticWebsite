@@ -1336,6 +1336,15 @@ function syncTerrain() {
   const required = ['Entity', 'Patron'].includes(form.elements.card_type.value);
   form.elements.terrain.required = required;
   if (required && !form.elements.terrain.value) form.elements.terrain.value = 'Symbiosis';
+  syncCardTypeIcons();
+}
+
+function syncCardTypeIcons() {
+  const { card_type: type, terrain } = $('#card-form').elements;
+  const colorClass = terrainClass(terrain.value);
+  for (const icon of type.querySelectorAll('[data-kind]')) {
+    icon.className = `card-kind-icon kind-${icon.dataset.kind} ${colorClass}`;
+  }
 }
 
 function releaseArtwork() {
@@ -2794,6 +2803,7 @@ cardEditorDialog.addEventListener('cancel', event => {
 $('#close-deck-card-preview').addEventListener('click', closeDeckCardPreview);
 $('#card-form').addEventListener('input', event => {
   if (event.target.name === 'card_type') syncTerrain();
+  if (event.target.name === 'terrain') syncCardTypeIcons();
   if (event.target.name === 'card-tag') renderSelectedCardTags();
   if (event.target.closest('#card-author-options')) {
     state.cardAuthorEdited = true;
