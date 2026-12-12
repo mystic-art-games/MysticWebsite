@@ -3423,8 +3423,18 @@ $('#deck-patron-select').addEventListener('change', event => {
 });
 initializePickerMenu($('#deck-author-trigger'), $('#deck-author-menu'), $('#deck-author-trigger'));
 $('#deck-cover').addEventListener('change', event => {
-  const file = event.target.files?.[0];
-  if (file) void saveDeckHeader({}, { file });
+  const deckId = state.deck?.id;
+  if (!canEditDeck(state.deck) || savingDeckEdit) return;
+  const { width, height } = $('#deck-cover-button').getBoundingClientRect();
+  const aspect = width > 0 && height > 0 ? width / height : 2;
+  const isCurrent = () => state.deck?.id === deckId && canEditDeck(state.deck) && !savingDeckEdit;
+  void openImageCrop(event.currentTarget, {
+    cover: true,
+    aspect,
+    isCurrent,
+    onSave: file => saveDeckHeader({}, { file }),
+    onError: message => showDeckHeaderStatus(message, true),
+  });
 });
 $('#deck-cover-button').addEventListener('click', () => $('#deck-cover').click());
 $('#deck-form').addEventListener('submit', event => {
@@ -3495,60 +3505,90 @@ $('#profile-form').addEventListener('submit', async event => {
   }
 });
 
-const avatarCropDialog = $('#profile-crop');
-const avatarCropForm = avatarCropDialog.querySelector('form');
-const avatarCropCanvas = avatarCropDialog.querySelector('canvas');
-let avatarCropImage;
+const imageCropDialog = $('#profile-crop');
+const imageCropForm = imageCropDialog.querySelector('form');
+const imageCropCanvas = imageCropDialog.querySelector('canvas');
+let imageCrop = null;
+let imageCropRequest = 0;
 let croppedProfileAvatar = null;
 
-function drawAvatarCrop() {
-  const { zoom, x, y } = avatarCropForm.elements;
-  const size = Math.min(avatarCropImage.width, avatarCropImage.height) / zoom.valueAsNumber;
-  const left = (avatarCropImage.width - size) * x.valueAsNumber / 100;
-  const top = (avatarCropImage.height - size) * y.valueAsNumber / 100;
-  const context = avatarCropCanvas.getContext('2d', { alpha: false });
+function drawImageCrop() {
+  if (!imageCrop) return;
+  const { image } = imageCrop;
+  const { zoom, x, y } = imageCropForm.elements;
+  const aspect = imageCropCanvas.width / imageCropCanvas.height;
+  const width = Math.min(image.width, image.height * aspect) / zoom.valueAsNumber;
+  const height = width / aspect;
+  const left = (image.width - width) * x.valueAsNumber / 100;
+  const top = (image.height - height) * y.valueAsNumber / 100;
+  const context = imageCropCanvas.getContext('2d', { alpha: false });
   context.fillStyle = '#fffdf5';
-  context.fillRect(0, 0, avatarCropCanvas.width, avatarCropCanvas.height);
-  context.drawImage(avatarCropImage, left, top, size, size, 0, 0, avatarCropCanvas.width, avatarCropCanvas.height);
+  context.fillRect(0, 0, imageCropCanvas.width, imageCropCanvas.height);
+  context.drawImage(image, left, top, width, height, 0, 0, imageCropCanvas.width, imageCropCanvas.height);
 }
 
-$('#profile-avatar').addEventListener('change', async event => {
-  const input = event.currentTarget;
+async function openImageCrop(input, { cover = false, aspect = 1, isCurrent, onSave, onError }) {
   const file = input.files?.[0];
   input.value = '';
-  if (!file) return;
+  if (!file || imageCropDialog.open) return;
+  const request = ++imageCropRequest;
+  const canOpen = () => request === imageCropRequest && isCurrent();
   try {
-    if (file.size > 10 * 1024 * 1024) throw new Error('Profile photo must be 10 MB or smaller before compression.');
+    if (file.size > 10 * 1024 * 1024) throw new Error('Choose an image that is 10 MB or smaller.');
     const image = await decodeImage(file);
-    if (avatarCropDialog.open || state.profile?.id !== state.user?.id || !state.user) {
+    if (!canOpen() || imageCropDialog.open) {
       image.close?.();
       return;
     }
-    avatarCropImage = image;
-    avatarCropForm.reset();
-    drawAvatarCrop();
-    avatarCropDialog.showModal();
+    imageCrop = { image, canOpen, onSave, onError };
+    const resolution = cover ? 768 : 256;
+    imageCropCanvas.width = Math.max(1, Math.round(resolution * Math.min(aspect, 1)));
+    imageCropCanvas.height = Math.max(1, Math.round(resolution / Math.max(aspect, 1)));
+    imageCropDialog.classList.toggle('is-cover-crop', cover);
+    $('#profile-crop-title').textContent = cover ? 'Crop deck cover' : 'Crop profile photo';
+    imageCropForm.reset();
+    drawImageCrop();
+    imageCropDialog.showModal();
   } catch (cause) {
-    status(cause.message, true);
+    if (canOpen()) onError(cause.message);
   }
+}
+
+$('#profile-avatar').addEventListener('change', event => {
+  const profileId = state.user?.id;
+  void openImageCrop(event.currentTarget, {
+    isCurrent: () => Boolean(profileId && profileEditDialog.open && state.user?.id === profileId && state.profile?.id === profileId),
+    onSave: file => {
+      croppedProfileAvatar = file;
+      const selection = $('#profile-avatar-selection');
+      selection.textContent = 'Photo cropped. Select Save profile to apply.';
+      selection.hidden = false;
+    },
+    onError: message => showProfileSaveStatus(message, true),
+  });
 });
 
-avatarCropForm.addEventListener('input', drawAvatarCrop);
-avatarCropForm.addEventListener('submit', event => {
+imageCropForm.addEventListener('input', drawImageCrop);
+imageCropForm.addEventListener('submit', event => {
   if (event.submitter?.value !== 'save') return;
   event.preventDefault();
-  const crop = avatarCropCanvas.toDataURL('image/png');
-  const bytes = Uint8Array.from(atob(crop.split(',')[1]), character => character.charCodeAt(0));
-  croppedProfileAvatar = new File([bytes], 'profile-photo.png', { type: 'image/png' });
-  const selection = $('#profile-avatar-selection');
-  selection.textContent = 'Photo cropped. Select Save profile to apply.';
-  selection.hidden = false;
-  avatarCropDialog.close();
+  const crop = imageCrop;
+  if (!crop) return;
+  imageCropCanvas.toBlob(blob => {
+    if (imageCrop !== crop || !imageCropDialog.open || !crop.canOpen()) return;
+    if (!blob) {
+      imageCropDialog.close();
+      crop.onError('Image could not be cropped.');
+      return;
+    }
+    imageCropDialog.close();
+    void crop.onSave(new File([blob], 'cropped-image.png', { type: 'image/png' }));
+  }, 'image/png');
 });
 
-avatarCropDialog.addEventListener('close', () => {
-  avatarCropImage?.close?.();
-  avatarCropImage = null;
+imageCropDialog.addEventListener('close', () => {
+  imageCrop?.image.close?.();
+  imageCrop = null;
 });
 
 $('#profile-form').addEventListener('input', () => {

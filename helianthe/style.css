@@ -281,7 +281,7 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-c
 .deck-detail-title-group .patron-picker-trigger .patron-picker-name { white-space: normal; overflow-wrap: anywhere; }
 #decks-view.deck-detail-open .deck-detail-topbar .deck-detail-cover { padding: 0; border: 0; }
 .deck-detail-cover:disabled { opacity: 1; cursor: default; }
-.deck-detail-cover:hover:not(:disabled) img { filter: brightness(1.12); }
+
 .deck-detail-name-row { display: flex; align-items: center; gap: .65rem; min-width: 0; }
 #decks-view.deck-detail-open .deck-detail-name-row .edit-card-button { display: inline-grid; place-items: center; flex: 0 0 2rem; width: 2rem; padding: 0; }
 .deck-detail-title-group .deck-patron-field { width: var(--deck-patron-width, min(100%, 16rem)); }
@@ -375,6 +375,7 @@ body.dark-mode #play-view.play-workspace { background: var(--frame-gradient-dark
 #profile-edit-dialog .favorite-card-hover-preview canvas { width: 100%; margin: 0; border-radius: 12px; }
 .profile-crop h2 { margin: 0 0 .75rem; }
 .profile-crop canvas { display: block; width: min(100%, 12rem); height: auto; margin: 0 auto .75rem; border-radius: 50%; }
+.profile-crop.is-cover-crop canvas { width: min(100%, 20rem); border-radius: 8px; }
 .profile-crop label { display: grid; gap: .2rem; margin-bottom: .45rem; }
 .profile-crop input[type="range"] { width: 100%; margin: 0; padding: 0; }
 .profile-crop .profile-save-actions { justify-content: flex-end; }
@@ -383,8 +384,8 @@ body.dark-mode .profile-crop { background: #173f32; color: #eef8ed; }
 #edit-profile { display: inline-grid; place-items: center; flex: 0 0 2rem; width: 2rem; min-height: 2rem; padding: 0; }
 #profile-heading { min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; gap: .6rem; }
 #profile-edit-avatar .profile-avatar-edit { position: relative; display: inline-flex; flex: 0 0 auto; padding: 0; border: 0; border-radius: 50%; background: transparent; }
-.profile-avatar-edit::after { content: '\270e' / ''; position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: rgba(0, 0, 0, .35); color: #fff; font-size: 1.15rem; opacity: 0; pointer-events: none; }
-.profile-avatar-edit:is(:hover, :focus-visible)::after { opacity: 1; }
+:is(.profile-avatar-edit, .deck-detail-cover:not(:disabled))::after { content: '\270e' / ''; position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: rgba(0, 0, 0, .35); color: #fff; font-size: 1.15rem; opacity: 0; pointer-events: none; }
+:is(.profile-avatar-edit, .deck-detail-cover:not(:disabled)):is(:hover, :focus-visible)::after { opacity: 1; }
 .tag { display: inline-flex; align-items: center; gap: .35rem; font-size: .82rem; color: #50705e; }
 .item-list { display: flex; flex-direction: column; gap: .35rem; margin-top: .8rem; }
 /* Art-deco scroll rails for the card and deck tables. */
