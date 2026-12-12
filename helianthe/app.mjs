@@ -1,5 +1,5 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
-import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-status-labels-1';
+import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=deck-author-1';
 import { renderCard, drawFullArtCard, downloadCardPNG } from './card-renderer.mjs?v=faction-outline-2';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=card-status-labels-1';
@@ -2231,11 +2231,13 @@ async function saveDeckHeader(changes, { file, rename = false } = {}) {
   try {
     await deckSaveQueue.catch(() => {});
     if (file) artwork = await api.uploadArtwork(await compressedArtwork(file));
-    const saved = await api.saveDeck(userId, deck.id, {
-      ...deck,
-      ...changes,
-      ...(artwork ? { cover_artwork_id: artwork.id } : {}),
-    }, isAdmin);
+    const saved = Object.hasOwn(changes, 'author_ids')
+      ? await api.saveDeckAuthors(userId, deck.id, changes.author_ids, isAdmin)
+      : await api.saveDeck(userId, deck.id, {
+        ...deck,
+        ...changes,
+        ...(artwork ? { cover_artwork_id: artwork.id } : {}),
+      }, isAdmin);
     persisted = true;
     rememberDeckPatron(saved.id, saved.patron_name);
     state.decks = state.decks.map(item => item.id === saved.id ? saved : item);

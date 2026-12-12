@@ -312,6 +312,15 @@ export function createCommunityApi(client) {
       return rows[0];
     },
 
+    async saveDeckAuthors(userId, deckId, authorIds, isAdmin = false) {
+      if (!userId || !deckId) throw new Error('Select a deck first.');
+      let query = client.from('decks').update({ author_ids: authorIds, updated_at: new Date().toISOString() }).eq('id', deckId);
+      if (!isAdmin) query = query.eq('owner_id', userId);
+      const rows = result(await query.select());
+      if (!rows?.length) throw new Error('Only the deck owner or designated administrator can change the author.');
+      return rows[0];
+    },
+
     async duplicateDeck(userId, deck, cards, name = `${deck.name} 2`) {
       if (!userId || !deck?.id) throw new Error('Select a deck to duplicate.');
       const copy = await this.createDeck(userId, {
