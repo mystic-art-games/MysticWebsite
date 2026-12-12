@@ -251,7 +251,11 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-c
 #decks-view.deck-detail-open .deck-detail-title-group { display: flex; min-width: 0; flex-direction: column; justify-content: center; gap: .12rem; }
 #deck-detail-name { min-width: 0; max-width: 260px; margin: 0; font-size: 1.45rem; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .deck-detail-author { grid-column: 3; grid-row: 1; align-self: center; justify-self: start; min-width: 0; max-width: min(100%, 13rem); font-size: .75rem; text-align: left; }
-@media (min-width: 761px) { .deck-detail-author { margin-inline-start: .65rem; max-width: min(calc(100% - .65rem), 13rem); } }
+@media (min-width: 761px) {
+  .deck-detail-identity { align-self: stretch; }
+  #decks-view.deck-detail-open .deck-detail-title-group { justify-content: flex-end; }
+  .deck-detail-author { align-self: end; margin-inline-start: .65rem; max-width: min(calc(100% - .65rem), 13rem); }
+}
 .deck-detail-author > strong { display: block; font-size: .95rem; text-align: left; }
 .deck-detail-author .author-display { display: flex; justify-content: flex-start; }
 .deck-detail-author .author-person { white-space: normal; overflow-wrap: anywhere; }
