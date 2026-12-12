@@ -1,10 +1,10 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-sets-1';
-import { renderCard, drawFullArtCard, downloadCardPNG } from './card-renderer.mjs?v=small-icons';
+import { renderCard, drawFullArtCard, downloadCardPNG } from './card-renderer.mjs?v=faction-outline-2';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=card-sets-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=tags-3';
-import { createPlayView } from './play.mjs?v=play-321';
+import { createPlayView } from './play.mjs?v=play-322';
 
 const clickSound = new Audio(new URL('./assets/Click.mp3', import.meta.url));
 clickSound.volume = 0.22;

@@ -198,10 +198,9 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
   const frameName = terrain === 'Radiance' ? 'Radiance_CardFrame_v2.png'
     : terrain ? `${terrain}_CardFrame.png` : 'Nomads_CardFrame_v2.png';
   const symbolType = type === 'Patron' ? 'Patron' : type === 'Event' ? 'Event' : 'Entity';
-  const symbolSuffix = symbolType === 'Patron' ? '_Arcane.png' : '.svg';
-  const symbolName = `Type_${symbolType}_${terrain || 'Nomads'}${symbolSuffix}`;
+  const symbolName = `Type_${symbolType}_${terrain || 'Nomads'}.svg?v=faction-outline-2`;
   const [frame, art, symbol, factionSymbol] = await Promise.all([
-    loadImage(asset(`${frameName}?v=2`)), options.skipArtwork ? Promise.resolve(null) : loadImage(artworkUrl || DEFAULT_ARTWORK), loadImage(asset(symbolType === 'Patron' ? symbolName : symbolName + '?v=palette-5')),
+    loadImage(asset(`${frameName}?v=2`)), options.skipArtwork ? Promise.resolve(null) : loadImage(artworkUrl || DEFAULT_ARTWORK), loadImage(asset(symbolName)),
     loadImage(asset(terrain ? factionSymbols[terrain] : 'Faction_Nomads_Cairn.png?v=small-icons')), fontsReady().catch(() => null),
   ]);
   if (!shouldDraw()) return { cancelled: true };

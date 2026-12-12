@@ -2618,7 +2618,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const terrain = ['Flow', 'Verdant', 'Symbiosis', 'Radiance'].includes(card?.terrain) ? card.terrain : 'Nomads';
     const frame = terrain === 'Radiance' ? 'Radiance_CardFrame_v2.png' : terrain === 'Nomads' ? 'Nomads_CardFrame_v2.png' : `${terrain}_CardFrame.png`;
     fallback.style.backgroundImage = card
-      ? `url('./assets/Type_Patron_${terrain}_Arcane.png'), url('./assets/${frame}')`
+      ? `url('./assets/Type_Patron_${terrain}.svg?v=faction-outline-2'), url('./assets/${frame}')`
       : `url('./assets/${frame}')`;
     fallback.style.backgroundSize = card ? '44% auto, 100% 100%' : '100% 100%';
     $(`game-${seat}-patron-slot`).setAttribute('aria-label', `${seat === 'self' ? 'Your' : "Opponent's"} Patron: ${card?.title || 'none selected'}`);
