@@ -476,7 +476,7 @@ body.dark-mode .patron-detail-panel::-webkit-scrollbar-thumb {
   #cards-view > .sidebar #card-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
   #cards-view > .editor-panel { width: 100%; justify-self: start; }
   #cards-view > .editor-panel .card-layout { display: flex; flex: 1 1 auto; justify-content: center; width: 100%; min-height: 0; }
-  #cards-view > .editor-panel .card-preview-shell { align-self: stretch; width: 100%; padding-top: 1.6rem; }
+  #cards-view > .editor-panel .card-preview-shell { align-self: stretch; width: 100%; min-height: 0; padding: 1.6rem .75rem .4rem; overflow-y: auto; scrollbar-width: none; }
   #cards-view > .editor-panel { overflow: visible; }
   #cards-view > .editor-panel form label { margin: .25rem 0; }
   #cards-view > .editor-panel .actions { margin-top: .65rem; }
@@ -868,7 +868,7 @@ body.dark-mode {
 .deck-card-preview-close { display: none; }
 #deck-card-canvas { width: min(100%, 300px); height: auto; aspect-ratio: 5 / 7; }
 .card-preview-shell { align-self: start; display: flex; flex-direction: column; align-items: center; gap: .4rem; min-width: 0; }
-.card-tag-section { width: min(100%, 310px); margin-top: .45rem; padding: .65rem .75rem; border: 1px solid rgba(73, 120, 94, .35); border-radius: 12px; background: rgba(255, 253, 247, .72); }
+.card-tag-section { flex: 0 0 auto; width: min(100%, 310px); margin-top: .45rem; padding: .65rem .75rem; border: 1px solid rgba(73, 120, 94, .35); border-radius: 12px; background: rgba(255, 253, 247, .72); }
 .card-tag-heading { display: flex; align-items: center; justify-content: flex-start; gap: .5rem; margin-bottom: .45rem; font-size: .83rem; font-weight: 800; }
 .card-tags { color: #68756d; font-size: .78rem; }
 body.dark-mode .card-tag-section { border-color: rgba(185, 220, 140, .3); background: rgba(23, 63, 50, .75); }

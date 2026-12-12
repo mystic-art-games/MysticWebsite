@@ -3148,7 +3148,7 @@ document.addEventListener('keydown', event => {
 });
 
 function initArtDecoScrollbars() {
-  for (const element of document.querySelectorAll('.item-list, .deck-cards, .about-content, .card-search-suggestions, .favorite-card-menu, .play-archive-browser-list, .filter-menu-options')) {
+  for (const element of document.querySelectorAll('.item-list, .deck-cards, .about-content, .card-search-suggestions, .favorite-card-menu, .play-archive-browser-list, .filter-menu-options, #cards-view .card-preview-shell')) {
     const dropdown = element.matches('.card-search-suggestions, .favorite-card-menu');
     const existingWrapper = dropdown ? element.parentElement : (element.parentElement?.classList.contains('art-scroll-wrap') ? element.parentElement : null);
     if (existingWrapper && element.dataset.artScrollReady === 'true') continue;

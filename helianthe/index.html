@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-296">
+  <link rel="stylesheet" href="./style.css?v=helianthe-ui-297">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-ui-479').catch(error => {
+    import('./app.mjs?v=helianthe-ui-480').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -196,7 +196,7 @@
     </aside>
     <section class="panel editor-panel" aria-label="Card editor">
       <div class="panel-head"><h2 id="card-heading">Select a card</h2><button id="close-mobile-editor" class="mobile-editor-close" type="button" aria-label="Close card editor">×</button></div>
-      <div class="card-layout">
+      <div class="card-layout art-scroll-wrap">
         <section class="card-preview-shell" aria-label="Card preview and export">
           <div class="card-terrain-aura"><canvas id="card-canvas" width="1500" height="2100" aria-label="Card preview"></canvas></div>
           <p id="preview-note" role="status"></p>
