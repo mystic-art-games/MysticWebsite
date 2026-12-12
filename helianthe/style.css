@@ -787,7 +787,7 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 #cards-view #card-list .patron-type-icon.terrain-symbiosis { color: #784997; }
 #cards-view #card-list .patron-type-icon.terrain-verdant { color: #488057; }
 #cards-view #card-list .card-list-title { font-size: .9rem; }
-#cards-view .card-list-head span:last-child { text-align: left; }
+#cards-view .card-list-head > span { text-align: center; }
 #cards-view #card-list .card-list-set { grid-column: 4; grid-row: 1; min-width: 0; font-size: .7rem; line-height: 1.15; overflow-wrap: anywhere; }
 #cards-view #card-list .card-list-owner { grid-column: 5; justify-content: flex-start; font-size: .7rem; text-align: left; }
 @media (max-width: 600px) {
