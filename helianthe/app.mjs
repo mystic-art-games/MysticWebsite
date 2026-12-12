@@ -1204,10 +1204,9 @@ function renderCardList() {
   renderTagFilters('card-filter-tags', allCards, renderCardList);
   const selectedTags = selectedFilterValues('card-filter-tags');
   renderActiveCardFilters('card', renderCardList, $('#card-search').value.trim());
-  renderCollectionSummary(allCards);
   const setLabels = new Map([...$('#card-form').elements.card_set.options].map(option => [option.value, option.textContent]));
   const statusLabels = new Map(['draft', 'ready'].map(status => [status, cardTestingStatusLabel(status)]));
-  for (const card of allCards.sort((a, b) => a.title.localeCompare(b.title)).filter(item => {
+  const filteredCards = allCards.filter(item => {
     const matchesSearch = item.title.toLocaleLowerCase().includes(query);
     const matchesType = !types.size || types.has(item.filterType ?? item.card_type);
     const matchesStatus = !testingStatus || (!item.fullArtTerrain && (item.testing_status === 'ready' ? 'ready' : 'draft') === testingStatus);
@@ -1215,7 +1214,9 @@ function renderCardList() {
     const matchesTerrain = matchesCardTerrainFilter(item, terrains);
     const matchesSet = !sets.size || sets.has(item.card_set ?? '');
     return matchesSearch && matchesType && matchesStatus && matchesSet && matchesAuthor && matchesTerrain && matchesCardTags(item, selectedTags);
-  })) {
+  });
+  renderCollectionSummary(filteredCards);
+  for (const card of filteredCards.sort((a, b) => a.title.localeCompare(b.title))) {
     const row = document.createElement('div');
     row.className = `card-list-item${state.card?.id === card.id ? ' selected' : ''}`;
     row.tabIndex = 0;
