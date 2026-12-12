@@ -716,7 +716,7 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 .card-list-head { grid-template-columns: 3.5rem minmax(0, 1fr) 6.2rem minmax(5.5rem, auto); }
 .card-list-head { margin: .8rem .3rem .15rem; }
 .card-list-head span:nth-child(3) { text-align: center; }
-#cards-view .card-list-head, #cards-view #card-list .card-list-item { grid-template-columns: 3.5rem minmax(0, 1fr) 4.6rem minmax(4.4rem, 5.5rem) minmax(3.75rem, 5.5rem); }
+#cards-view .card-list-head, #cards-view #card-list .card-list-item { grid-template-columns: 3.5rem minmax(0, 1fr) 4.6rem 7rem minmax(3.75rem, 5.5rem); }
 @media (min-width: 851px) { #cards-view .card-list-head, #cards-view #card-list .card-list-item { column-gap: 1.15rem; } }
 .card-list-head span:last-child, .deck-list-head span:last-child { text-align: right; }
 .deck-list-head span:last-child { text-align: left; }
@@ -791,7 +791,7 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 #cards-view #card-list .card-list-set { grid-column: 4; grid-row: 1; min-width: 0; font-size: .7rem; line-height: 1.15; overflow-wrap: anywhere; }
 #cards-view #card-list .card-list-owner { grid-column: 5; justify-content: flex-start; font-size: .7rem; text-align: left; }
 @media (max-width: 600px) {
-  #cards-view .card-list-head, #cards-view #card-list .card-list-item { grid-template-columns: 3.5rem minmax(0, 1fr) 4.6rem minmax(4.25rem, 5rem); }
+  #cards-view .card-list-head, #cards-view #card-list .card-list-item { grid-template-columns: 3.5rem minmax(0, 1fr) 4.6rem 7rem; }
   #cards-view .card-list-head span:last-child, #cards-view #card-list .card-list-owner { display: none; }
   #decks-view .deck-card-list-head, #decks-view .deck-card-row { grid-template-columns: 2.2rem minmax(0, 1fr) 5rem; column-gap: .35rem; }
   #decks-view .deck-card-row .card-faction-icon, #decks-view .deck-card-row .card-kind-icon { flex-basis: 1rem; width: 1rem; height: 1rem; }
