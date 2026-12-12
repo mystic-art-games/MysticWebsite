@@ -524,8 +524,23 @@ function renderAccountButton(profile) {
   account.setAttribute('aria-label', `Open profile for ${profile?.display_name || 'current user'}`);
 }
 
-function favoriteCardName(cardId) {
-  return state.cards.find(card => card.id === cardId)?.title || NO_FAVORITE_CARD_LABEL;
+let profileFavoritePreviewSerial = 0;
+
+function renderProfileFavoriteCard(profile, mine) {
+  const section = $('#profile-favorite-card');
+  const canvas = $('#profile-favorite-card-canvas');
+  const empty = $('#profile-favorite-card-empty');
+  const serial = ++profileFavoritePreviewSerial;
+  section.hidden = mine;
+  if (mine) return;
+  const card = state.cards.find(item => item.id === profile.favorite_card_id);
+  canvas.hidden = true;
+  empty.hidden = Boolean(card);
+  empty.textContent = NO_FAVORITE_CARD_LABEL;
+  if (!card) return;
+  canvas.setAttribute('aria-label', card.title);
+  const isCurrent = () => serial === profileFavoritePreviewSerial;
+  void renderFavoriteCardArtwork(canvas, card, isCurrent, () => { canvas.hidden = false; });
 }
 
 let favoritePreviewSerial = 0;
@@ -553,13 +568,18 @@ async function showFavoriteCardPreview(card, event) {
   const serial = ++favoritePreviewSerial;
   positionFavoriteCardPreview(event.clientX, event.clientY);
   preview.hidden = false;
+  await renderFavoriteCardArtwork(canvas, card, () => serial === favoritePreviewSerial);
+}
+
+async function renderFavoriteCardArtwork(canvas, card, isCurrent, onRendered = () => {}) {
   const previewCard = { ...card, author: cardAuthorText(card) };
-  await renderCard(canvas, previewCard, '', () => serial === favoritePreviewSerial).catch(() => {});
-  if (serial !== favoritePreviewSerial || !card.artwork_id) return;
   try {
+    await renderCard(canvas, previewCard, '', isCurrent);
+    if (!isCurrent()) return;
+    onRendered();
+    if (!card.artwork_id) return;
     const artworkUrl = await getArtworkUrl(card.artwork_id);
-    if (serial !== favoritePreviewSerial) return;
-    await renderCard(canvas, previewCard, artworkUrl, () => serial === favoritePreviewSerial);
+    if (isCurrent()) await renderCard(canvas, previewCard, artworkUrl, isCurrent);
   } catch {}
 }
 
@@ -2491,8 +2511,7 @@ function selectProfile(profile) {
   populateFavoriteCards($('#profile-form').elements.favorite_card_id, profile.favorite_card_id);
   $('#profile-bio').hidden = mine;
   $('#profile-bio').textContent = profile.bio || (mine ? 'Add a short bio to your profile.' : 'No bio yet.');
-  $('#profile-favorite-card').hidden = mine;
-  $('#profile-favorite-card').textContent = `Favorite Card: ${favoriteCardName(profile.favorite_card_id)}`;
+  renderProfileFavoriteCard(profile, mine);
   renderProfileList();
 }
 
