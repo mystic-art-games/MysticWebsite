@@ -775,6 +775,7 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
   background-position: calc(100% - .52rem) 50%, calc(100% - .3rem) 50% !important;
   background-size: .25rem .25rem !important; cursor: pointer; font-family: inherit;
 }
+#cards-view #card-list .card-table-edit.card-testing-status { padding-inline-start: .45rem !important; }
 #cards-view #card-list .card-list-item:last-child { border-bottom-color: transparent; }
 #cards-view #card-list .card-list-item:hover:not(:disabled) { background: #eef3e8; }
 #cards-view #card-list .card-type-icon { width: 1.65rem; height: 1.65rem; }
