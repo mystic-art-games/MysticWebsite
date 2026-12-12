@@ -946,18 +946,21 @@ function initializeCardFilters(prefix, types, render) {
     .map(terrain => [terrain, terrain === 'none' ? 'Nomads' : terrain]), render, { iconKind: 'terrain' });
   renderFilterOptions(`${prefix}-filter-status`, [['draft', 'Draft'], ['ready', 'Ready']], render, { single: true });
   const trigger = $(`#${prefix}-filter-trigger`);
-  const menu = $(`#${prefix}-filter-menu`);
+  initializePickerMenu(trigger, $(`#${prefix}-filter-menu`), trigger.closest('.card-filters'));
+}
+
+function initializePickerMenu(trigger, menu, anchor) {
   const positionMenu = () => {
     const gap = 6;
     const viewport = document.documentElement;
     const button = trigger.getBoundingClientRect();
-    const toolbar = trigger.closest('.card-filters').getBoundingClientRect();
+    const toolbar = anchor.getBoundingClientRect();
     const below = viewport.clientHeight - button.bottom;
     const above = button.top;
     const openBelow = below >= Math.min(280, above);
     const width = Math.min(toolbar.width, 608, viewport.clientWidth - 2 * gap);
     menu.style.width = `${width}px`;
-    menu.style.left = `${Math.max(gap, Math.min(button.left, viewport.clientWidth - width - gap))}px`;
+    menu.style.left = `${Math.max(gap, Math.min(toolbar.left, viewport.clientWidth - width - gap))}px`;
     menu.style.top = openBelow ? `${button.bottom + gap}px` : 'auto';
     menu.style.bottom = openBelow ? 'auto' : `${viewport.clientHeight - button.top + gap}px`;
     menu.style.setProperty('--filter-menu-space', `${Math.max(0, (openBelow ? below : above) - 2 * gap)}px`);
@@ -1460,7 +1463,9 @@ function setEditCardArtwork(file) {
 }
 
 function closeCardField() {
-  $('#card-field-modal').close();
+  const dialog = $('#card-field-modal');
+  dialog.querySelector(':popover-open')?.hidePopover();
+  dialog.close();
   ++editCardRenderSerial;
   setEditCardArtwork(null);
 }
@@ -1491,7 +1496,6 @@ function openCardEditor(card = state.card) {
 
   const tags = $('#card-tag-options');
   const selected = new Set(cardTags(card));
-  for (const picker of form.querySelectorAll('.card-field-picker')) picker.open = false;
   tags.replaceChildren();
   for (const [id, label, description] of CARD_TAGS) {
     const option = document.createElement('label');
@@ -3229,6 +3233,9 @@ function alignDeckSummaryWithPreviews() {
   for (const element of [toolbar, summarySlot, layout, ...previews.flat()]) observer.observe(element);
 }
 
+for (const trigger of document.querySelectorAll('.card-field-pickers > [popovertarget]')) {
+  initializePickerMenu(trigger, trigger.popoverTargetElement, trigger.parentElement);
+}
 initArtDecoScrollbars();
 alignDeckSummaryWithPreviews();
 

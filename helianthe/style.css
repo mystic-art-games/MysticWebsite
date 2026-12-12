@@ -931,11 +931,9 @@ body.dark-mode #card-edit-preview-note { color: #ffb5a9; }
   #card-form .two-cols, .card-field-dialog #card-tag-options { grid-template-columns: minmax(0, 1fr); }
 }
 .card-field-dialog .tag-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; max-height: min(50dvh, 340px); overflow-y: auto; margin: 0; padding: .6rem; border: 1px solid #a4b6a5; border-radius: 10px; }
-.card-field-picker { min-width: 0; border: 1px solid #a4b6a5; border-radius: 8px; }
-.card-field-picker summary { padding: .3rem .55rem; font-weight: 700; cursor: pointer; }
-#card-form .card-field-picker > fieldset { max-width: 100%; border: 0; padding: .35rem .55rem .5rem; overflow-wrap: anywhere; }
-#card-form .card-field-picker :is(.tag-picker-option, .author-option) { min-width: 0; max-width: 100%; }
-body.dark-mode .card-field-picker { border-color: #587965; }
+.card-field-pickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+#card-form .card-field-pickers fieldset { max-width: 100%; max-height: none; padding: 0; border: 0; overflow: visible; overflow-wrap: anywhere; }
+#card-form .card-field-pickers :is(.tag-picker-option, .author-option) { min-width: 0; max-width: 100%; }
 .tag-picker-option { display: flex; align-items: center; gap: .45rem; min-height: 2rem; margin: 0; padding: .25rem .4rem; border: 1px solid #c9d7c6; border-radius: 8px; background: #f3f8ee; font-size: .77rem; font-weight: 700; cursor: pointer; }
 .tag-picker-option:has(input:checked) { border-color: #34755a; background: #d7e8d4; }
 .tag-picker-option input { flex: 0 0 auto; width: 1rem; height: 1rem; margin: 0; accent-color: #34755a; }
