@@ -721,7 +721,7 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 .card-list-head span:last-child, .deck-list-head span:last-child { text-align: right; }
 .deck-list-head span:last-child { text-align: left; }
 .deck-card-list-head { grid-template-columns: 3.5rem minmax(0, 1fr) 5rem; margin: .8rem calc(24px + var(--deck-table-rail-inset, 2.35rem) + .45rem) .15rem .3rem; }
-.deck-card-list-head span:last-child { justify-self: stretch; text-align: center; }
+.deck-card-list-head > span { justify-self: stretch; text-align: center; }
 .deck-list-head { grid-template-columns: minmax(0, 1fr) 7rem; }
 .deck-list-head { margin-bottom: .15rem; }
 .deck-list-head span:last-child { justify-self: start; }
