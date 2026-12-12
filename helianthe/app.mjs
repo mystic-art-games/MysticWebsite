@@ -2774,7 +2774,16 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape' && !$
 $('#card-field-cancel').addEventListener('click', () => {
   if (!savingCard) closeCardField();
 });
-$('#card-field-modal').addEventListener('cancel', event => {
+const cardEditorDialog = $('#card-field-modal');
+let pressedCardEditorBackdrop = false;
+cardEditorDialog.addEventListener('pointerdown', event => {
+  pressedCardEditorBackdrop = event.target === cardEditorDialog;
+});
+cardEditorDialog.addEventListener('click', event => {
+  if (pressedCardEditorBackdrop && event.target === cardEditorDialog && !savingCard) closeCardField();
+  pressedCardEditorBackdrop = false;
+});
+cardEditorDialog.addEventListener('cancel', event => {
   event.preventDefault();
   if (!savingCard) closeCardField();
 });
