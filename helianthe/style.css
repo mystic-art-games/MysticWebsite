@@ -228,7 +228,7 @@ body.dark-mode #decks-view:not(.deck-detail-open) #deck-list .deck-list-item:hov
 #decks-view.deck-detail-open .deck-detail-topbar button { padding: .25rem .55rem; margin: 0; min-height: 2rem; font-size: .8rem; line-height: 1.2; }
 #decks-view.deck-detail-open .deck-detail-topbar .actions > button { min-width: 0; overflow-wrap: anywhere; }
 #decks-view .deck-detail-topbar #download-all-cards.is-compact { width: max-content; max-width: 100%; justify-self: end; }
-#decks-view.deck-detail-open .deck-detail-toolbar #back-to-decks { justify-self: start; border: 0; background: transparent; box-shadow: none; }
+#decks-view.deck-detail-open .deck-detail-toolbar #back-to-decks { align-self: start; justify-self: start; border: 0; background: transparent; box-shadow: none; }
 #decks-view.deck-detail-open .deck-detail-toolbar #back-to-decks:hover:not(:disabled) { background: transparent; box-shadow: none; }
 body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar #back-to-decks { color: #e5eee0; }
 #decks-view.deck-detail-open .deck-detail-toolbar :is(#deck-download-status, #deck-header-status) { grid-column: 1 / -1; margin: 0; font-size: .75rem; text-align: right; overflow-wrap: anywhere; }
@@ -245,7 +245,7 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar #back-to-decks 
 #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-colors { padding-top: .1rem; border-top: 1px solid rgba(73, 120, 94, .25); }
 #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-item { grid-row: auto; justify-self: start; font-size: .72rem; }
 body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-colors { border-top-color: rgba(226, 246, 235, .2); }
-.deck-detail-identity { grid-column: 2; grid-row: 1; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .55rem; min-width: 0; }
+.deck-detail-identity { grid-column: 2; grid-row: 1; align-self: start; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .55rem; min-width: 0; }
 .deck-detail-cover { position: relative; display: block; align-self: stretch; width: clamp(3.75rem, 11vw, 120px); min-height: 48px; overflow: hidden; border-radius: 8px; background: #d9e5d7; }
 .deck-detail-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 #decks-view.deck-detail-open .deck-detail-title-group { display: flex; min-width: 0; flex-direction: column; justify-content: center; gap: .12rem; }
