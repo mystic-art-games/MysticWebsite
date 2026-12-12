@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-301">
+  <link rel="stylesheet" href="./style.css?v=helianthe-ui-302">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-ui-482').catch(error => {
+    import('./app.mjs?v=helianthe-ui-483').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -487,6 +487,8 @@
           <div class="card-field-pickers">
             <button id="card-tag-picker-trigger" class="filter-trigger" type="button" popovertarget="card-tag-picker-menu" aria-controls="card-tag-picker-menu" aria-expanded="false">Tags</button>
             <button id="card-author-picker-trigger" class="filter-trigger" type="button" popovertarget="card-author-picker-menu" aria-controls="card-author-picker-menu" aria-expanded="false">Authors</button>
+            <div id="card-selected-tags" class="card-tags card-picker-selection" role="group" aria-label="Selected tags" hidden></div>
+            <div id="card-selected-authors" class="card-tags card-picker-selection" role="group" aria-label="Selected authors" hidden></div>
             <div id="card-tag-picker-menu" class="filter-menu" popover="auto">
               <div class="filter-menu-options">
                 <fieldset id="card-tag-options" class="tag-picker" aria-label="Tags"></fieldset>

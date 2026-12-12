@@ -976,6 +976,18 @@ function initializePickerMenu(trigger, menu, anchor) {
   window.addEventListener('scroll', repositionOpenMenu, { capture: true, passive: true });
 }
 
+function removableChip(label, accessibleLabel, remove) {
+  const chip = button(label, remove, 'card-tag active-filter-chip');
+  chip.type = 'button';
+  chip.setAttribute('aria-label', accessibleLabel);
+  const close = document.createElement('span');
+  close.className = 'active-filter-remove';
+  close.setAttribute('aria-hidden', 'true');
+  close.textContent = '×';
+  chip.append(close);
+  return chip;
+}
+
 function renderActiveCardFilters(prefix, render, query = '') {
   const summary = $(`#${prefix}-active-filters`);
   const filters = summary.closest('.card-filters');
@@ -994,22 +1006,15 @@ function renderActiveCardFilters(prefix, render, query = '') {
     return data.group === group && data.value === value && data.label === label;
   })) return;
   summary.replaceChildren(...active.map(({ group, value, label }, index) => {
-    const chip = button(label, () => {
+    const chip = removableChip(label, `Remove filter: ${label}`, () => {
       const source = $(`#${group}`);
       if (group === 'card-search') source.value = '';
       else [...source.children].find(option => option.dataset.value === value)?.setAttribute('aria-pressed', 'false');
       render();
       const next = summary.children[index] || summary.lastElementChild || $(`#${prefix}-filter-trigger`);
       next.focus();
-    }, 'card-tag active-filter-chip');
-    chip.type = 'button';
+    });
     Object.assign(chip.dataset, { group, value, label });
-    chip.setAttribute('aria-label', `Remove filter: ${label}`);
-    const close = document.createElement('span');
-    close.className = 'active-filter-remove';
-    close.setAttribute('aria-hidden', 'true');
-    close.textContent = '×';
-    chip.append(close);
     return chip;
   }));
 }
@@ -1476,6 +1481,30 @@ function updateEditCardButton(selector, card) {
   control.disabled = control.hidden;
 }
 
+function renderCardPickerSelection(source, summary, trigger, kind) {
+  const inputs = [...source.querySelectorAll('input:checked')];
+  summary.hidden = !inputs.length;
+  summary.replaceChildren(...inputs.map((input, index) => {
+    const label = input.parentElement.lastChild.textContent.trim();
+    const chip = removableChip(label, `Remove ${kind}: ${label}`, () => {
+      input.checked = false;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      const next = summary.children[index] || summary.lastElementChild || trigger;
+      next.focus();
+    });
+    chip.disabled = input.disabled;
+    return chip;
+  }));
+}
+
+function renderSelectedCardTags() {
+  renderCardPickerSelection($('#card-tag-options'), $('#card-selected-tags'), $('#card-tag-picker-trigger'), 'tag');
+}
+
+function renderSelectedCardAuthors() {
+  renderCardPickerSelection($('#card-author-options'), $('#card-selected-authors'), $('#card-author-picker-trigger'), 'author');
+}
+
 function openCardEditor(card = state.card) {
   const dialog = $('#card-field-modal');
   if (dialog.open || card?.fullArtTerrain || !requireCardEdit(card)) return;
@@ -1509,6 +1538,8 @@ function openCardEditor(card = state.card) {
     option.append(input, document.createTextNode(label));
     tags.append(option);
   }
+  renderSelectedCardTags();
+  renderSelectedCardAuthors();
   $('#card-field-status').hidden = true;
   $('#card-edit-preview-note').textContent = '';
   const canvas = $('#card-edit-canvas');
@@ -2274,6 +2305,7 @@ function startRealtimeSync() {
       const cardEditable = canEditCard(state.card);
       const deckEditable = Boolean(state.user && (!state.deck || canEditDeck(state.deck)));
       for (const input of $('#card-author-options').querySelectorAll('input')) input.disabled = !cardEditable;
+      renderSelectedCardAuthors();
       $('#deck-author-select').disabled = !deckEditable;
     } catch (cause) { status(cause.message, true); }
   };
@@ -2749,7 +2781,11 @@ $('#card-field-modal').addEventListener('cancel', event => {
 $('#close-deck-card-preview').addEventListener('click', closeDeckCardPreview);
 $('#card-form').addEventListener('input', event => {
   if (event.target.name === 'card_type') syncTerrain();
-  if (event.target.closest('#card-author-options')) state.cardAuthorEdited = true;
+  if (event.target.name === 'card-tag') renderSelectedCardTags();
+  if (event.target.closest('#card-author-options')) {
+    state.cardAuthorEdited = true;
+    renderSelectedCardAuthors();
+  }
   if (event.target.id === 'card-artwork') setEditCardArtwork(event.target.files[0]);
   renderEditCardPreview();
 });
