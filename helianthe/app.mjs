@@ -1359,7 +1359,9 @@ function renderCardList() {
       `card-testing-status${testingStatus === 'ready' ? ' ready' : ''}`);
     statusCell.hidden = Boolean(card.fullArtTerrain);
     row.append(statusCell, cardTableField(card, 'card_set', 'Set', card.card_set ?? '', setLabels, 'card-list-set'));
-    row.append(cardTableField(card, 'online_status', 'Online', onlineStatusValue, onlineStatusLabels, 'card-list-online-status'));
+    const onlineStatusStyle = card.fullArtTerrain ? '' : ` card-testing-status${onlineStatusValue === 'done' ? ' ready' : ''}`;
+    row.append(cardTableField(card, 'online_status', 'Online', onlineStatusValue, onlineStatusLabels,
+      `card-list-online-status${onlineStatusStyle}`));
     const meta = document.createElement('small');
     meta.className = 'card-list-owner';
     const authorIds = initialCardAuthorIds(card);
