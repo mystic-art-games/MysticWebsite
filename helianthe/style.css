@@ -85,8 +85,11 @@ select option { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: 
 .favorite-card-option-label.terrain-radiance { color: #a87318; }
 .favorite-card-option-label.terrain-symbiosis { color: #784997; }
 .favorite-card-option-label.terrain-verdant { color: #488057; }
-.favorite-card-menu { position: absolute; z-index: 25; top: calc(100% + .25rem); left: 0; right: 0; box-sizing: border-box; max-height: min(280px, var(--favorite-menu-space, 280px)); overflow-y: auto; padding: .25rem; border: 1px solid #a4b6a5; border-radius: 10px; box-shadow: 0 10px 24px #16373733; }
+.favorite-card-menu { position: absolute; z-index: 25; top: calc(100% + .25rem); left: 0; right: 0; box-sizing: border-box; max-height: min(280px, var(--favorite-menu-space, 280px)); overflow-y: auto; padding: 0; border: 1px solid #a4b6a5; border-radius: 10px; box-shadow: 0 10px 24px #16373733; }
 .favorite-card-menu.opens-above { top: auto; bottom: calc(100% + .25rem); }
+.favorite-card-search { position: sticky; top: 0; z-index: 1; padding: .4rem 1.65rem .4rem .4rem; background: inherit; }
+.favorite-card-menu .favorite-card-search input[type="search"] { margin: 0; padding: .32rem .55rem; }
+.favorite-card-menu > :is([role="listbox"], p) { padding-inline: .4rem 1.65rem; }
 .favorite-card-hover-preview { position: fixed; z-index: 60; width: 250px; height: 350px; pointer-events: none; filter: drop-shadow(0 10px 20px #16373755); }
 .favorite-card-hover-preview canvas { display: block; width: 100%; height: 100%; border-radius: 12px; background: #ece6d8; }
 input[type=file] { display: block; width: 100%; margin-top: .3rem; font-weight: 400; }

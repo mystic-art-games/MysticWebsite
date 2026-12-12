@@ -586,7 +586,10 @@ function setupFavoriteCardPicker(select) {
   const empty = document.createElement('p');
   empty.textContent = 'No cards found.';
   empty.hidden = true;
-  menu.append(search, options, empty);
+  const searchRow = document.createElement('div');
+  searchRow.className = 'favorite-card-search';
+  searchRow.append(search);
+  menu.append(searchRow, options, empty);
   menu.hidden = true;
   wrapper.append(trigger, menu);
   initArtDecoScrollbars();
