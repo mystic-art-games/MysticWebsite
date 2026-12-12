@@ -839,10 +839,11 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 #cards-view #card-list .patron-type-icon.terrain-verdant { color: #488057; }
 #cards-view #card-list .card-list-title { font-size: .9rem; }
 #cards-view .card-list-head > span { text-align: center; }
-#cards-view #card-list .card-list-set-cell { grid-column: 5; grid-row: 1; display: flex; align-items: center; gap: .25rem; min-width: 0; }
 #cards-view #card-list .card-list-set-icon { width: .9rem; height: .9rem; flex: 0 0 .9rem; pointer-events: none; }
 body.dark-mode #cards-view #card-list .card-list-set-icon { filter: invert(1); }
-#cards-view #card-list .card-list-set { min-width: 0; font-size: .7rem; line-height: 1.15; overflow-wrap: anywhere; }
+#cards-view #card-list .card-list-set { grid-column: 5; grid-row: 1; min-width: 0; font-size: .7rem; line-height: 1.15; overflow-wrap: anywhere; }
+#cards-view #card-list .card-list-set:is(span), #cards-view #card-list .card-list-set :is(option, selectedcontent) { display: flex; align-items: center; gap: .25rem; }
+#cards-view #card-list .card-list-set selectedcontent { min-width: 0; overflow: hidden; white-space: nowrap; }
 #cards-view #card-list .card-list-online-status { grid-column: 4; grid-row: 1; }
 #cards-view #card-list .card-list-online-status:not(.card-testing-status) { text-align: center; font-size: .7rem; }
 #cards-view #card-list .card-list-owner { grid-column: 6; justify-content: flex-start; font-size: .7rem; text-align: left; }
@@ -1034,6 +1035,7 @@ body.dark-mode .tag-picker-option:has(input:checked) { border-color: #b9dc8c; ba
 .card-field-dialog .card-field-content select,
 .card-field-dialog .card-field-content select::picker(select) { appearance: base-select; }
 .card-field-dialog .card-field-content select { display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .45rem .4rem; font-size: .82rem; }
+#cards-view #card-list select.card-list-set > button,
 #card-form :is(select[name="terrain"], select[name="card_type"]) > button { min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: start; }
 #card-form :is(.terrain-choice, .card-type-choice) { display: flex; align-items: center; gap: .3rem; min-width: 0; font-weight: 700; }
 #card-form :is(.terrain-choice .card-faction-icon, .card-type-choice .card-kind-icon) { flex-basis: 1.05rem; width: 1.05rem; height: 1.05rem; }

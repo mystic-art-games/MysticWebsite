@@ -1300,25 +1300,45 @@ async function saveCardTableField(card, select, field) {
   }
 }
 
-function cardTableSetCell(card, setLabels) {
-  const set = card.card_set ?? '';
-  const cell = document.createElement('span');
-  cell.className = 'card-list-set-cell';
-  if (set === 'core' || set === 'deckbuilding-box') {
-    const icon = document.createElement('canvas');
-    icon.width = 22;
-    icon.height = 22;
-    icon.className = 'card-list-set-icon';
-    icon.setAttribute('aria-hidden', 'true');
-    const context = icon.getContext('2d');
+const setIconUrls = new Map();
+
+function cardTableSetIcon(set) {
+  if (set !== 'core' && set !== 'deckbuilding-box') return null;
+  if (!setIconUrls.has(set)) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 22;
+    canvas.height = 22;
+    const context = canvas.getContext('2d');
     context.fillStyle = '#141d19';
     context.strokeStyle = context.fillStyle;
     context.lineWidth = 2;
     drawCardSetIcon(context, set, 11, 11);
-    cell.append(icon);
+    setIconUrls.set(set, canvas.toDataURL());
   }
-  cell.append(cardTableField(card, 'card_set', 'Set', set, setLabels, 'card-list-set'));
-  return cell;
+  const icon = document.createElement('img');
+  icon.className = 'card-list-set-icon';
+  icon.src = setIconUrls.get(set);
+  icon.alt = '';
+  return icon;
+}
+
+function cardTableSetCell(card, setLabels) {
+  const set = card.card_set ?? '';
+  const field = cardTableField(card, 'card_set', 'Set', set, setLabels, 'card-list-set');
+  if (field.tagName === 'SELECT') {
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.append(document.createElement('selectedcontent'));
+    for (const option of field.options) {
+      const icon = cardTableSetIcon(option.value);
+      if (icon) option.prepend(icon);
+    }
+    field.prepend(trigger);
+  } else {
+    const icon = cardTableSetIcon(set);
+    if (icon) field.prepend(icon);
+  }
+  return field;
 }
 
 function renderCardList() {
