@@ -108,7 +108,7 @@ body.dark-mode #card-field-modal .artwork-file-button:hover:not(:disabled) { tra
 textarea { resize: vertical; }
 .actions { display: flex; gap: .6rem; margin-top: 1.25rem; }
 .actions button:first-child, #profile-form button { background: #265847; color: white; border-color: #265847; }
-#profile-form .favorite-card-trigger { background: #f4f5e9; color: #163737; border-color: #819e8d; }
+body:not(.dark-mode) #profile-form .favorite-card-trigger { background: #fff !important; color: #163737 !important; }
 #profile-form .favorite-card-option { background: transparent; color: #163737; border-color: transparent; }
 #profile-form .favorite-card-option:hover:not(:disabled) { background: #e0ebda; color: #163737; }
 #profile-form #delete-account { background: #a23d35; border-color: #a23d35; }

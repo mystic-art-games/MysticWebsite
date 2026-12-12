@@ -635,23 +635,23 @@ function populateFavoriteCards(select, selectedId = '') {
   for (const card of state.cards) select.append(new Option(card.title, card.id));
   select.value = selectedId || '';
   picker.options.replaceChildren();
-  const addOption = (card, value = '') => {
+  const addOption = card => {
     const option = document.createElement('button');
     option.type = 'button';
-    option.className = card ? 'favorite-card-option' : 'favorite-card-option action-choose';
+    option.className = 'favorite-card-option';
     option.setAttribute('role', 'option');
-    option.dataset.cardTitle = card?.title.toLocaleLowerCase() ?? '';
-    option.append(card ? cardTypeIconElement(card) : document.createElement('span'));
+    option.dataset.cardTitle = card.title.toLocaleLowerCase();
+    option.append(cardTypeIconElement(card));
     const label = document.createElement('span');
-    label.className = card ? `favorite-card-option-label card-list-title ${terrainClass(card.terrain)}` : 'favorite-card-option-label';
-    label.textContent = card ? card.title : 'Choose a card';
+    label.className = `favorite-card-option-label card-list-title ${terrainClass(card.terrain)}`;
+    label.textContent = card.title;
     option.append(label);
-    option.addEventListener('mouseenter', event => card && void showFavoriteCardPreview(card, event));
+    option.addEventListener('mouseenter', event => void showFavoriteCardPreview(card, event));
     option.addEventListener('mousemove', event => {
       if (favoritePreviewCard === card && !$('#favorite-card-preview').hidden) positionFavoriteCardPreview(event.clientX, event.clientY);
     });
     option.addEventListener('click', () => {
-      select.value = value;
+      select.value = card.id;
       select.dispatchEvent(new Event('change', { bubbles: true }));
       updateFavoriteCardTrigger(select);
       closeFavoriteCardPicker(picker.menu);
@@ -659,8 +659,7 @@ function populateFavoriteCards(select, selectedId = '') {
     });
     picker.options.append(option);
   };
-  addOption(null);
-  for (const card of state.cards) addOption(card, card.id);
+  for (const card of state.cards) addOption(card);
   picker.filter();
   updateFavoriteCardTrigger(select);
 }
