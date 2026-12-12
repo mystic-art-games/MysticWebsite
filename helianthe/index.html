@@ -343,12 +343,14 @@
         <div class="profile-save-actions"><button class="action-add-save" type="submit">Save profile</button><button id="cancel-profile-edit" class="action-cancel" type="button">Cancel</button><button id="delete-account" class="action-delete" type="button">Delete account</button><span id="profile-save-status" class="profile-save-status" role="status" hidden>Saved ✓</span></div>
       </form>
       </dialog>
-      <p id="profile-bio"></p>
-      <section id="profile-favorite-card" class="profile-favorite-card" aria-labelledby="profile-favorite-card-title" hidden>
-        <h3 id="profile-favorite-card-title">Favorite Card</h3>
-        <canvas id="profile-favorite-card-canvas" width="1500" height="2100" role="img" hidden></canvas>
-        <p id="profile-favorite-card-empty" hidden></p>
-      </section>
+      <div class="profile-details">
+        <p id="profile-bio"></p>
+        <section id="profile-favorite-card" class="profile-favorite-card" aria-labelledby="profile-favorite-card-title" hidden>
+          <h3 id="profile-favorite-card-title">Favorite Card</h3>
+          <canvas id="profile-favorite-card-canvas" width="1500" height="2100" role="img" hidden></canvas>
+          <p id="profile-favorite-card-empty" hidden></p>
+        </section>
+      </div>
     </section>
   </main>
 
