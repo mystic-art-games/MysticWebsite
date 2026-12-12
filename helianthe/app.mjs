@@ -3334,7 +3334,7 @@ $('#profile-form').addEventListener('submit', async event => {
   try {
     const values = Object.fromEntries(new FormData(event.currentTarget));
     const previousAvatarId = state.profile?.avatar_id || null;
-    const sourceAvatar = $('#profile-avatar').files?.[0];
+    const sourceAvatar = croppedProfileAvatar;
     if (sourceAvatar) uploadedAvatar = await api.uploadArtwork(await compressedAvatar(sourceAvatar));
     values.avatar_id = uploadedAvatar?.id || previousAvatarId;
     const savedProfile = await api.saveProfile(state.user.id, values);
@@ -3342,7 +3342,7 @@ $('#profile-form').addEventListener('submit', async event => {
     const ownProfile = savedProfile;
     selectProfile(ownProfile);
     renderAccountButton(ownProfile);
-    $('#profile-avatar').value = '';
+    croppedProfileAvatar = null;
     $('#profile-avatar-selection').hidden = true;
     if (uploadedAvatar && previousAvatarId && previousAvatarId !== uploadedAvatar.id) await api.deleteArtwork(previousAvatarId).catch(console.error);
     $('#profile-save-status').hidden = true;
@@ -3354,11 +3354,60 @@ $('#profile-form').addEventListener('submit', async event => {
   }
 });
 
-$('#profile-avatar').addEventListener('change', event => {
-  const file = event.currentTarget.files?.[0];
+const avatarCropDialog = $('#profile-crop');
+const avatarCropForm = avatarCropDialog.querySelector('form');
+const avatarCropCanvas = avatarCropDialog.querySelector('canvas');
+let avatarCropImage;
+let croppedProfileAvatar = null;
+
+function drawAvatarCrop() {
+  const { zoom, x, y } = avatarCropForm.elements;
+  const size = Math.min(avatarCropImage.width, avatarCropImage.height) / zoom.valueAsNumber;
+  const left = (avatarCropImage.width - size) * x.valueAsNumber / 100;
+  const top = (avatarCropImage.height - size) * y.valueAsNumber / 100;
+  const context = avatarCropCanvas.getContext('2d', { alpha: false });
+  context.fillStyle = '#fffdf5';
+  context.fillRect(0, 0, avatarCropCanvas.width, avatarCropCanvas.height);
+  context.drawImage(avatarCropImage, left, top, size, size, 0, 0, avatarCropCanvas.width, avatarCropCanvas.height);
+}
+
+$('#profile-avatar').addEventListener('change', async event => {
+  const input = event.currentTarget;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 10 * 1024 * 1024) throw new Error('Profile photo must be 10 MB or smaller before compression.');
+    const image = await decodeImage(file);
+    if (avatarCropDialog.open || state.profile?.id !== state.user?.id || !state.user) {
+      image.close?.();
+      return;
+    }
+    avatarCropImage = image;
+    avatarCropForm.reset();
+    drawAvatarCrop();
+    avatarCropDialog.showModal();
+  } catch (cause) {
+    status(cause.message, true);
+  }
+});
+
+avatarCropForm.addEventListener('input', drawAvatarCrop);
+avatarCropForm.addEventListener('submit', event => {
+  if (event.submitter?.value !== 'save') return;
+  event.preventDefault();
+  const crop = avatarCropCanvas.toDataURL('image/png');
+  const bytes = Uint8Array.from(atob(crop.split(',')[1]), character => character.charCodeAt(0));
+  croppedProfileAvatar = new File([bytes], 'profile-photo.png', { type: 'image/png' });
   const selection = $('#profile-avatar-selection');
-  selection.hidden = !file;
-  selection.textContent = file ? `${file.name} — select Save profile to apply.` : '';
+  selection.textContent = 'Photo cropped. Select Save profile to apply.';
+  selection.hidden = false;
+  avatarCropDialog.close();
+});
+
+avatarCropDialog.addEventListener('close', () => {
+  avatarCropImage?.close?.();
+  avatarCropImage = null;
 });
 
 $('#profile-form').addEventListener('input', () => {

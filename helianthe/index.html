@@ -344,6 +344,20 @@
     </section>
   </main>
 
+  <dialog id="profile-crop" class="profile-crop" aria-labelledby="profile-crop-title">
+    <form method="dialog">
+      <h2 id="profile-crop-title">Crop profile photo</h2>
+      <canvas width="256" height="256" aria-label="Circular crop preview"></canvas>
+      <label>Zoom<input name="zoom" type="range" min="1" max="4" step=".01" value="1"></label>
+      <label>Horizontal position<input name="x" type="range" min="0" max="100" value="50"></label>
+      <label>Vertical position<input name="y" type="range" min="0" max="100" value="50"></label>
+      <div class="profile-save-actions">
+        <button type="submit" value="save" class="action-add-save">Save</button>
+        <button type="submit" value="cancel" class="action-cancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
   <main id="about-section" class="about-hub" hidden>
     <div class="about-subtabs" role="tablist" aria-label="About Helianthe sections">
       <button id="about-overview-tab" type="button" role="tab" data-about-tab="about" aria-controls="about-view" aria-selected="true">Overview</button>
