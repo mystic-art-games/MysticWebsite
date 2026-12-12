@@ -678,15 +678,34 @@ function selectedAuthorIds(container) {
   return [...container.querySelectorAll('input:checked')].map(input => input.value);
 }
 
+function deckAuthorChoice(id) {
+  const profile = profileById(id);
+  const name = profile?.display_name || ownerName(id);
+  const choice = document.createElement('span');
+  choice.className = 'deck-author-choice';
+  const avatar = avatarElement(profile || { display_name: name }, 'small');
+  avatar.setAttribute('aria-hidden', 'true');
+  avatar.dataset.initial = avatar.firstChild.textContent;
+  avatar.firstChild.remove();
+  const label = document.createElement('span');
+  label.textContent = name;
+  choice.append(avatar, label);
+  return choice;
+}
+
 function renderDeckAuthorSelect(selectedId) {
   const select = $('#deck-author-select');
-  select.replaceChildren();
-  for (const profile of state.profiles) select.append(new Option(profile.display_name || ownerName(profile.id), profile.id));
+  for (const option of [...select.options]) option.remove();
   const authorId = selectedId || state.user?.id || '';
-  if (authorId && ![...select.options].some(option => option.value === authorId)) {
-    select.append(new Option(ownerName(authorId), authorId));
+  const authorIds = new Set(state.profiles.map(profile => profile.id));
+  if (authorId) authorIds.add(authorId);
+  for (const id of authorIds) {
+    const option = new Option('', id);
+    option.append(deckAuthorChoice(id));
+    select.append(option);
   }
   select.value = authorId;
+  $('#deck-author-current').replaceChildren(...(authorId ? [deckAuthorChoice(authorId)] : []));
 }
 
 function cardTypeIconElement(card) {

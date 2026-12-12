@@ -264,6 +264,14 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-c
 .deck-detail-title-group .deck-patron-field { width: min(100%, 16rem); }
 .deck-detail-title-group .patron-picker-trigger { min-height: 2rem; padding-block: .2rem; font-size: .85rem; }
 .deck-detail-author #deck-author-select { padding: .2rem .4rem; margin-top: .2rem; font-size: .75rem; }
+#deck-author-select, #deck-author-select::picker(select) { appearance: base-select; }
+#deck-author-select::picker(select) { min-width: max-content; }
+#deck-author-select::picker-icon { display: block; }
+#deck-author-current { min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: start; }
+.deck-author-choice { display: flex; align-items: center; gap: .3rem; min-width: 0; }
+.deck-author-choice > .user-avatar { flex: 0 0 auto; }
+.deck-author-choice > .user-avatar::before { content: attr(data-initial); }
+#deck-author-current .deck-author-choice > span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #deck-header-status.error, #deck-rename-status { color: light-dark(#9d3027, #ffb5a9); }
 .deck-edit-card h2 { margin: 0; }
 .deck-edit-card #deck-form { display: grid; gap: .8rem; margin-top: 1rem; }
