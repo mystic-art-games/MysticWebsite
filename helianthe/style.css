@@ -885,10 +885,7 @@ body.dark-mode {
 .deck-card-preview-close { display: none; }
 #deck-card-canvas { width: min(100%, 300px); height: auto; aspect-ratio: 5 / 7; }
 .card-preview-shell { align-self: start; display: flex; flex-direction: column; align-items: center; gap: .4rem; min-width: 0; }
-.card-tag-section { flex: 0 0 auto; width: min(100%, 310px); margin-top: .45rem; padding: .65rem .75rem; border: 1px solid rgba(73, 120, 94, .35); border-radius: 12px; background: rgba(255, 253, 247, .72); }
-.card-tag-heading { display: flex; align-items: center; justify-content: flex-start; gap: .5rem; margin-bottom: .45rem; font-size: .83rem; font-weight: 800; }
 .card-tags { color: #68756d; font-size: .78rem; }
-body.dark-mode .card-tag-section { border-color: rgba(185, 220, 140, .3); background: rgba(23, 63, 50, .75); }
 .mobile-editor-close { display: none; }
 .card-preview-shell .card-terrain-aura { width: min(100%, 280px); }
 .card-terrain-aura { position: relative; flex: 0 0 auto; isolation: isolate; }
@@ -899,7 +896,6 @@ body.dark-mode .card-tag-section { border-color: rgba(185, 220, 140, .3); backgr
 body.dark-mode :is(#card-canvas, #deck-card-canvas, #deck-patron-canvas, #patron-card-canvas) { filter: drop-shadow(0 5px 8px rgba(0, 18, 12, .28)); }
 #card-canvas { cursor: pointer; }
 #cards-view.is-terrain-preview #card-canvas { cursor: default; }
-#cards-view.is-terrain-preview .card-tag-section { display: none !important; }
 .card-field-modal {
   position: fixed;
   inset: 0;

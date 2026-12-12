@@ -1069,18 +1069,6 @@ function matchesCardTags(card, selected) {
   return [...selected].every(tag => cardTags(card).includes(tag));
 }
 
-function renderCardTags(card) {
-  const tags = $('#card-tags');
-  tags.replaceChildren();
-  if (!cardTags(card).length) tags.textContent = 'No tags';
-  else for (const tag of cardTags(card)) {
-    const chip = document.createElement('span');
-    chip.className = 'card-tag';
-    chip.textContent = tagLabel(tag);
-    tags.append(chip);
-  }
-}
-
 function matchesCardTerrainFilter(card, terrains) {
   return !terrains.size || terrains.has(card.terrain || 'none');
 }
@@ -1607,7 +1595,6 @@ function selectCard(card, { openMobile = false } = {}) {
   deleteButton.hidden = !canDeleteCard(card);
   deleteButton.disabled = deleteButton.hidden;
   updateAddToDeckButtons(card);
-  renderCardTags(card);
   $('#card-heading').textContent = card?.title || 'New card';
   void showArtwork(card);
   syncSelectedCardRow(card?.id);
