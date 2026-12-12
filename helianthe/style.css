@@ -195,7 +195,7 @@ body.dark-mode .about-section p, body.dark-mode .about-section li { color: #d1df
 #decks-view:not(.deck-detail-open) > .decks-sidebar { width: min(100%, 1100px); justify-self: center; }
 .sidebar .panel-head, #cards-view .cards-toolbar .panel-head { justify-content: flex-start; }
 #new-card, #new-deck { margin-left: .75rem; }
-#cards-view .cards-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; min-width: 0; margin-bottom: .45rem; }
+#cards-view .cards-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1.45rem; min-width: 0; margin-bottom: .45rem; }
 #cards-view .cards-toolbar .panel-head { flex: 0 0 auto; justify-content: flex-start; }
 
 
