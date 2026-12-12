@@ -267,6 +267,16 @@ export function createCommunityApi(client) {
       return normalizeCardTerrain(rows[0]);
     },
 
+    async saveCardOnlineStatus(userId, cardId, onlineStatus) {
+      if (!userId || !cardId) throw new Error('Select your own card.');
+      if (onlineStatus !== 'todo' && onlineStatus !== 'done') throw new Error('Choose To Do or Done.');
+      const rows = result(await client.from('cards')
+        .update({ online_status: onlineStatus, updated_at: new Date().toISOString() })
+        .eq('id', cardId).select());
+      if (!rows?.length) throw new Error('Only a card author or designated administrator can edit this card.');
+      return normalizeCardTerrain(rows[0]);
+    },
+
     async saveCardSet(userId, cardId, cardSet) {
       if (!userId || !cardId) throw new Error('Select your own card.');
       const { data, error } = await client.from('cards')

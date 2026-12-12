@@ -827,7 +827,8 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
   background-size: .25rem .25rem !important; cursor: pointer; font-family: inherit;
 }
 #cards-view #card-list .card-table-edit.card-testing-status { padding-inline-start: .45rem !important; }
-#cards-view #card-list .card-table-edit.card-list-set { padding-inline: .45rem 1.15rem !important; }
+#cards-view #card-list .card-table-edit.card-list-set,
+#cards-view #card-list .card-table-edit.card-list-online-status { padding-inline: .45rem 1.15rem !important; }
 #cards-view #card-list .card-list-item:last-child { border-bottom-color: transparent; }
 #profiles-view #profile-list .profile-list-entry:hover:not(:disabled),
 #cards-view #card-list .card-list-item:hover:not(:disabled) { background: #eef3e8; }

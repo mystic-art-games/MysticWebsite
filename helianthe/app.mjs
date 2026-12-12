@@ -1270,9 +1270,12 @@ async function saveCardTableField(card, select, field) {
         rules_revision: PATRON_RULES_REVISION,
       });
     } else {
-      saved = field === 'testing_status'
-        ? await api.saveCardStatus(state.user.id, card.id, value)
-        : await api.saveCardSet(state.user.id, card.id, value);
+      const save = {
+        testing_status: api.saveCardStatus,
+        online_status: api.saveCardOnlineStatus,
+        card_set: api.saveCardSet,
+      }[field];
+      saved = await save(state.user.id, card.id, value);
       state.cards = state.cards.map(item => item.id === saved.id ? { ...item, ...saved } : item);
       play.refreshCollections();
     }
@@ -1311,6 +1314,7 @@ function renderCardList() {
   const selectedTags = selectedFilterValues('card-filter-tags');
   renderActiveCardFilters('card', renderCardList, $('#card-search').value.trim());
   const setLabels = new Map([...$('#card-form').elements.card_set.options].map(option => [option.value, option.textContent]));
+  const onlineStatusLabels = new Map([...$('#card-form').elements.online_status.options].map(option => [option.value, option.textContent]));
   const statusLabels = new Map(['draft', 'ready'].map(status => [status, cardTestingStatusLabel(status)]));
   const filteredCards = allCards.filter(item => {
     const matchesSearch = item.title.toLocaleLowerCase().includes(query);
@@ -1338,7 +1342,8 @@ function renderCardList() {
     row.dataset.cardId = card.id;
     const setLabel = setLabels.get(card.card_set ?? '') || card.card_set || '';
     const cardLabel = card.fullArtTerrain ? `${card.title} Terrain full art` : `${card.terrain || 'Neutral'} ${card.card_type}: ${card.title}, ${cardTestingStatusLabel(card.testing_status)}`;
-    const onlineStatusLabel = card.fullArtTerrain ? '—' : card.online_status === 'done' ? 'Done' : 'To Do';
+    const onlineStatusValue = card.fullArtTerrain ? '—' : card.online_status || 'todo';
+    const onlineStatusLabel = onlineStatusLabels.get(onlineStatusValue) ?? onlineStatusValue;
     row.setAttribute('aria-label', `${cardLabel}, Set: ${setLabel}, Online Status: ${onlineStatusLabel}`);
     if (card.artwork_id) {
       const preloadArtwork = () => { void getArtworkUrl(card.artwork_id).catch(() => {}); };
@@ -1354,10 +1359,7 @@ function renderCardList() {
       `card-testing-status${testingStatus === 'ready' ? ' ready' : ''}`);
     statusCell.hidden = Boolean(card.fullArtTerrain);
     row.append(statusCell, cardTableField(card, 'card_set', 'Set', card.card_set ?? '', setLabels, 'card-list-set'));
-    const onlineStatus = document.createElement('span');
-    onlineStatus.className = 'card-list-online-status';
-    onlineStatus.textContent = onlineStatusLabel;
-    row.append(onlineStatus);
+    row.append(cardTableField(card, 'online_status', 'Online Status', onlineStatusValue, onlineStatusLabels, 'card-list-online-status'));
     const meta = document.createElement('small');
     meta.className = 'card-list-owner';
     const authorIds = initialCardAuthorIds(card);
