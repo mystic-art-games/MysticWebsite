@@ -3353,6 +3353,9 @@ function initArtDecoScrollbars() {
 function alignDeckSummaryWithPreviews() {
   const toolbar = $('#decks-view .deck-detail-toolbar');
   const summary = toolbar.querySelector('#deck-summary');
+  const topbar = toolbar.querySelector('.deck-detail-topbar');
+  const controls = topbar.querySelector('.deck-detail-controls');
+  const identity = topbar.querySelector('.deck-detail-identity');
   const layout = $('#decks-view .deck-card-layout');
   const filters = layout.querySelector('.deck-card-filters-row');
   const search = $('#deck-card-search');
@@ -3374,12 +3377,18 @@ function alignDeckSummaryWithPreviews() {
     if (!leftCard || !rightCard) return;
     const toolbarRight = toolbar.getBoundingClientRect().right;
     const searchMargin = Number.parseFloat(getComputedStyle(filters).marginTop) || 0;
-    const tableTopOffset = Math.max(0, layout.getBoundingClientRect().top + searchMargin - summary.getBoundingClientRect().top);
+    const summaryTop = summary.getBoundingClientRect().top;
+    const minSearchTop = identity.getBoundingClientRect().bottom + searchMargin;
+    const tableTopOffset = Math.max(0, layout.getBoundingClientRect().top + searchMargin - Math.max(summaryTop, minSearchTop));
+    const statusVisible = toolbar.querySelector(':is(#deck-header-status, #deck-download-status):not([hidden])');
+    const spareHeight = topbar.getBoundingClientRect().bottom - controls.getBoundingClientRect().bottom;
+    const lift = statusVisible ? 0 : Math.max(0, spareHeight - 4);
+    toolbar.style.setProperty('--deck-summary-lift', lift + 'px');
     toolbar.style.setProperty('--deck-preview-span', (rightCard.right - leftCard.left) + 'px');
     toolbar.style.setProperty('--deck-preview-right-inset', (toolbarRight - rightCard.right) + 'px');
     layout.style.setProperty('--deck-table-top-offset', tableTopOffset + 'px');
   });
-  for (const element of [toolbar, summary, layout, search, patronField, ...previews.flat()]) observer.observe(element);
+  for (const element of [toolbar, topbar, controls, summary, layout, search, patronField, ...previews.flat()]) observer.observe(element);
 }
 
 for (const trigger of document.querySelectorAll('.card-field-pickers > [popovertarget]')) {

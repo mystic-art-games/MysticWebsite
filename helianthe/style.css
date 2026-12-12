@@ -239,6 +239,7 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar #back-to-decks 
 #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary { display: grid; grid-template-columns: repeat(5, max-content); justify-content: space-between; align-self: stretch; align-content: center; flex: none; width: 100%; min-width: 0; min-height: 0; gap: .1rem .25rem; margin: 0; padding: .25rem .6rem; box-sizing: border-box; }
 @media (min-width: 851px) {
   #decks-view.deck-detail-open .deck-detail-toolbar { grid-template-columns: auto minmax(0, 1fr) minmax(calc(var(--deck-preview-span, 0px) + var(--deck-preview-right-inset, 0px)), max-content); row-gap: .2rem; }
+  .deck-summary-slot { margin-block-start: calc(-1 * var(--deck-summary-lift, 0px)); }
   .deck-summary-stack {
     width: var(--deck-preview-span, 100%);
     margin-inline-end: var(--deck-preview-right-inset, 0px);
@@ -830,7 +831,7 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
 #decks-view #deck-form .deck-name-field .actions { margin-top: .45rem; }
 #decks-view #deck-form .deck-name-field .actions { width: max-content; max-width: 100%; }
 #decks-view #deck-form .deck-name-field .actions button { white-space: nowrap; }
-.deck-card-layout { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, min(285px, 28%))); gap: 1rem; align-items: start; }
+.deck-card-layout { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, min(294px, 28.5%))); gap: 1rem; align-items: start; }
 .deck-card-table { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
 .deck-card-table h3 { margin: .75rem 0 .1rem; }
 .deck-card-preview-shell,
@@ -845,13 +846,13 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:n
   #decks-view .card-terrain-aura,
   #decks-view .deck-empty-preview {
     flex: 0 0 auto;
-    width: min(calc(100% - .6rem), 300px, calc(71.4286cqh - 2.9rem));
+    width: min(calc(100% - .6rem), 300px, calc(71.4286cqh - 2.7rem));
   }
 }
 @media (min-width: 851px) and (max-width: 1150px) {
   #decks-view .card-terrain-aura,
   #decks-view .deck-empty-preview {
-    width: min(96%, 272px, calc(71.4286cqh - 2.8rem));
+    width: min(96%, 280px, calc(71.4286cqh - 2.6rem));
   }
 }
 #decks-view .deck-empty-preview { display: none; place-items: center; box-sizing: border-box; padding: 1.5rem; border: 1px solid rgba(255, 255, 255, .72); border-radius: 18px; background: linear-gradient(145deg, rgba(255, 255, 255, .7), rgba(224, 234, 229, .42) 52%, rgba(202, 219, 211, .28)); color: #68756d; text-align: center; font-size: .86rem; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .9), inset -1px -1px 0 rgba(160, 185, 170, .18), 0 10px 24px rgba(34, 48, 41, .14); backdrop-filter: blur(12px) saturate(.75); -webkit-backdrop-filter: blur(12px) saturate(.75); pointer-events: none; cursor: default; }
