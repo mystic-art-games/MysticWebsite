@@ -91,6 +91,11 @@ select option { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: 
 .favorite-card-menu .favorite-card-search input[type="search"] { margin: 0; padding: .32rem .55rem; }
 .favorite-card-menu > :is([role="listbox"], p) { padding-inline: .4rem 1.65rem; }
 .favorite-card-hover-preview { position: fixed; z-index: 60; width: 250px; height: 350px; pointer-events: none; filter: drop-shadow(0 10px 20px #16373755); }
+.artwork-spinner { display: block; width: 1.65rem; height: 1.65rem; box-sizing: border-box; border: 2px solid rgba(76, 125, 102, .3); border-top-color: #34755a; border-radius: 50%; animation: auth-submit-spin .75s linear infinite; }
+body.dark-mode .artwork-spinner { border-color: rgba(209, 240, 222, .28); border-top-color: #d1f0de; }
+:is(#preview-note, #card-edit-preview-note):has(.artwork-spinner) { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; margin: 0; pointer-events: none; }
+#profile-favorite-card-empty:has(.artwork-spinner) { display: grid; place-items: center; width: min(100%, 15.625rem); aspect-ratio: 5 / 7; }
+@media (prefers-reduced-motion: reduce) { .artwork-spinner { animation-duration: 2s; } }
 .favorite-card-hover-status { display: grid; place-items: center; height: 100%; margin: 0; border-radius: 12px; background: #fffefa; color: #163737; }
 body.dark-mode .favorite-card-hover-status { background: #173f32; color: #eef8ed; }
 .favorite-card-hover-preview canvas { display: block; width: 100%; height: 100%; border-radius: 12px; background: #ece6d8; }
@@ -367,9 +372,7 @@ body.dark-mode #play-view.play-workspace { background: var(--frame-gradient-dark
 .profile-crop::backdrop { background: rgba(0, 20, 15, .55); }
 #profile-edit-dialog { width: min(32rem, calc(100% - 2rem)); }
 #profile-edit-dialog .profile-save-actions { flex-wrap: wrap; }
-#profile-edit-dialog .favorite-card-hover-status { display: grid; place-items: center; height: 100%; margin: 0; border-radius: 12px; background: #fffefa; color: #163737; }
-body.dark-mode .favorite-card-hover-status { background: #173f32; color: #eef8ed; }
-.favorite-card-hover-preview canvas { width: 100%; margin: 0; border-radius: 12px; }
+#profile-edit-dialog .favorite-card-hover-preview canvas { width: 100%; margin: 0; border-radius: 12px; }
 .profile-crop h2 { margin: 0 0 .75rem; }
 .profile-crop canvas { display: block; width: min(100%, 12rem); height: auto; margin: 0 auto .75rem; border-radius: 50%; }
 .profile-crop label { display: grid; gap: .2rem; margin-bottom: .45rem; }

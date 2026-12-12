@@ -192,6 +192,14 @@ function drawSetMark(ctx, card) {
   ctx.restore();
 }
 
+export function showArtworkSpinner(container) {
+  const spinner = document.createElement('span');
+  spinner.className = 'artwork-spinner';
+  spinner.setAttribute('role', 'img');
+  spinner.setAttribute('aria-label', 'Loading artwork');
+  container.replaceChildren(spinner);
+}
+
 export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () => true, options = {}) {
   const type = card.card_type || card.type || 'Entity';
   const terrain = Object.hasOwn(terrainColors, card.terrain) ? card.terrain : null;

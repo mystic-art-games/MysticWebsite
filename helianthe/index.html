@@ -201,8 +201,10 @@
       <div class="panel-head"><h2 id="card-heading">Select a card</h2><button id="close-mobile-editor" class="mobile-editor-close" type="button" aria-label="Close card editor">×</button></div>
       <div class="card-layout art-scroll-wrap">
         <section class="card-preview-shell" aria-label="Card preview and export">
-          <p id="preview-note" role="status"></p>
-          <div class="card-terrain-aura"><canvas id="card-canvas" width="1500" height="2100" aria-label="Card preview"></canvas></div>
+          <div class="card-terrain-aura">
+            <canvas id="card-canvas" width="1500" height="2100" aria-label="Card preview"></canvas>
+            <p id="preview-note" role="status"></p>
+          </div>
           <div class="card-preview-actions">
             <button id="edit-card" class="edit-card-button action-add-save" type="button" aria-label="Edit Card" title="Edit Card" disabled hidden></button>
             <button id="add-to-deck" class="add-to-deck-button action-add-save" type="button" aria-label="Add to Deck" title="Add to Deck" disabled></button>
@@ -567,8 +569,10 @@
 
         </form>
         <section class="card-edit-preview" aria-label="Live card preview">
-          <div class="card-terrain-aura"><canvas id="card-edit-canvas" width="1500" height="2100"></canvas></div>
-          <p id="card-edit-preview-note" role="status"></p>
+          <div class="card-terrain-aura">
+            <canvas id="card-edit-canvas" width="1500" height="2100"></canvas>
+            <p id="card-edit-preview-note" role="status"></p>
+          </div>
         </section>
       </div>
       <p id="card-field-status" class="card-field-status" role="alert" hidden></p>

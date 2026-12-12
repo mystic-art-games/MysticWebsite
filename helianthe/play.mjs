@@ -3,6 +3,7 @@ import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtectio
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
 import { patronDisplayName } from './patrons.mjs?v=faction-visions-5';
+import { showArtworkSpinner } from './card-renderer.mjs?v=faction-outline-2';
 
 const terrainFullArtUrl = terrain => new URL(`./assets/Terrain_${terrain}_Full_Art.png`, import.meta.url).href;
 const defaultTableName = hostName => `${Array.from(String(hostName ?? '').trim() || 'Player').slice(0, 52).join("")}'s Table`;
@@ -2671,7 +2672,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     canvas.hidden = true;
     image.hidden = true;
     fallback.hidden = false;
-    fallback.textContent = 'Loading artwork…';
+    showArtworkSpinner(fallback);
     panel.setAttribute('aria-label', `Preview of ${card.title || 'card'}`);
     panel.hidden = false;
     void (async () => {
