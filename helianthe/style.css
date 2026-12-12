@@ -597,8 +597,8 @@ body.dark-mode .patron-detail-panel::-webkit-scrollbar-thumb {
 .profile-list-main { display: flex; align-items: center; gap: .55rem; min-width: 0; }
 .profile-list-main > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; font-weight: 800; }
 .profile-list-main > .user-avatar { width: 1.65rem; height: 1.65rem; }
-.profile-details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 15.625rem); align-items: start; gap: 1.25rem; }
-.profile-details > #profile-bio { margin: .85rem 0 0; overflow-wrap: anywhere; }
+.profile-details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 17.125rem); align-items: baseline; gap: 1.25rem; padding-top: .85rem; }
+.profile-details > #profile-bio { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 700px) { .profile-details { grid-template-columns: minmax(0, 1fr); } }
 .profile-favorite-card { color: #456151; }
 .profile-favorite-card h3 { margin: 0 0 .6rem; font-size: 1.15rem; font-weight: 800; }
