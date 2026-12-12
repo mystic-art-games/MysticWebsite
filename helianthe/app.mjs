@@ -993,10 +993,11 @@ function initializeCardFilters(prefix, types, render) {
   const sets = [...$('#card-form').elements.card_set.options].map(option => [option.value, option.textContent]);
   renderFilterOptions(`${prefix}-filter-set`, sets, render);
   const trigger = $(`#${prefix}-filter-trigger`);
-  initializePickerMenu(trigger, $(`#${prefix}-filter-menu`), trigger.closest('.card-filters'));
+  const table = prefix === 'card' ? $('#cards-view .card-table-shell') : null;
+  initializePickerMenu(trigger, $(`#${prefix}-filter-menu`), trigger.closest('.card-filters'), table);
 }
 
-function initializePickerMenu(trigger, menu, anchor) {
+function initializePickerMenu(trigger, menu, anchor, rightEdgeTarget = null) {
   const positionMenu = () => {
     const gap = 6;
     const viewport = document.documentElement;
@@ -1005,7 +1006,9 @@ function initializePickerMenu(trigger, menu, anchor) {
     const below = viewport.clientHeight - button.bottom;
     const above = button.top;
     const openBelow = below >= Math.min(280, above);
-    const width = Math.min(toolbar.width, 608, viewport.clientWidth - 2 * gap);
+    const targetRight = rightEdgeTarget?.getBoundingClientRect().right ?? toolbar.right;
+    const preferredWidth = rightEdgeTarget ? Math.max(toolbar.right, targetRight) - toolbar.left : Math.min(toolbar.width, 608);
+    const width = Math.min(preferredWidth, viewport.clientWidth - 2 * gap);
     menu.style.width = `${width}px`;
     menu.style.left = `${Math.max(gap, Math.min(toolbar.left, viewport.clientWidth - width - gap))}px`;
     menu.style.top = openBelow ? `${button.bottom + gap}px` : 'auto';
