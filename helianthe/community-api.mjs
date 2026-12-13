@@ -105,7 +105,7 @@ export function cardInput(form) {
   if (!CARD_TYPES.has(card_type)) throw new Error(t('Choose Entity, Event, or Patron.'));
   if ((card_type === 'Entity' || card_type === 'Patron') && !terrain) throw new Error(t`Choose a Faction for the ${card_type}.`);
   if (terrain && !TERRAINS.has(terrain)) throw new Error(t('Unknown Faction.'));
-  if (!TESTING_STATUSES.has(testing_status)) throw new Error(t('Choose New or Balanced.'));
+  if (!TESTING_STATUSES.has(testing_status)) throw new Error(t('Choose New or Ready.'));
   const onlineStatus = form.online_status;
   if (onlineStatus !== undefined && onlineStatus !== 'todo' && onlineStatus !== 'done') throw new Error(t('Choose To Do or Done.'));
   const tags = normalizeCardTags(form.tags);
@@ -261,7 +261,7 @@ export function createCommunityApi(client) {
 
     async saveCardStatus(userId, cardId, testingStatus) {
       if (!userId || !cardId) throw new Error(t('Select your own card.'));
-      if (!TESTING_STATUSES.has(testingStatus)) throw new Error(t('Choose New or Balanced.'));
+      if (!TESTING_STATUSES.has(testingStatus)) throw new Error(t('Choose New or Ready.'));
       const response = await client.from('cards').update({ testing_status: testingStatus, updated_at: new Date().toISOString() }).eq('id', cardId).select();
       const rows = result(response);
       if (!rows?.length) throw new Error(t('Only a card author or designated administrator can edit this card.'));

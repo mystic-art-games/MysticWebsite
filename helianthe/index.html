@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=card-feedback-1').catch(error => {
+    import('./app.mjs?v=ready-status-1').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -179,7 +179,7 @@
       <div class="panel-head">
         <h1>Cards</h1>
         <button id="new-card" class="action-add-save" type="button" hidden>Add New Card</button>
-        <button id="import-ready-patrons" type="button" hidden>Import Balanced Patrons</button>
+        <button id="import-ready-patrons" type="button" hidden>Import Ready Patrons</button>
         <input id="patron-import-file" type="file" accept=".json,application/json" hidden>
       </div>
       <p id="patron-import-status" role="status" hidden></p>
@@ -542,7 +542,7 @@
         <form id="card-form" novalidate>
           <div class="card-form-title-row">
             <label>Title<input name="title" required maxlength="200"></label>
-            <label>Status<select name="testing_status"><option value="draft">New</option><option value="ready">Balanced</option></select></label>
+            <label>Status<select name="testing_status"><option value="draft">New</option><option value="ready" data-translation="Ready (card status)">Ready</option></select></label>
           </div>
           <div class="card-form-classification-row">
             <label>Type

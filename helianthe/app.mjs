@@ -1,6 +1,6 @@
-import { initLanguage, t } from './i18n.mjs?v=card-feedback-1';
+import { initLanguage, t } from './i18n.mjs?v=ready-status-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
-import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=locales-1';
+import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=ready-status-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=flow-and-vestige';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=living-soil-1';
@@ -158,7 +158,7 @@ async function importReadyPatrons(rows) {
       selectCard(patronCards.find(card => card.id === state.card.id) || state.cards[0] || patronCards[0]);
     }
     if (state.deck) void renderDeckPatron(patronByName(state.deck.patron_name));
-    patronImportStatus(added.length ? t('Balanced Patrons imported. Existing shared cards were kept.') : t('The shared Patron cards already exist.'));
+    patronImportStatus(added.length ? t('Ready Patrons imported. Existing shared cards were kept.') : t('The shared Patron cards already exist.'));
   } catch (cause) {
     patronImportStatus(cause.message);
   } finally {
@@ -171,7 +171,7 @@ $('#import-ready-patrons').addEventListener('click', () => {
   try {
     void importReadyPatrons(firstBoxPatronImportRows(readLegacyPatronData(PATRON_CARD_OVERRIDES_KEY, {})));
   } catch {
-    patronImportStatus(t('Choose the JSON export from the Chrome session that has all four Balanced Patrons.'));
+    patronImportStatus(t('Choose the JSON export from the Chrome session that has all four Ready Patrons.'));
     $('#patron-import-file').click();
   }
 });
@@ -1251,7 +1251,7 @@ function matchesCardFilters(card, filters) {
 }
 
 function cardTestingStatusLabel(status) {
-  return t(status === 'ready' ? 'Balanced' : 'New');
+  return status === 'ready' ? (document.documentElement.lang === 'pl' ? t('Ready (card status)') : 'Ready') : t('New');
 }
 
 function selectCardFromList(card) {

@@ -1,4 +1,4 @@
-import { polish } from './translations-pl.mjs?v=card-feedback-1';
+import { polish } from './translations-pl.mjs?v=ready-status-1';
 
 const preferenceKey = 'helianthe-language';
 const supportedLanguages = new Set(['en', 'pl']);
@@ -32,7 +32,7 @@ export function translateMarkup(root) {
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (node.parentElement?.closest(skip)) continue;
     const source = node.data.replace(/\s+/g, ' ').trim();
-    const translated = t(source);
+    const translated = t(node.parentElement.dataset.translation || source);
     if (source !== translated) {
       // Preserve form values when an option uses its text as the implicit value.
       const option = node.parentElement.closest('option');
