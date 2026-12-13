@@ -1,4 +1,4 @@
-import { initLanguage, t } from './i18n.mjs?v=aurelia-reborn-1';
+import { initLanguage, t } from './i18n.mjs?v=card-columns-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=ready-status-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=flow-and-vestige';
@@ -3136,6 +3136,45 @@ document.addEventListener('keydown', event => {
 document.addEventListener('click', event => {
   if (!event.target.closest('.header-controls')) closeMobileMenu();
 });
+function initializeCardColumns() {
+  const table = $('#cards-view .card-table-shell');
+  const menu = $('#card-column-menu');
+  const trigger = $('#card-column-trigger');
+  const storageKey = 'helianthe-hidden-card-columns';
+  const compact = window.matchMedia('(max-width: 600px)');
+  const options = [...menu.querySelectorAll('input[type="checkbox"]')];
+  let hidden = [];
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved)) hidden = saved;
+  } catch {}
+  for (const option of options) option.checked = !hidden.includes(option.value);
+
+  function applyColumns() {
+    const tracks = ['[icons] var(--card-icons-width)', '[name] minmax(0, 1fr)'];
+    for (const option of options) {
+      const column = option.value;
+      const available = column !== 'author' || !compact.matches;
+      const visible = option.checked && available;
+      option.closest('label').hidden = !available;
+      table.classList.toggle('hide-card-column-' + column, !visible);
+      if (visible) tracks.push('[' + column + '] var(--card-' + column + '-width)');
+    }
+    table.style.setProperty('--card-columns', tracks.join(' '));
+  }
+
+  menu.addEventListener('change', () => {
+    applyColumns();
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(options.filter(option => !option.checked).map(option => option.value)));
+    } catch {}
+  });
+  compact.addEventListener('change', applyColumns);
+  initializePickerMenu(trigger, menu, trigger);
+  applyColumns();
+}
+
+initializeCardColumns();
 $('#card-search').addEventListener('input', renderCardList);
 initializeCardFilters('card', ['Entity', 'Event', 'Patron', 'Terrain', 'Others'], renderCardList);
 $('#card-clear-filters').addEventListener('click', () => {

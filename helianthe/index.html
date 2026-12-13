@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-set-column-1">
+  <link rel="stylesheet" href="./style.css?v=helianthe-card-columns-1">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=aurelia-reborn-decks-1').catch(error => {
+    import('./app.mjs?v=helianthe-card-columns-1').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -206,7 +206,16 @@
       </div>
       <p id="card-table-edit-error" class="card-field-status" role="alert" hidden></p>
       <div class="card-table-shell">
-        <div class="list-table-head card-list-head" aria-hidden="true"><span></span><span>Card name</span><span>Status</span><span>Online</span><span>Set</span><span>Author</span></div>
+        <div class="list-table-head card-list-head">
+          <button type="button" id="card-column-trigger" class="filter-trigger" popovertarget="card-column-menu" aria-controls="card-column-menu" aria-expanded="false" aria-label="Choose visible columns">▥</button>
+          <span>Card name</span><span data-card-column="status">Status</span><span data-card-column="online">Online</span><span data-card-column="set">Set</span><span data-card-column="author">Author</span>
+        </div>
+        <div id="card-column-menu" class="filter-menu author-content-menu card-column-menu" popover="auto" role="group" aria-label="Choose visible columns">
+          <label><input type="checkbox" value="status" checked> Status</label>
+          <label><input type="checkbox" value="online" checked> Online</label>
+          <label><input type="checkbox" value="set" checked> Set</label>
+          <label><input type="checkbox" value="author" checked> Author</label>
+        </div>
         <div id="card-list" class="item-list" role="list"></div>
       </div>
     </aside>

@@ -2496,3 +2496,33 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 @media (max-width: 400px) {
   .about-subtabs > button { padding-inline: .5rem; font-size: .9rem; }
 }
+
+/* Card headings and rows share a named grid so hidden columns leave no gaps. */
+#cards-view .card-table-shell {
+  --card-icons-width: 3.5rem;
+  --card-status-width: 4.65rem;
+  --card-online-width: 5.25rem;
+  --card-set-width: 8.5rem;
+  --card-author-width: minmax(6.25rem, 6.75rem);
+}
+#cards-view .card-list-head, #cards-view #card-list .card-list-item {
+  grid-template-columns: var(--card-columns, [icons] var(--card-icons-width) [name] minmax(0, 1fr) [status] var(--card-status-width) [online] var(--card-online-width) [set] var(--card-set-width) [author] var(--card-author-width));
+}
+#cards-view .card-list-head [data-card-column="status"], #cards-view #card-list .card-testing-status:not(.card-list-online-status) { grid-column: status; }
+#cards-view .card-list-head [data-card-column="online"], #cards-view #card-list .card-list-online-status { grid-column: online; }
+#cards-view .card-list-head [data-card-column="set"], #cards-view #card-list .card-list-set { grid-column: set; }
+#cards-view .card-list-head [data-card-column="author"], #cards-view #card-list .card-list-owner { grid-column: author; }
+#cards-view .hide-card-column-status :is([data-card-column="status"], #card-list .card-testing-status:not(.card-list-online-status)),
+#cards-view .hide-card-column-online :is([data-card-column="online"], #card-list .card-list-online-status),
+#cards-view .hide-card-column-set :is([data-card-column="set"], #card-list .card-list-set),
+#cards-view .hide-card-column-author :is([data-card-column="author"], #card-list .card-list-owner) { display: none; }
+#cards-view .card-list-head > span:nth-child(2), #cards-view #card-list .card-list-title { grid-column: name; grid-row: 1; }
+#card-column-trigger { grid-column: icons; grid-row: 1; justify-self: start; padding: .18rem .35rem; line-height: 1; }
+.card-column-menu.filter-menu { width: max-content; min-width: 9rem !important; padding: .45rem .7rem; }
+.card-column-menu label { display: flex; align-items: center; gap: .45rem; margin: .25rem 0; white-space: nowrap; }
+@media (max-width: 600px) {
+  #cards-view .card-table-shell { --card-online-width: 4.25rem; }
+}
+@media (max-width: 460px) {
+  #cards-view .card-table-shell { --card-icons-width: 2.55rem; --card-status-width: 4.1rem; --card-online-width: 3.6rem; --card-set-width: 7.65rem; }
+}
