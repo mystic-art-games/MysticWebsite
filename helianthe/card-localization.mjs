@@ -2,18 +2,42 @@ import { language, t } from './i18n.mjs?v=add-card-label-1';
 import { cardEffectLabel } from './terrain-labels.mjs';
 import { polishCards, polishPatronCredos, polishPatronRules, polishFriendPatronEpithets } from './card-translations-pl.mjs?v=1';
 
+let translationSourcesById = new Map();
+let translationSourcesByTitle = new Map();
+
+export function setCardTranslationSources(cards) {
+  translationSourcesById = new Map(cards.map(card => [card.id, card]));
+  translationSourcesByTitle = new Map();
+  for (const card of cards) {
+    // When two cards share a title, snapshots must resolve them by ID.
+    translationSourcesByTitle.set(card.title, translationSourcesByTitle.has(card.title) ? null : card);
+  }
+}
+
+function storedTranslationField(card, field) {
+  if (card && typeof card === 'object' && Object.hasOwn(card, field)) return card[field];
+  const id = card?.card_id || card?.id;
+  const source = id ? translationSourcesById.get(id) : translationSourcesByTitle.get(typeof card === 'string' ? card : card?.title);
+  return source?.[field];
+}
+
 const normalizeEffect = value => cardEffectLabel(value).replace(/\s+/g, ' ').trim();
 const polishByTitle = new Map(polishCards.map(([title, name, effect, translatedEffect]) =>
   [title, { name, effect: normalizeEffect(effect), translatedEffect }]));
 
-export function localizedCardTitle(card) {
+export function polishCardTitle(card) {
   const title = typeof card === 'string' ? card : card?.title;
-  if (language !== 'pl' || !title) return title || '';
-  const translated = card?.polish_name?.trim() || polishByTitle.get(title)?.name;
+  if (!title) return '';
+  const translated = storedTranslationField(card, 'polish_name')?.trim() || polishByTitle.get(title)?.name;
   if (translated) return translated;
   const [, name, epithet] = /^(.+?), (.+)$/.exec(title) || [];
   if (name && Object.hasOwn(polishFriendPatronEpithets, epithet)) return name + ', ' + polishFriendPatronEpithets[epithet];
-  return title.replace(/^New Card(?= \d+$|$)/, 'Nowa karta');
+  return /^New Card(?: \d+)?$/.test(title) ? title.replace('New Card', 'Nowa karta') : '';
+}
+
+export function localizedCardTitle(card) {
+  const title = (typeof card === 'string' ? card : card?.title) || '';
+  return language === 'pl' ? polishCardTitle(card) || title : title;
 }
 
 export function matchesCardTitle(card, query) {
@@ -37,11 +61,21 @@ function localizePatronParagraph(paragraph) {
   return translated === text ? paragraph : patronLabels[label] + ': ' + translated;
 }
 
-export function localizedCardEffect(card) {
+export function polishCardEffect(card) {
   const original = cardEffectLabel(card?.effect);
-  if (language !== 'pl' || !original.trim()) return original;
-  if (card.card_type === 'Patron') return original.split(/(\r?\n\s*\r?\n)/).map(localizePatronParagraph).join('');
+  const manual = storedTranslationField(card, 'polish_effect')?.trim();
+  const manualSource = storedTranslationField(card, 'polish_effect_source');
+  if (manual && typeof manualSource === 'string' && normalizeEffect(manualSource) === normalizeEffect(original)) return manual;
+  if (!original.trim()) return '';
+  if (card.card_type === 'Patron') {
+    const translated = original.split(/(\r?\n\s*\r?\n)/).map(localizePatronParagraph).join('');
+    return translated !== original ? translated : '';
+  }
   const translation = polishByTitle.get(card.title);
   // A changed source effect must keep its current wording until it is translated.
-  return translation?.effect === normalizeEffect(original) ? translation.translatedEffect || original : original;
+  return translation?.effect === normalizeEffect(original) ? translation.translatedEffect || '' : '';
+}
+
+export function localizedCardEffect(card) {
+  return (language === 'pl' && polishCardEffect(card)) || cardEffectLabel(card?.effect);
 }

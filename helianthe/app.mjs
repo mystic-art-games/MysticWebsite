@@ -1,13 +1,13 @@
 import { initLanguage, t } from './i18n.mjs?v=add-card-label-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
-import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=ready-status-1';
-import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=localized-cards-1';
+import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=polish-card-fields-1';
+import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=polish-card-fields-1';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
-import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=living-soil-1';
+import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=polish-card-fields-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=locales-1';
-import { localizedCardTitle, matchesCardTitle } from './card-localization.mjs';
+import { localizedCardTitle, matchesCardTitle, polishCardTitle, polishCardEffect, setCardTranslationSources } from './card-localization.mjs?v=polish-card-fields-1';
 import { terrainLabel, cardEffectLabel } from './terrain-labels.mjs';
-import { createPlayView } from './play.mjs?v=localized-cards-1';
+import { createPlayView } from './play.mjs?v=polish-card-fields-1';
 
 initLanguage(document.querySelector('#site-language'));
 for (const label of document.querySelectorAll('[data-card-title]')) {
@@ -1819,6 +1819,18 @@ function renderPreview() {
 let editCardRenderSerial = 0;
 let editCardArtworkUrl = '';
 
+const editedPolishFields = new Set();
+
+function polishTranslationPatch(fields) {
+  const patch = {};
+  if (editedPolishFields.has('polish_name')) patch.polish_name = fields.polish_name.value.trim();
+  if (editedPolishFields.has('polish_effect')) {
+    patch.polish_effect = fields.polish_effect.value.trim() || null;
+    patch.polish_effect_source = patch.polish_effect === null ? null : fields.effect.value.trim();
+  }
+  return patch;
+}
+
 function renderEditCardPreview() {
   const form = $('#card-form');
   const fields = form.elements;
@@ -1837,6 +1849,10 @@ function renderEditCardPreview() {
     card_set: fields.card_set.value,
     collector_number: state.card?.collector_number,
     effect: fields.effect.value,
+    polish_name: state.card?.polish_name,
+    polish_effect: state.card?.polish_effect,
+    polish_effect_source: state.card?.polish_effect_source,
+    ...polishTranslationPatch(fields),
     author: state.cardAuthorEdited
       ? authorNames(selectedAuthorIds($('#card-author-options'))).join(', ')
       : cardAuthorText(state.card),
@@ -1909,6 +1925,9 @@ function openCardEditor(card = state.card) {
   const form = $('#card-form');
   form.reset();
   form.elements.title.value = card.title;
+  editedPolishFields.clear();
+  form.elements.polish_name.value = polishCardTitle(card);
+  form.elements.polish_effect.value = card.polish_effect || polishCardEffect(card);
   form.elements.card_type.value = card.card_type;
   form.elements.card_type.disabled = Boolean(card.patron);
   form.elements.terrain.value = card.terrain || '';
@@ -2679,6 +2698,7 @@ async function reloadCollections() {
   state.cards = resolveLegacyCardAuthors(state.cards, state.profiles).map(card => (
     card.card_type === 'Patron' ? { ...card, title: patronDisplayName(card.title) } : card
   ));
+  setCardTranslationSources([...state.cards, ...patronCards]);
   refreshDeckPatronOptions();
   const savedPatrons = savedDeckPatrons();
   const missingOwnPatrons = state.decks.filter(deck => !deck.patron_name && deck.owner_id === state.user?.id);
@@ -2737,6 +2757,7 @@ function publishSavedCard(card) {
     state.cards = state.cards.map(item => item.id === card.id ? { ...item, ...card } : item);
     state.cards = resolveLegacyCardAuthors(state.cards, state.profiles);
   }
+  setCardTranslationSources([...state.cards, ...patronCards]);
   refreshDeckPatronOptions();
   refreshCardAuthorFilter();
   renderCardList();
@@ -3343,6 +3364,7 @@ cardEditorDialog.addEventListener('cancel', event => {
 });
 $('#close-deck-card-preview').addEventListener('click', closeDeckCardPreview);
 $('#card-form').addEventListener('input', event => {
+  if (['polish_name', 'polish_effect'].includes(event.target.name)) editedPolishFields.add(event.target.name);
   if (event.target.name === 'card_type') syncTerrain();
   if (event.target.name === 'terrain') syncCardTypeIcons();
   if (event.target.name === 'card-tag') renderSelectedCardTags();
@@ -3495,6 +3517,10 @@ async function saveCardForm() {
   try {
     const values = Object.fromEntries(submitted);
     delete values['card-tag'];
+    delete values.polish_name;
+    delete values.polish_effect;
+    const translations = polishTranslationPatch(form.elements);
+    Object.assign(values, translations);
     values.card_type = form.elements.card_type.value;
     values.collector_number = editingCard.collector_number;
     values.tags = normalizeCardTags(submitted.getAll('card-tag'));
@@ -3513,6 +3539,7 @@ async function saveCardForm() {
       const { title, terrain, effect, testing_status, online_status, tags, author_ids, author, card_set, collector_number } = values;
       card = await saveSharedPatron(patronId, {
         title, terrain, effect, testing_status, tags, author_ids, author, rules_revision: PATRON_RULES_REVISION,
+        ...translations,
         ...(online_status === undefined ? {} : { online_status }),
         ...((card_set || collector_number || editingCard.card_set || editingCard.collector_number) ? {
           card_set: card_set || null, collector_number: collector_number || null,

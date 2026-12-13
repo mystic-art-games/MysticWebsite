@@ -115,6 +115,11 @@ export function cardInput(form) {
     card_set: form.card_set || null,
     collector_number: form.collector_number || null,
     effect: text(form.effect, 6000),
+    ...(form.polish_name === undefined ? {} : { polish_name: text(form.polish_name, 200) }),
+    ...(form.polish_effect === undefined ? {} : {
+      polish_effect: text(form.polish_effect, 6000) || null,
+      polish_effect_source: form.polish_effect ? text(form.polish_effect_source, 6000) : null,
+    }),
     author: text(form.author, 500),
     author_ids: Array.isArray(form.author_ids) ? form.author_ids : [],
   };
@@ -199,8 +204,8 @@ export function createCommunityApi(client) {
     },
 
     async listCards() {
-      const columns = ['id', 'owner_id', 'source_path', 'title', 'polish_name', 'card_type', 'terrain', 'effect', 'author', 'author_ids', 'artwork_id', 'legacy_image_ref', 'testing_status', 'online_status', 'tags', 'card_set', 'collector_number', 'updated_at'];
-      for (let attempt = 0; attempt < 6; attempt++) {
+      const columns = ['id', 'owner_id', 'source_path', 'title', 'polish_name', 'polish_effect', 'polish_effect_source', 'card_type', 'terrain', 'effect', 'author', 'author_ids', 'artwork_id', 'legacy_image_ref', 'testing_status', 'online_status', 'tags', 'card_set', 'collector_number', 'updated_at'];
+      for (;;) {
         const response = await client.from('cards').select(columns.join(',')).order('title', { ascending: true });
         if (!response.error) return result(response).map(card => normalizeCardTerrain({
           tags: columns.includes('tags') ? card.tags : seedTagsForCard(card.title),
@@ -208,11 +213,10 @@ export function createCommunityApi(client) {
           legacy_author_ids: !columns.includes('author_ids'),
           legacy_tags: !columns.includes('tags'),
         }));
-        const missing = ['tags', 'testing_status', 'online_status', 'author_ids', 'card_set', 'collector_number'].find(column => columns.includes(column) && new RegExp(`\\b${column}\\b`, 'i').test(response.error.message || ''));
+        const missing = ['tags', 'testing_status', 'online_status', 'author_ids', 'card_set', 'collector_number', 'polish_effect', 'polish_effect_source'].find(column => columns.includes(column) && new RegExp(`\\b${column}\\b`, 'i').test(response.error.message || ''));
         if (!missing) throw new Error(response.error.message || t('Could not load cards.'));
         columns.splice(columns.indexOf(missing), 1);
       }
-      throw new Error(t('Could not load cards.'));
     },
 
     async listPatronOverrides() {

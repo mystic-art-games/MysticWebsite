@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-localized-cards-1').catch(error => {
+    import('./app.mjs?v=helianthe-polish-card-fields-1').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -553,6 +553,7 @@
             <label>Title<input name="title" required maxlength="200"></label>
             <label>Status<select name="testing_status"><option value="draft">New</option><option value="ready" data-translation="Ready (card status)">Ready</option></select></label>
           </div>
+          <label><span translate="no">Polish Title</span><input name="polish_name" lang="pl" maxlength="200"></label>
           <div class="card-form-classification-row">
             <label>Type
               <select name="card_type">
@@ -577,6 +578,7 @@
           </div>
           <p id="card-online-status-note" class="form-hint" hidden>Apply the database migration for the Online field to edit this field.</p>
           <label>Effect<textarea name="effect" rows="4" maxlength="6000"></textarea></label>
+          <label><span translate="no">Polish Effect</span><textarea name="polish_effect" lang="pl" rows="4" maxlength="6000"></textarea></label>
           <div class="card-field-pickers">
             <button id="card-tag-picker-trigger" class="filter-trigger" type="button" popovertarget="card-tag-picker-menu" aria-controls="card-tag-picker-menu" aria-expanded="false">Tags</button>
             <button id="card-author-picker-trigger" class="filter-trigger" type="button" popovertarget="card-author-picker-menu" aria-controls="card-author-picker-menu" aria-expanded="false">Authors</button>

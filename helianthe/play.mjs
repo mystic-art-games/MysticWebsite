@@ -1,12 +1,12 @@
 import { t, translateMarkup } from './i18n.mjs?v=1';
-import { localizedCardTitle } from './card-localization.mjs';
+import { localizedCardTitle } from './card-localization.mjs?v=polish-card-fields-1';
 import { normalizedPlayEffect, terrainLabel, cardEffectLabel } from './terrain-labels.mjs';
-import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=localized-cards-1';
+import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=polish-card-fields-1';
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=locales-1';
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
-import { patronDisplayName } from './patrons.mjs?v=living-soil-1';
-import { showArtworkSpinner } from './card-renderer.mjs?v=localized-cards-1';
+import { patronDisplayName } from './patrons.mjs?v=polish-card-fields-1';
+import { showArtworkSpinner } from './card-renderer.mjs?v=polish-card-fields-1';
 
 const terrainFullArtUrl = terrain => new URL(`./assets/Terrain_${terrain}_Full_Art.png`, import.meta.url).href;
 const defaultTableName = hostName => `${Array.from(String(hostName ?? '').trim() || 'Player').slice(0, 52).join("")}'s Table`;

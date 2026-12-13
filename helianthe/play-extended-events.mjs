@@ -1,6 +1,6 @@
 import { t } from './i18n.mjs?v=1';
 import { canEntangle, flowGroup, nodesShareSide as adjacent } from './play-flow-network.mjs';
-import { localizedCardTitle } from './card-localization.mjs';
+import { localizedCardTitle } from './card-localization.mjs?v=polish-card-fields-1';
 import { terrainLabel } from './terrain-labels.mjs';
 import { entityEffectsSuppressed, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=locales-1';
