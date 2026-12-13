@@ -2229,6 +2229,7 @@ body.dark-mode #card-field-modal .card-field-dialog {
 .faction-card > p:first-of-type { align-self: start; }
 .faction-card h3 { border-top: 1px solid rgba(78, 112, 90, .22); padding-top: .75rem; }
 .faction-traits { margin: .5rem 0 .85rem; padding-left: 1.25rem; color: #405b4d; line-height: 1.5; }
+body.dark-mode .faction-traits { color: inherit; }
 .faction-traits li + li { margin-top: .35rem; }
 .faction-terrain { color: #87612b; font-size: .76rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .faction-card .faction-note { margin-top: 1rem; font-size: .85rem; font-style: italic; }
