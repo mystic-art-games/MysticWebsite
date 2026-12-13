@@ -60,6 +60,7 @@ const defaultPatronCards = PATRONS.map(patron => ({
   patron,
 }));
 let patronSyncVersion = 0;
+let cardWriteVersion = 0;
 let sharedPatronOverrides = null;
 let patronCards = defaultPatronCards;
 const terrainCards = ['Radiance', 'Verdant', 'Flow', 'Symbiosis'].map(terrain => ({
@@ -1326,13 +1327,8 @@ async function saveCardTableField(card, select, field) {
         card_set: api.saveCardSet,
       }[field];
       saved = await save(state.user.id, card.id, value);
-      state.cards = state.cards.map(item => item.id === saved.id ? { ...item, ...saved } : item);
-      play.refreshCollections();
     }
-    if (state.card?.id === saved.id) {
-      state.card = { ...state.card, ...saved };
-      renderPreview();
-    }
+    publishSavedCard(saved);
     status(t('Card saved.'));
   } catch (cause) {
     const message = cause.message || 'Card could not be saved.';
@@ -2663,8 +2659,10 @@ function selectProfile(profile) {
 
 async function reloadCollections() {
   const patronVersion = ++patronSyncVersion;
+  const cardVersion = cardWriteVersion;
   const [cards, decks, profiles, patronRows] = await Promise.all([api.listCards(), api.listDecks(), api.listProfiles(), api.listPatronOverrides()]);
-  [state.cards, state.decks, state.profiles] = [cards, decks, profiles];
+  [state.decks, state.profiles] = [decks, profiles];
+  if (cardVersion === cardWriteVersion) state.cards = cards;
   if (patronVersion === patronSyncVersion) {
     sharedPatronOverrides = patronRows && new Map(patronRows.map(row => [row.patron_id, row]));
     refreshPatronCards();
@@ -2714,21 +2712,38 @@ function refreshCardNameDisplays() {
   if (state.deck) renderDeckHeader();
 }
 
+function syncCardPreviews(id) {
+  const currentCard = cardId => [...state.cards, ...patronCards, ...terrainCards].find(card => card.id === cardId);
+  const matches = card => card && (!id || card.id === id);
+  if (matches(state.card) && !$('#card-field-modal').open) {
+    selectCard(currentCard(state.card.id) || state.cards[0] || patronCards[0]);
+  }
+  if (matches(state.deckPreviewCard)) void showDeckCardPreview(currentCard(state.deckPreviewCard.id) ?? null);
+  if (state.deck) void renderDeckPatron(patronByName(state.deck.patron_name));
+  refreshCardNameDisplays();
+}
+
+function publishSavedCard(card) {
+  if (!card.patron && !card.fullArtTerrain) {
+    cardWriteVersion++;
+    state.cards = state.cards.map(item => item.id === card.id ? { ...item, ...card } : item);
+    state.cards = resolveLegacyCardAuthors(state.cards, state.profiles);
+  }
+  refreshDeckPatronOptions();
+  refreshCardAuthorFilter();
+  renderCardList();
+  renderDeckCards();
+  if (state.profile?.favorite_card_id === card.id) renderProfileFavoriteCard(state.profile);
+  play.refreshCollections();
+  syncCardPreviews(card.id);
+}
+
 function startRealtimeSync() {
   if (state.realtimeChannel) return;
   const refreshCards = async () => {
-    const selectedId = state.card?.id;
     try {
       await reloadCollections();
-      if (selectedId && !$('#card-field-modal').open) selectCard([...state.cards, ...patronCards, ...terrainCards].find(card => card.id === selectedId) || state.cards[0] || patronCards[0]);
-      else renderCardList();
-      refreshCardNameDisplays();
-      if (state.deck) {
-        const previewId = state.deckPreviewCard?.id;
-        const updatedPreview = state.cards.find(card => card.id === previewId);
-        if (previewId && updatedPreview?.title !== state.deckPreviewCard.title) void showDeckCardPreview(updatedPreview ?? null);
-        void renderDeckPatron(patronByName(state.deck.patron_name));
-      }
+      syncCardPreviews();
     } catch (cause) { status(cause.message, true); }
   };
   const refreshProfiles = async () => {
@@ -3418,32 +3433,22 @@ async function saveCardForm() {
       }
       persistedCard = card;
       artworkUrlCache.set(artwork.id, URL.createObjectURL(file));
-      if (previousArtworkId && previousArtworkId !== artwork.id) {
-        try { await api.deleteArtwork(previousArtworkId); }
-        catch (cause) { cleanupWarning = cause.message; console.error('Old artwork cleanup failed', cause); }
-      }
+
     }
     if (card.title !== editingCard.title && $('#card-search').value === editingCard.title) {
       $('#card-search').value = card.title;
     }
-    if (!editingCard.patron) await reloadCollections();
-    else {
-      renderDeckList();
-      if (state.profile) renderProfileFavoriteCard(state.profile);
-    }
     closeCardField();
-    const savedCard = state.cards.find(item => item.id === card.id) || patronCards.find(item => item.id === card.id) || card;
-    selectCard(savedCard);
-    refreshCardNameDisplays();
-    if (state.deckPreviewCard?.id === card.id) await showDeckCardPreview(savedCard);
-    if (card.patron && patronByName(state.deck?.patron_name)?.name === card.patron.name) await renderDeckPatron(card.patron);
-    renderCardList();
+    publishSavedCard(card);
     scrollToCardRow(card.id);
+    if (file && !editingCard.patron && previousArtworkId && previousArtworkId !== card.artwork_id) {
+      try { await api.deleteArtwork(previousArtworkId); }
+      catch (cause) { cleanupWarning = cause.message; console.error('Old artwork cleanup failed', cause); }
+    }
     status(cleanupWarning ? t`Card saved. ${cleanupWarning}` : t('Card saved.'), Boolean(cleanupWarning));
   } catch (cause) {
     if (persistedCard) {
-      await reloadCollections().catch(console.error);
-      state.card = persistedCard;
+      publishSavedCard(persistedCard);
     }
     status(cause.message, true);
     modalStatus.textContent = cause.message || t('Card could not be saved. Try again.');
