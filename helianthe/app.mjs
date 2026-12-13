@@ -1067,7 +1067,10 @@ function renderFilterOptions(groupId, entries, render, { single = false, iconKin
     option.type = 'button';
     option.dataset.value = value;
     setCardFilterState(option, selected.get(value) ?? 'false');
-    if (iconKind && value !== 'Others') {
+    if (iconKind === 'set') {
+      const icon = cardTableSetIcon(value);
+      if (icon) option.prepend(icon);
+    } else if (iconKind && value !== 'Others') {
       const icon = document.createElement('span');
       const terrain = terrainClass(value === 'none' ? '' : value);
       icon.className = iconKind === 'type'
@@ -1088,7 +1091,7 @@ function initializeCardFilters(prefix, types, render) {
     .map(terrain => [terrain, terrain === 'none' ? 'Nomads' : terrain]), render, { iconKind: 'terrain' });
   renderFilterOptions(`${prefix}-filter-status`, ['draft', 'ready'].map(status => [status, cardTestingStatusLabel(status)]), render, { single: true });
   const sets = [...$('#card-form').elements.card_set.options].map(option => [option.value, option.textContent]);
-  renderFilterOptions(`${prefix}-filter-set`, sets, render);
+  renderFilterOptions(`${prefix}-filter-set`, sets, render, { iconKind: 'set' });
   const trigger = $(`#${prefix}-filter-trigger`);
   const table = prefix === 'card' ? $('#cards-view .card-table-shell') : null;
   initializePickerMenu(trigger, $(`#${prefix}-filter-menu`), trigger.closest('.card-filters'), table);
@@ -1175,6 +1178,10 @@ function renderActiveCardFilters(prefix, render, query = '') {
       const next = summary.children[index] || summary.lastElementChild || $(`#${prefix}-filter-trigger`);
       next.focus();
     });
+    if (group.endsWith('-filter-set')) {
+      const icon = cardTableSetIcon(value);
+      if (icon) chip.prepend(icon);
+    }
     if (excluded) {
       const icon = document.createElement('span');
       icon.className = 'filter-exclusion-icon';
