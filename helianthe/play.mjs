@@ -1,8 +1,9 @@
-import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=22';
-import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=13';
+import { normalizedPlayEffect, terrainLabel, cardEffectLabel } from './terrain-labels.mjs';
+import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=flow-and-vestige';
+import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=flow-and-vestige';
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
-import { patronDisplayName } from './patrons.mjs?v=faction-visions-5';
+import { patronDisplayName } from './patrons.mjs?v=flow-and-vestige';
 import { showArtworkSpinner } from './card-renderer.mjs?v=faction-outline-2';
 
 const terrainFullArtUrl = terrain => new URL(`./assets/Terrain_${terrain}_Full_Art.png`, import.meta.url).href;
@@ -373,7 +374,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     'Spark of Invention': [['recall any event from archive to your hand.', 'recall_event', '']],
     'Grid Reconfiguration': [["transform terrain to different type if there's no entity.", 'reconfigure', 'unoccupied Terrain']],
     'Greenway Advance': [['create verdant terrain on a legal blank node. then create verdant terrain on a legal blank node adjacent to it.', 'greenway', 'empty space adjacent to Terrain']],
-    'Greenway Accord': [['choose one connected group of symbiosis fields. remove crisis from one field in that group. if the group contains at least 3 fields, draw 1 card.', 'accord', 'Symbiosis Terrain']],
+    'Greenway Accord': [['choose one connected group of symbiosis terrain. remove crisis from one node in that group. if the group contains at least 3 nodes, draw 1 card.', 'accord', 'Vestige Terrain']],
     'Tangle': [['choose a node with 2 adjacent verdant terrains. remove all counters from that node, then dissolve the terrain and the entity on that node.', 'tangle', 'Node next to at least two Verdant Terrain cards']],
     'Fertile Rain': [['dissolve entity from verdant terrain to fertilize 2 on adjacent nodes.', 'fertile_rain', 'Verdant Terrain with an Entity']],
     'Seed Caravan': [['create verdant terrain on a legal blank node adjacent to a verdant node. draw 2 cards, then discard 1 card.', 'seed_caravan', 'empty space adjacent to Verdant Terrain']],
@@ -390,7 +391,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   };
   function eventSupport(card) {
     if (card?.card_type === 'Event' && !String(card.effect || '').trim()) return ['', 'none', ''];
-    const effect = String(card?.effect || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const effect = normalizedPlayEffect(card?.effect);
     const rule = eventEffects[card?.title];
     if (rule?.[0] === effect) return rule;
     return printedEventEffects[card?.title]?.find(([text]) => text === effect)
@@ -732,7 +733,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     return override ? terrainTypes.find(type => type.toLowerCase() === override[1]) : card?.terrain;
   }
   function dreamwellCreatesTerrain(card) {
-    const effect = String(card?.effect || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const effect = normalizedPlayEffect(card?.effect);
     return card?.title === 'Dreamwell Courtyard' && ['Verdant', 'Evergreen'].includes(card.terrain)
       && /^create verdant terrain, then (?:place|put) this entity there\.$/.test(effect);
   }
@@ -765,7 +766,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     return allowed ? 'place' : null;
   }
   function beginningEffectKind(card) {
-    const effect = String(card?.effect || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const effect = normalizedPlayEffect(card?.effect);
     if (['March of Mushrooms', 'Marsh of Mushrooms', 'March of Mashrooms', 'March of Marshrooms', 'Marsh of Mashrooms', 'Marsh of Marshrooms'].includes(card?.title)
       && /^at the (?:beginning|begining|beginnig) of your turn, you may move this entity to (?:an |any )?adjacent empty (?:symbiosis )?terrain\. then,? (?:you may )?entangle (?:the )?terrain under this entity(?:, even if it did not move)?\.?$/.test(effect)) return 'march_of_marshrooms';
     if (card?.title === 'Efficient Grid'
@@ -781,13 +782,13 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (card?.title === 'Bramble Briar'
       && effect === "at the beginning of the verdant patron's turn, dissolve two empty verdant terrains to recall any event from the archive to your hand. if you can't, dissolve this entity.") return 'bramble_briar';
     if (card?.title === 'Garden of Shared Roots'
-      && effect === 'when placed, create any terrain on adjacent empty node. at the beginning of your turn, draw 1 card if terrain under this entity is entangled.') return 'garden_shared_roots';
+      && effect === 'when placed, you may create any terrain on an adjacent blank node. at the beginning of your turn, draw 1 card if the terrain under this entity is entangled.') return 'garden_shared_roots';
     if (card?.title === 'Mirrorpool Shrine'
       && effect === 'at the beginning of your turn, draw 1 card for each adjacent flow entity on a flow terrain.') return 'mirrorpool_shrine';
     return null;
   }
   function beginningEffectAvailable(card) {
-    const effect = String(card?.effect || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const effect = normalizedPlayEffect(card?.effect);
     const patron = room.turn_player_id === room.host_id ? room.host_patron_name : room.guest_patron_name;
     if (beginningEffectKind(card) === 'efficient_grid') return getPatronFactionIcon(patron).faction === 'Brightworks';
     if (!/^at the beginning of (?:the )?verdant patron's turn/.test(effect)) return true;
@@ -870,7 +871,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         continue;
       }
       if (kind === 'march_of_marshrooms') {
-        const symbiosisOnly = /adjacent\s+empty\s+symbiosis\s+terrain/i.test(effect.card.effect);
+        const symbiosisOnly = /adjacent\s+empty\s+symbiosis\s+terrain/.test(normalizedPlayEffect(effect.card.effect));
         const options = eventNeighbors(source).filter(key => isEmptyTerrain(projectedBoard[key])
           && (!symbiosisOnly || terrain.get(key) === 'Symbiosis'));
         const selected = beginningTargets.get(source);
@@ -881,9 +882,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         const choices = eventNeighbors(destination).filter(key => {
           const otherType = terrain.get(key);
           if (links.get(destination)?.has(key) || links.get(key)?.has(destination)) return false;
-          return destinationType === 'Symbiosis'
-            ? ['Flow', 'Radiance', 'Verdant'].includes(otherType)
-            : ['Flow', 'Radiance', 'Verdant'].includes(destinationType) && otherType === 'Symbiosis';
+          return Boolean(destinationType && otherType && (destinationType === 'Flow') !== (otherType === 'Flow'));
         }).map(key => ({ value: key, label: formatNodeCoordinates(key) }));
         const entangleUnavailable = 'No adjacent Terrain is available for a new Entanglement.';
         plan.set(source, { options, target, choices, choice, valid: true, symbiosisOnly, entangleUnavailable,
@@ -1712,7 +1711,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       const { options, target, choices, choice, terrainOptions, eventOptions, fallback, targets, eventId, draws, loading, symbiosisOnly, entangleUnavailable } = plan.get(source) || {};
       const canStay = effect.kind === 'march_of_marshrooms';
       const targetPrompt = {
-        march_of_marshrooms: symbiosisOnly ? 'Choose an adjacent empty Symbiosis Terrain' : 'Choose an adjacent empty Terrain',
+        march_of_marshrooms: symbiosisOnly ? 'Choose an adjacent empty Vestige Terrain' : 'Choose an adjacent empty Terrain',
         efficient_grid: 'Choose a Radiance Terrain',
         solar_converter: 'Choose an adjacent Terrain',
       }[effect.kind] || 'Choose an adjacent empty Node';
@@ -1774,7 +1773,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
           controls.append(recall);
         }
       } else if (canStay && !options.length) {
-        const terrain = symbiosisOnly ? 'Symbiosis Terrain' : 'Terrain';
+        const terrain = symbiosisOnly ? 'Vestige Terrain' : 'Terrain';
         controls.append(beginningControl('target', `Staying here. No adjacent ${terrain} is free of Entities.`,
           { symbol: 'move', unavailable: true }));
       } else if (!own) {
@@ -2413,7 +2412,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (error.message?.includes('You already have an open table.') || error.message?.includes('Close an existing room before creating another one.')) {
       return 'You already have an open table. Close it before creating another.';
     }
-    return (error.message || 'The table could not be updated. Try again.')
+    return cardEffectLabel(error.message || 'The table could not be updated. Try again.')
       .replace(/\bRooms\b/g, 'Tables').replace(/\bRoom\b/g, 'Table')
       .replace(/\brooms\b/g, 'tables').replace(/\broom\b/g, 'table');
   }
@@ -3706,7 +3705,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       const node = room.board?.[key];
       if (rule[1] === 'reconfigure') {
         const options = terrainTypes.filter(type => type !== node?.terrain)
-          .map(type => ({ label: type, value: { terrain: type } }));
+          .map(type => ({ label: terrainLabel(type), value: { terrain: type } }));
         const choice = await chooseTableEffect('Choose the replacement Terrain', options);
         if (choice !== undefined) return evokeEvent(card, handIndex, targetX, targetY, choice);
         return;
@@ -3874,12 +3873,12 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       'Radiant Lock': 'put a shield counter on terrain under this entity.',
       'River Pact Crossing': 'this entity can be evoked only on a non-flow terrain. both patrons draw 1 card. when shaped, draw 1 card.',
     };
-    const normalizedEffect = String(card.effect || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const normalizedEffect = normalizedPlayEffect(card.effect);
     const knownEntryEffect = !suppressed && entryEffects[card.title] === normalizedEffect;
-    const hasOngoingEffect = suppressed || passiveEntityKind(card) || beginningEffectKind(card) || (card.title === 'Depthcloak' && entityEffectKind(card, 'shape') === 'unprotect')
-      || (card.title === "Nautilus's Thought" && normalizedEffect === 'while this entity is on flow terrain, it counts as 2 toward your patron’s victory goal.');
+    const hasOngoingEffect = suppressed || passiveEntityKind(card) || beginningEffectKind(card) || (card.title === 'Depthcloak' && entityEffectKind(card, 'shape') === 'protect_any')
+      || (card.title === "Nautilus's Thought" && normalizedEffect === 'while this entity is on symbiosis terrain, it counts as 2 symbiosis entities toward your dreamwardens vision.');
     const kupalaNight = !suppressed && action === 'place' && card.title === 'Kupala Night'
-      && normalizedEffect === 'draw cards equal to the amount of your entanglements.';
+      && normalizedEffect === 'when placed, draw 1 card for each entanglement with flow terrain you own.';
     const previousHandCount = gameState.hand.length;
     const horizon = [...(gameState.horizon || [])];
     if (placesEntity && !stagesPlacement) arrivingEntityKey = source;
@@ -3954,16 +3953,16 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
           : `${card.title} placed at ${placementCoordinates}. No adjacent empty Terrain was available to transform.`
         : null;
       if (expected === epoch && room?.id === roomId) eventNotice(reclamationNotice || (result?.action === 'create_place'
-        ? `${result?.title || card.title} created ${result?.terrain || card.terrain} Terrain and landed on it at ${placementCoordinates}.`
+        ? `${result?.title || card.title} created ${terrainLabel(result?.terrain || card.terrain)} Terrain and landed on it at ${placementCoordinates}.`
         : result?.action === 'shape'
           ? knownEntryEffect && card.title === 'River Pact Crossing'
-            ? `${result?.title || card.title} shaped ${result?.terrain || entityShapeTerrain(card)} Terrain · drew ${entityDrawn} card${entityDrawn === 1 ? '' : 's'}.`
-            : `${result?.title || card.title} shaped ${result?.terrain || entityShapeTerrain(card)} Terrain.${effectKind ? ' Shape effect resolved.' : /\bwhen shaped\b/i.test(normalizedEffect) ? ' This Shape effect is not automated yet.' : ''}`
+            ? `${result?.title || card.title} shaped ${terrainLabel(result?.terrain || entityShapeTerrain(card))} Terrain · drew ${entityDrawn} card${entityDrawn === 1 ? '' : 's'}.`
+            : `${result?.title || card.title} shaped ${terrainLabel(result?.terrain || entityShapeTerrain(card))} Terrain.${effectKind ? ' Shape effect resolved.' : /\bwhen shaped\b/i.test(normalizedEffect) ? ' This Shape effect is not automated yet.' : ''}`
           : kupalaNight
             ? `${result?.title || card.title} placed at ${placementCoordinates} · drew ${entityDrawn} card${entityDrawn === 1 ? '' : 's'} for Entanglements.`
             : knownEntryEffect || effectKind
               ? `${result?.title || card.title} placed at ${placementCoordinates} · effect resolved${entityDrawn ? ` · drew ${entityDrawn}` : ''}.`
-              : `${result?.title || card.title} placed on ${result?.terrain || room.board?.[source]?.terrain} Terrain at ${placementCoordinates}.${normalizedEffect && !hasOngoingEffect ? ' Card-specific effects are not automated yet.' : ''}`), true);
+              : `${result?.title || card.title} placed on ${terrainLabel(result?.terrain || room.board?.[source]?.terrain)} Terrain at ${placementCoordinates}.${normalizedEffect && !hasOngoingEffect ? ' Card-specific effects are not automated yet.' : ''}`), true);
     } catch (error) {
       if (expected === epoch && room?.id === roomId) {
         await refreshRoom().catch(() => {});
@@ -4632,7 +4631,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         token.alt = '';
         cell.append(token);
       }
-      cell.setAttribute('aria-label', node?.terrain ? `${node.terrain} Terrain at row ${row + 1}, column ${column + 1}${node.entity ? `, ${node.entity.title || 'Entity'} placed here` : ''}, ${node.lumens || 0} Lumens${node.protected ? ', Protected' : ''}${node.crisis ? ', Crisis' : ''}${node.entanglements?.length ? `, ${node.entanglements.length} Entanglement${node.entanglements.length === 1 ? '' : 's'}` : ''}`
+      cell.setAttribute('aria-label', node?.terrain ? `${terrainLabel(node.terrain)} Terrain at row ${row + 1}, column ${column + 1}${node.entity ? `, ${node.entity.title || 'Entity'} placed here` : ''}, ${node.lumens || 0} Lumens${node.protected ? ', Protected' : ''}${node.crisis ? ', Crisis' : ''}${node.entanglements?.length ? `, ${node.entanglements.length} Entanglement${node.entanglements.length === 1 ? '' : 's'}` : ''}`
         : node?.fertilize ? `${node.fertilize.owner_id === userId ? 'Your' : "Opponent's"} Fertilize marker on empty space at row ${row + 1}, column ${column + 1}`
           : `${isCenter ? 'Center empty space' : 'Empty space'} at row ${row + 1}, column ${column + 1}`);
       cell.addEventListener('click', event => {

@@ -1,10 +1,11 @@
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
-import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-table-edit-1';
-import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=faction-outline-2';
+import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=flow-and-vestige';
+import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=flow-and-vestige';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
-import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=card-status-labels-1';
-import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=tags-3';
-import { createPlayView } from './play.mjs?v=play-322';
+import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=flow-and-vestige';
+import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=flow-and-vestige';
+import { terrainLabel, cardEffectLabel } from './terrain-labels.mjs';
+import { createPlayView } from './play.mjs?v=flow-and-vestige';
 
 const clickSound = new Audio(new URL('./assets/Click.mp3', import.meta.url));
 clickSound.volume = 0.22;
@@ -42,7 +43,7 @@ const AVATAR_UPLOAD_LIMIT = 80 * 1024;
 const DECK_PATRONS_KEY = 'helianthe-deck-patrons';
 const PATRON_CARD_OVERRIDES_KEY = 'helianthe-patron-card-overrides';
 const DELETED_PATRON_CARDS_KEY = 'helianthe-deleted-patron-cards';
-const PATRON_TERRAIN = { Flowbound: 'Flow', Brightworks: 'Radiance', Dreamwardens: 'Symbiosis', Verdant: 'Verdant' };
+const PATRON_TERRAIN = { Flowbound: 'Flow', Brightworks: 'Radiance', Dreamwardens: 'Symbiosis', Greenweave: 'Verdant' };
 const defaultPatronCards = PATRONS.map(patron => ({
   id: `patron:${patron.name}`,
   title: patronDisplayName(patron.name),
@@ -60,7 +61,7 @@ let sharedPatronOverrides = null;
 let patronCards = defaultPatronCards;
 const terrainCards = ['Radiance', 'Verdant', 'Flow', 'Symbiosis'].map(terrain => ({
   id: `terrain:${terrain.toLowerCase()}`,
-  title: terrain,
+  title: terrainLabel(terrain),
   card_type: 'Terrain',
   terrain,
   fullArtTerrain: true,
@@ -854,7 +855,7 @@ function cardListIcons(card) {
   }
   const faction = document.createElement('span');
   faction.className = `card-faction-icon ${terrainClass(card.terrain)}`;
-  faction.title = card.terrain || 'No Terrain';
+  faction.title = terrainLabel(card.terrain) || 'No Terrain';
   faction.setAttribute('aria-hidden', 'true');
   const type = document.createElement('span');
   type.className = `card-kind-icon kind-${card.card_type.toLowerCase()} ${terrainClass(card.terrain)}`;
@@ -1088,7 +1089,7 @@ function renderFilterOptions(groupId, entries, render, { single = false, iconKin
 function initializeCardFilters(prefix, types, render) {
   renderFilterOptions(`${prefix}-filter-type`, types.map(type => [type, type]), render, { iconKind: 'type' });
   renderFilterOptions(`${prefix}-filter-terrain`, ['Symbiosis', 'Flow', 'Verdant', 'Radiance', 'none']
-    .map(terrain => [terrain, terrain === 'none' ? 'Nomads' : terrain]), render, { iconKind: 'terrain' });
+    .map(terrain => [terrain, terrain === 'none' ? 'Nomads' : terrainLabel(terrain)]), render, { iconKind: 'terrain' });
   renderFilterOptions(`${prefix}-filter-status`, ['draft', 'ready'].map(status => [status, cardTestingStatusLabel(status)]), render, { single: true });
   const sets = [...$('#card-form').elements.card_set.options].map(option => [option.value, option.textContent]);
   renderFilterOptions(`${prefix}-filter-set`, sets, render, { iconKind: 'set' });
@@ -1463,7 +1464,7 @@ function renderCardList() {
     });
     row.dataset.cardId = card.id;
     const setLabel = setLabels.get(card.card_set ?? '') || card.card_set || '';
-    const cardLabel = card.fullArtTerrain ? `${card.title} Terrain full art` : `${card.terrain || 'Neutral'} ${card.card_type}: ${card.title}, ${cardTestingStatusLabel(card.testing_status)}`;
+    const cardLabel = card.fullArtTerrain ? `${card.title} Terrain full art` : `${terrainLabel(card.terrain) || 'Neutral'} ${card.card_type}: ${card.title}, ${cardTestingStatusLabel(card.testing_status)}`;
     const onlineStatusValue = card.fullArtTerrain ? '—' : card.online_status || 'todo';
     const onlineStatusLabel = onlineStatusLabels.get(onlineStatusValue) ?? onlineStatusValue;
     row.setAttribute('aria-label', `${cardLabel}, Set: ${setLabel}, Online: ${onlineStatusLabel}`);
@@ -1912,7 +1913,7 @@ function openCardEditor(card = state.card) {
   form.elements.online_status.value = card.online_status === 'done' ? 'done' : 'todo';
   form.elements.online_status.disabled = !onlineStatusAvailable;
   $('#card-online-status-note').hidden = onlineStatusAvailable;
-  form.elements.effect.value = card.effect || '';
+  form.elements.effect.value = cardEffectLabel(card.effect);
   form.elements.card_set.value = card.card_set || '';
   syncTerrain();
   renderAuthorOptions($('#card-author-options'), initialCardAuthorIds(card), card.author);
@@ -2131,7 +2132,7 @@ function renderDeckCards() {
     const row = document.createElement('div'); row.className = `card-list-item deck-card-row${state.deckPreviewCard?.id === card.id ? ' selected' : ''}`;
     row.dataset.cardId = card.id;
     row.setAttribute('role', 'button');
-    row.setAttribute('aria-label', `${card.terrain || 'Neutral'} ${card.card_type}: ${card.title}`);
+    row.setAttribute('aria-label', `${terrainLabel(card.terrain) || 'Neutral'} ${card.card_type}: ${card.title}`);
     row.tabIndex = 0;
     row.addEventListener('click', () => selectDeckCardFromList(card));
     row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectDeckCardFromList(card); } });
@@ -2313,7 +2314,7 @@ function summaryGroup(entries, colorized = false) {
   for (const [name, count] of Object.entries(entries)) {
     const item = document.createElement('span');
     item.className = `deck-summary-item${colorized ? ` ${terrainClass(name)}` : ''}`;
-    const displayName = { Entity: 'Entities', Event: 'Events', Patron: 'Patrons' }[name] || name;
+    const displayName = { Entity: 'Entities', Event: 'Events', Patron: 'Patrons' }[name] || terrainLabel(name);
     item.textContent = `${displayName} ${count}`;
     section.append(item);
   }

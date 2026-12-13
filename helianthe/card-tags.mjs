@@ -34,7 +34,7 @@ export function normalizeCardTags(input) {
 // A blank effect has no tag. These seeds are used while the cards table lacks a tags column.
 const TITLES_BY_TAG = {
   'cantrip': ['Breachside Repairs', 'Grid Stabilization', 'Landshift', 'Reclamation Pulse', 'Seed Convoy', 'Terrestrial Reorientation', 'Verdant Vineroots'],
-  'card-draw': ['Breachside Repairs', 'Expansive Ivy', 'Feel the Power', 'Festival of New Canopies', 'Garden of Shared Roots', 'Grid Stabilization', 'Kupala Night', 'Landshift', 'Mirrorpool Shrine', 'Mossveil Settlement', 'Natural Habitat', 'Path of Radiance', 'Reclamation Pulse', 'River Pact Crossing', 'Seed Convoy', 'Solar Commons', 'Terrace Keepers', 'Terrestrial Reorientation', 'The High Seas', 'Verdant Vineroots', 'Wood Wide Web'],
+  'card-draw': ['Breachside Repairs', 'Echoes Beneath the Ruins', 'Expansive Ivy', 'Feel the Power', 'Festival of New Canopies', 'Garden of Shared Roots', 'Grid Stabilization', 'Kupala Night', 'Landshift', 'Mirrorpool Shrine', 'Mossveil Settlement', 'Natural Habitat', 'Path of Radiance', 'Reclamation Pulse', 'River Pact Crossing', 'Seed Convoy', 'Solar Commons', 'Terrace Keepers', 'Terrestrial Reorientation', 'The High Seas', 'Verdant Vineroots', 'Wood Wide Web'],
   'card-selection': ['Drownsomnia', 'Festival of New Canopies'],
   'removal': ['Bramble Briar', 'Compost Front', 'Dematerialize', 'Fertile Rain', 'Fungal Rainwood', 'Glade Surveyor', 'Helianthus Nursery', 'Lilac Overgrowth', 'Memories of Atlantis', 'Reclamation Pulse', 'Regrow', 'Skyfire', 'Sludge Bath', 'Solar Bombardment', 'Through Fire Reborn'],
   'terrain-creation': ['Dreamwell Courtyard', 'Equatorial Forests', 'Garden of Shared Roots', 'Land Gift', 'Lumen Workshop District', 'Spreading Ivy', 'Tropical Rainfall'],
@@ -46,7 +46,7 @@ const TITLES_BY_TAG = {
   'lumens': ['Battery Orchard', 'Beacon Grid', 'Breachside Repairs', 'Controlled Overload', 'Efficient Grid', 'Electrostatic Spread', 'Feel the Power', 'Grid Stabilization', 'Heart of Aurelia', 'Heliotic Discharge', 'Impulse Transmittion', "Lil' Liss Bandito", 'Path of Radiance', 'Solar Converter', 'Sunwire Avenue', 'Sunwire Spire', 'Solen, Architect of Dawn'],
   'recall': ['Bramble Briar', 'Memories of Atlantis', "Poseidon's Chosen One", 'Regrow', 'Rematerialize', 'Spark of Invention', 'Sunken Archive'],
   'relocation': ['Bubble Swap', 'Bubble Switch', 'Glade Surveyor', 'Grid Reconfiguration', 'Helianthus Nursery', 'Hyphal Reorientation', 'Impulse Transmittion', 'Landshift', "Lil' Liss Bandito", 'March of Marshrooms', 'Migration of Wind-Sails', 'Sludge Bath', 'Terrestrial Reorientation', 'Wave of Change'],
-  'entangle': ['Chrystofoles, The Rootwright', 'Fungal Rainwood', 'Garden of Shared Roots', 'Hyphae', 'Hyphal Reorientation', 'Kupala Night', 'Lanternhollow', 'March of Marshrooms', 'Myrr, The Rootweaver', 'Shared Canal Gathering', 'Sporebound Relay', 'Terrestrial Reorientation'],
+  'entangle': ['Chrystofoles, The Rootwright', 'Echoes Beneath the Ruins', 'Fungal Rainwood', 'Garden of Shared Roots', 'Hyphae', 'Hyphal Reorientation', 'Kupala Night', 'Lanternhollow', 'March of Mushrooms', 'March of Marshrooms', 'Shared Canal Gathering', 'Sporebound Relay', 'Terrestrial Reorientation'],
   'extra-play': ['Confluence'],
   'lockdown': ['Drownsomnia', "Eldervine's Vigil"],
   'scoring': ['Depthcloak', "Nautilus's Thought"],

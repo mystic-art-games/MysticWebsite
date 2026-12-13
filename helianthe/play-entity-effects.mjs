@@ -1,13 +1,15 @@
+import { canEntangle } from './play-flow-network.mjs';
+import { normalizedPlayEffect, terrainLabel } from './terrain-labels.mjs';
 import { vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
 const terrainTypes = ['Symbiosis', 'Flow', 'Verdant', 'Radiance'];
 const placementRules = {
   'Through Fire Reborn': ['through_fire_reborn', 'fertilize 1. if you sacrifice a verdant terrain, fertilize 3'],
   'Equatorial Forests': ['equatorial_forests', 'when placed, create verdant terrain. when this terrain becomes fully surrounded by any terrains, put an extra verdant terrain on any node. then, dissolve this entity.'],
-  'Garden of Shared Roots': ['garden', 'when placed, create any terrain on adjacent empty node. at the beginning of your turn, draw 1 card if terrain under this entity is entangled.'],
+  'Garden of Shared Roots': ['garden', 'when placed, you may create any terrain on an adjacent blank node. at the beginning of your turn, draw 1 card if the terrain under this entity is entangled.'],
   'Green Reclamation': ['reclaim', 'transform any adjacent empty terrain to verdant.'],
   'Hypervine': ['fertilize', 'if there are two or more adjacent verdant terrains, fertilize 2 on adjacent nodes.'],
-  'Lanternhollow': ['entangle', 'when placed, entangle terrain under this entity.'],
+  'Lanternhollow': ['entangle', 'when placed, entangle the terrain under this entity.'],
   'Moss Bastion': ['protect', 'protect any terrain under this entity and on up to 1 adjacent verdant terrain.'],
   'Heliotic Discharge': ['double', 'duplicate solar counters on one adjacent radiance terrain.'],
   'Heart of Aurelia': ['spend', 'remove 3 lumens from terrain under this entity to put shield counter on any terrain.'],
@@ -17,14 +19,14 @@ const placementRules = {
   'Sludge Bath': ['dissolve_adjacent', 'dissolve adjacent entity. when shaped, relocate any terrain to adjacent node.'],
 };
 const shapeRules = {
-  'Depthcloak': ['unprotect', 'while this entity is on non-flow terrain, it counts as 2 toward your patron’s victory goal. when shaped, you may unprotect any terrain.'],
+  'Depthcloak': ['protect_any', 'while this entity is on non-symbiosis terrain, it counts as 2 symbiosis entities toward your dreamwardens vision. when shaped, you may protect any terrain.'],
   'Memories of Atlantis': ['protect_any', 'dissolve any flow entity to recall any entity from your archive to you hand. when shaped, you may protect any terrain.'],
   'Sludge Bath': ['relocate', 'dissolve adjacent entity. when shaped, relocate any terrain to adjacent node.'],
 };
 
 export function entityEffectKind(card, action) {
   const rule = (action === 'shape' ? shapeRules : placementRules)[card.title];
-  const effect = String(card.effect || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const effect = normalizedPlayEffect(card.effect);
   if (rule?.[0] === 'through_fire_reborn') return effect.replace(/\.$/, '') === rule[1] ? rule[0] : null;
   return Array.isArray(rule) && rule[1] === effect ? rule[0] : null;
 }
@@ -68,7 +70,7 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
     case 'garden':
       if (!choices.target) return cell('Choose an adjacent empty Node', 'target', key => nearby(key) && canCreate(key));
       return choices.terrain ? null : { label: 'Choose Terrain to create', field: 'terrain',
-        options: terrainTypes.map(terrain => ({ label: terrain, value: { terrain } })) };
+        options: terrainTypes.map(terrain => ({ label: terrainLabel(terrain), value: { terrain } })) };
     case 'reclaim':
       return choices.target ? null : cell('Choose an adjacent Terrain without an Entity to transform to Verdant', 'target',
         key => nearby(key) && isEmptyTerrain(node(key)));
@@ -78,10 +80,8 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
       return choices.second ? null : cell('Choose a Node for the second Fertilize token', 'second',
         key => nearby(key) && empty(key) && !vigilBlocksFertilize(board, key) && (key !== choices.target || (!node(key).fertilize && !vigilBlocksPlacement(board, key))));
     case 'entangle':
-      if (choices.target || node(source).terrain !== 'Symbiosis') return null;
-      return cell('Choose adjacent non-Symbiosis Terrain to Entangle', 'target',
-        key => nearby(key) && present(key) && node(key).terrain !== 'Symbiosis'
-          && !node(source).entanglements?.includes(key) && !node(key).entanglements?.includes(source));
+      if (choices.target || !node(source).terrain) return null;
+      return cell('Choose adjacent Terrain to Entangle', 'target', key => canEntangle(board, source, key));
     case 'protect':
       return 'target' in choices ? null : cell('Choose adjacent Verdant Terrain to Protect', 'target',
         key => nearby(key) && node(key).terrain === 'Verdant' && canReceiveProtection(node(key)), true);

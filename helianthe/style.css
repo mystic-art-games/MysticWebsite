@@ -895,7 +895,7 @@ body.dark-mode .filter-option[aria-pressed="true"] .card-list-set-icon { filter:
 .patron-faction-flowbound { color: #35758e; }
 .patron-faction-brightworks { color: #a87318; }
 .patron-faction-dreamwardens { color: #784997; }
-.patron-faction-verdant { color: #488057; }
+.patron-faction-greenweave { color: #488057; }
 :is(.card-list-title, .deck-summary-item, .terrain-choice).terrain-symbiosis { color: #784997; }
 :is(.card-list-title, .deck-summary-item, .terrain-choice).terrain-flow { color: #35758e; }
 :is(.card-list-title, .deck-summary-item, .terrain-choice).terrain-verdant { color: #488057; }
@@ -2056,7 +2056,7 @@ body.dark-mode #patrons-view .patron-card:hover { background: #204b3b; }
 #patrons-view #patron-list .patron-faction-flowbound { color: #35758e; }
 #patrons-view #patron-list .patron-faction-brightworks { color: #a87318; }
 #patrons-view #patron-list .patron-faction-dreamwardens { color: #784997; }
-#patrons-view #patron-list .patron-faction-verdant { color: #488057; }
+#patrons-view #patron-list .patron-faction-greenweave { color: #488057; }
 #patrons-view #patron-list .patron-list-item:hover { background: #eef3e8; }
 #patrons-view #patron-list .patron-list-item.selected { background: #b6dcb9; border-bottom-color: #91bd98; }
 #patrons-view #patron-list .card-list-owner { grid-column: 2; justify-content: flex-start; text-align: left; font-size: .7rem; }

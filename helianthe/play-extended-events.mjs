@@ -1,5 +1,7 @@
+import { canEntangle, flowGroup, nodesShareSide as adjacent } from './play-flow-network.mjs';
+import { terrainLabel } from './terrain-labels.mjs';
 import { entityEffectsSuppressed, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
-import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=13';
+import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=flow-and-vestige';
 
 // These are the Event texts currently present in the online card catalog.
 // Match the dealt card's text, not just its title, so edited cards cannot
@@ -10,11 +12,11 @@ export const extendedEventRules = {
   'Compost Front': ['dissolve any empty verdant terrain to dissolve any entity.', 'compost_front', 'empty Verdant Terrain'],
   'Dematerialize': ['choose an unprotected entity in the world. resolve its when placed effect, if any, as if you had placed it. then dissolve that entity.', 'dematerialize', 'an unprotected Entity'],
   'Fertile Rain': ['dissolve entity from any verdant terrain to fertilize 2 on any adjacent nodes.', 'fertile_rain_any', 'Verdant Terrain with an Entity'],
-  'Fungal Rainwood': ['dissolve any entity from any entangled terrain.', 'fungal_rainwood', 'an Entity on entangled Terrain'],
+  'Fungal Rainwood': ['dissolve any entity on entangled terrain.', 'fungal_rainwood', 'an Entity on entangled Terrain'],
   'Glade Surveyor': ['dissolve any verdant terrain to relocate protection from any terrain to its adjacent terrain.', 'glade_surveyor', 'Verdant Terrain'],
   'Grid Reconfiguration': ['relocate any terrain to its adjacent node.', 'relocate_terrain', 'Terrain'],
   'Habitat Loom': ["back any entity from the world to it's patrons hand.", 'return_entity', 'an Entity'],
-  'Hyphae': ['entangle any symbiosis terrain with an entity.', 'hyphae', 'Symbiosis Terrain with an Entity'],
+  'Hyphae': ['entangle any flow terrain with an entity.', 'hyphae', 'Flow Terrain with an Entity'],
   'Land Gift': ['create a verdant terrain on a empty node adjacent to a verdant terrain. if there are at least 8 other verdant terrains, fertilize 1', 'land_gift', 'empty Node adjacent to Verdant Terrain'],
   'Landshift': ['move any verdant entity to another empty verdant terrain.', 'landshift', 'a Verdant Entity'],
   'Lilac Overgrowth': ['choose any terrain with 2 adjacent verdant terrains. dissolve its entity.', 'lilac_overgrowth', 'Terrain adjacent to two Verdant Terrain cards'],
@@ -25,52 +27,30 @@ export const extendedEventRules = {
   'Reclamation Pulse': ['dissolve any empty verdant terrain to protect any verdant terrain. draw 1 card.', 'reclamation_pulse', 'empty Verdant Terrain'],
   'Restoration Nursery': ['relocate protection to a different terrain.', 'restoration_nursery', 'protected Terrain'],
   'Regrow': ['dissolve any verdant terrain to recall any entity from the archive.', 'regrow', 'Verdant Terrain'],
-  'Shared Canal Gathering': ['entangle any symbiosis empty terrain.', 'shared_canal_gathering', 'empty Symbiosis Terrain'],
+  'Shared Canal Gathering': ['entangle any empty flow terrain.', 'shared_canal_gathering', 'empty Flow Terrain'],
   'Skyfire': ['dissolve two adjacent entities from two different patrons.', 'skyfire_pair', 'an Entity adjacent to an opposing Entity'],
   'Solar Bombardment': ['put a crisis counter on target terrain. if that would be the second crisis counter on that terrain, destroy it and the entity on it.', 'solar_bombardment', 'Terrain'],
   'Spark of Invention': ['discard 1 card to recall any event from the archive to your hand.', 'spark_discard_recall', ''],
   'Sunken Archive': ['discard 1 card to recall any entity from the archive to your hand.', 'sunken_archive', ''],
-  'Symbiotic Accord': ['transform terrain adjacent to the group of symbiosis terrains to a different one.', 'symbiotic_accord', 'Terrain adjacent to Symbiosis Terrain'],
-  'Terrestrial Reorientation': ['relocate any entanglement to any terrain within the same group of symbiosis terrains. draw 1 card.', 'terrestrial_reorientation', 'entangled Symbiosis Terrain'],
+  'Symbiotic Accord': ['transform terrain adjacent to symbiosis terrain into a different terrain type.', 'symbiotic_accord', 'Terrain adjacent to Vestige Terrain'],
+  'Terrestrial Reorientation': ['move an entanglement to a different pair of adjacent terrain cards. the new flow endpoint must be in the same connected flow group as the old one. draw 1 card.', 'terrestrial_reorientation', 'entangled Flow Terrain'],
   'Waterish Doppelganger': ['transform any entity to flow.', 'waterish_doppelganger', 'an Entity'],
   'Wave of Change': ["swap the positions of any two terrain's along with entities.", 'wave_of_change', 'Terrain'],
 };
 
 export const extendedKinds = new Set(Object.values(extendedEventRules).map(rule => rule[1]));
 
-const adjacent = (a, b) => {
-  if (!a || !b) return false;
-  const [ax, ay] = a.split(',').map(Number);
-  const [bx, by] = b.split(',').map(Number);
-  return Math.abs(ax - bx) + Math.abs(ay - by) === 1;
-};
-
 const visibleCells = board => {
   const cells = [];
   for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) {
     const key = `${x},${y}`;
     const node = board?.[key] || {};
-    cells.push({ key, node, label: `${'ABCD'[y]}${x + 1} · ${node.terrain || 'Empty'}${node.entity ? ` · ${node.entity.title || 'Entity'}` : ''}` });
+    cells.push({ key, node, label: `${'ABCD'[y]}${x + 1} · ${terrainLabel(node.terrain) || 'Empty'}${node.entity ? ` · ${node.entity.title || 'Entity'}` : ''}` });
   }
   return cells;
 };
 
 const verdantNeighbors = (board, key) => visibleCells(board).filter(cell => adjacent(key, cell.key) && cell.node.terrain === 'Verdant').length;
-
-function adjacentSymbiosisGroup(board, start) {
-  const symbiosis = visibleCells(board).filter(({ node }) => node.terrain === 'Symbiosis');
-  const seen = new Set([start]);
-  const queue = [start];
-  for (const current of queue) {
-    for (const { key } of symbiosis) {
-      if (!seen.has(key) && adjacent(current, key)) {
-        seen.add(key);
-        queue.push(key);
-      }
-    }
-  }
-  return seen;
-}
 
 function boardStep(label, board, predicate) {
   return { label, options: visibleCells(board).filter(({ key, node }) => predicate(node, key)).map(({ key, label: text }) => ({ label: text, value: { type: 'cell', key } })) };
@@ -89,7 +69,7 @@ function discardStep(hand, eventIndex) {
 
 function terrainStep(label, excluded) {
   return { label, options: ['Symbiosis', 'Flow', 'Verdant', 'Radiance'].filter(type => type !== excluded)
-    .map(type => ({ label: type, value: { type: 'terrain', terrain: type } })) };
+    .map(type => ({ label: terrainLabel(type), value: { type: 'terrain', terrain: type } })) };
 }
 
 const pairedEvents = new Set([
@@ -182,14 +162,13 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
       return count ? null : boardStep('Choose an Entity to return to its owner’s hand', board, entity);
     case 'hyphae':
     case 'shared_canal_gathering':
-      if (count === 0) return boardStep('Choose Symbiosis Terrain to Entangle', board,
-        (node, key) => node.terrain === 'Symbiosis' && (kind === 'hyphae' ? entity(node) : !entity(node))
+      if (count === 0) return boardStep('Choose Flow Terrain to Entangle', board,
+        (node, key) => node.terrain === 'Flow' && (kind === 'hyphae' ? entity(node) : !entity(node))
           && visibleCells(board).some(other =>
-            !node.entanglements?.includes(other.key) && canRelocateEntanglementToNeighbor(other.node, other.key, key)));
-      if (count === 1) return boardStep('Choose adjacent non-Symbiosis Terrain', board,
-        (node, key) => ['Verdant', 'Flow', 'Radiance'].includes(node.terrain) && adjacent(source, key)
-          && first.terrain === 'Symbiosis' && (kind === 'hyphae' ? entity(first) : !entity(first))
-          && !first.entanglements?.includes(key) && !node.entanglements?.includes(source));
+            canEntangle(board, key, other.key)));
+      if (count === 1) return boardStep('Choose adjacent non-Flow Terrain', board,
+        (node, key) => first.terrain === 'Flow' && (kind === 'hyphae' ? entity(first) : !entity(first))
+          && canEntangle(board, source, key));
       return null;
     case 'land_gift':
       if (count === 0) return boardStep('Choose empty Node adjacent to Verdant', board,
@@ -252,21 +231,18 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
         kind === 'spark_discard_recall' ? 'Event' : 'Entity');
       return null;
     case 'symbiotic_accord':
-      if (count === 0) return boardStep('Choose Terrain adjacent to Symbiosis', board,
+      if (count === 0) return boardStep('Choose Terrain adjacent to Vestige', board,
         (node, key) => terrain(node) && visibleCells(board).some(other =>
           adjacent(key, other.key) && other.node.terrain === 'Symbiosis'));
       if (count === 1) return terrainStep('Choose the replacement Terrain', first.terrain);
       return null;
     case 'terrestrial_reorientation': {
       const neighbors = visibleCells(board);
-      const existingLink = (key, node, other) => node.terrain === 'Symbiosis'
+      const existingLink = (key, node, other) => node.terrain === 'Flow'
         && node.entanglements?.includes(other.key) && other.node.entanglements?.includes(key)
-        && ['Flow', 'Verdant', 'Radiance'].includes(other.node.terrain) && adjacent(key, other.key);
-      const newNeighbors = destination => neighbors.filter(({ key, node }) =>
-        ['Flow', 'Verdant', 'Radiance'].includes(node.terrain) && adjacent(key, destination)
-        && !node.entanglements?.includes(destination)
-        && !board[destination]?.entanglements?.includes(key));
-      const destinations = key => [...adjacentSymbiosisGroup(board, key)].filter(destination =>
+        && other.node.terrain && other.node.terrain !== 'Flow' && adjacent(key, other.key);
+      const newNeighbors = destination => neighbors.filter(({ key }) => canEntangle(board, destination, key));
+      const destinations = key => [...flowGroup(board, key)].filter(destination =>
         newNeighbors(destination).length > 0);
       if (count === 0) {
         const options = neighbors.flatMap(({ key, node }) => {
@@ -280,10 +256,10 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
       if (link.type !== 'entanglement'
         || !neighbors.some(other => other.key === link.neighbor && existingLink(link.source, board[link.source] || {}, other))) return null;
       const eligible = destinations(link.source);
-      if (count === 1) return boardStep('Choose Symbiosis Terrain in the same group', board, (_, key) => eligible.includes(key));
+      if (count === 1) return boardStep('Choose Flow Terrain in the same group', board, (_, key) => eligible.includes(key));
       if (count === 2 && eligible.includes(cells[0])) {
         const targets = new Set(newNeighbors(cells[0]).map(({ key }) => key));
-        return boardStep('Choose an adjacent non-Symbiosis Terrain to Entangle', board, (_, key) => targets.has(key));
+        return boardStep('Choose an adjacent non-Flow Terrain to Entangle', board, (_, key) => targets.has(key));
       }
       return null;
     }

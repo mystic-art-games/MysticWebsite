@@ -1,7 +1,9 @@
+import { flowGroup } from './play-flow-network.mjs';
+
 const passiveEffects = {
   "Eldervine's Vigil": ['vigil', "terrains can't be created on adjacent fertilized nodes. entities can't be placed on adjacent terrains.", "terrains can't be created on adjacent nodes. entities can't be placed on adjacent terrains.", "terrain can't be created on adjacent nodes. entities can't be placed on adjacent terrains."],
-  'Sporebound Relay': ['relay', 'entities on all entangled non-symbiosis terrains has no effect.'],
-  'Undying Mycelium Network': ['network', 'if any entity or terrain of the group of symbiosis terrains that this entity belongs to is dissolve, dissolve this entity first. if this terrain is protected, unprotect it first.'],
+  'Sporebound Relay': ['relay', 'other entities on non-flow terrain entangled to the same flow group as this entity\'s terrain have no effects.'],
+  'Undying Mycelium Network': ['network', 'if an entity or terrain in this entity\'s connected group of verdant terrain would be dissolved, dissolve this entity first. unprotect its terrain first if it is protected.'],
 };
 
 export function passiveEntityKind(card) {
@@ -10,11 +12,13 @@ export function passiveEntityKind(card) {
   return rule?.slice(1).includes(text) ? rule[0] : null;
 }
 
-const linkedNonSymbiosis = node => Boolean(node?.terrain && node.terrain !== 'Symbiosis' && node.entanglements?.length);
-
 export function entityEffectsSuppressed(board, key) {
-  return linkedNonSymbiosis(board?.[key]) && Object.values(board).some(node =>
-    !linkedNonSymbiosis(node) && passiveEntityKind(node?.entity) === 'relay');
+  const node = board?.[key];
+  if (!node?.terrain || node.terrain === 'Flow' || !node.entanglements?.length) return false;
+  const group = flowGroup(board, key);
+  return Object.entries(board).some(([source, relay]) => source !== key
+    && passiveEntityKind(relay?.entity) === 'relay'
+    && [...flowGroup(board, source)].some(flow => group.has(flow)));
 }
 
 export function vigilBlocksPlacement(board, key) {
