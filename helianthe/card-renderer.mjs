@@ -152,45 +152,35 @@ function fontsReady() {
   ]);
 }
 
-const setRingPatterns = {
-  Verdant: [46, 10],
-  Flow: [27, 8],
-  Radiance: [3, 8],
-  Symbiosis: [15, 5, 5, 10],
-};
-
-function drawSetMark(ctx, card, terrain) {
-  const x = 105;
-  const y = 948;
+function drawSetMark(ctx, card, frame, [rimX, rimY], { x, y }) {
+  // Reuse the empty lower token ring from the original frame, including its
+  // paper texture and rim, where the effect panel meets the left border.
+  const sourceRadius = 50;
+  const radius = 24;
   ctx.save();
-  ctx.fillStyle = '#f6edda';
-  ctx.strokeStyle = '#44372b';
-  ctx.lineWidth = 2;
+  ctx.translate(x, y);
   ctx.beginPath();
-  ctx.arc(x, y, 20, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.strokeStyle = terrainColors[terrain] || '#80735d';
-  ctx.lineWidth = 3;
-  ctx.lineCap = 'round';
-  ctx.setLineDash(setRingPatterns[terrain] || []);
-  ctx.beginPath();
-  ctx.arc(x, y, 16, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.drawImage(frame,
+    rimX - sourceRadius, rimY - sourceRadius, sourceRadius * 2, sourceRadius * 2,
+    -radius, -radius, radius * 2, radius * 2);
+  ctx.scale(1.25, 1.25);
   ctx.fillStyle = '#141d19';
   ctx.strokeStyle = ctx.fillStyle;
   ctx.lineWidth = 2;
-  drawCardSetIcon(ctx, card.card_set, x, y);
+  drawCardSetIcon(ctx, card.card_set, 0, 0);
+  ctx.restore();
+
   if (card.collector_number) {
+    ctx.save();
+    ctx.fillStyle = '#141d19';
     ctx.font = '700 17px Nunito,Arial,sans-serif';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     ctx.fillText(card.collector_number, 659, 999);
+    ctx.restore();
   }
-  ctx.restore();
 }
 
 
@@ -386,7 +376,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
     const authorBaseline = 973 + (authorMetrics.actualBoundingBoxAscent - authorMetrics.actualBoundingBoxDescent) / 2;
     ctx.fillText(card.author, 375, authorBaseline, terrain ? 470 : 340); ctx.restore();
   }
-  drawSetMark(ctx, card, terrain);
+  drawSetMark(ctx, card, frame, centers.lower[0], framePoint(78, 1329));
   ctx.restore();
   return { clipped: fitted.clipped };
 }
