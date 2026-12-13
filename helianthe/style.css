@@ -708,7 +708,7 @@ body.dark-mode .card-search-suggestions .card-search-option:hover, body.dark-mod
   scrollbar-width: none;
 }
 .filter-menu-options::-webkit-scrollbar { display: none; }
-:is(#card-filter-menu, #deck-card-filter-menu) .filter-menu-options { max-height: min(24rem, var(--filter-menu-space, 36vh)); }
+:is(#card-filter-menu, #deck-card-filter-menu) .filter-menu-options { max-height: min(28rem, var(--filter-menu-space, 36vh)); }
 .filter-group { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items: baseline; gap: .4rem; color: #476254; font-size: .78rem; font-weight: 800; }
 .filter-options, .card-tags { display: flex; flex-wrap: wrap; gap: .3rem; min-width: 0; }
 .filter-option, .card-tag {
