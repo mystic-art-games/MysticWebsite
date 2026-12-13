@@ -50,12 +50,30 @@ export function translateMarkup(root) {
   }
 }
 
-export function initLanguage(select) {
+export function initLanguage(picker) {
   document.documentElement.lang = language;
   translateMarkup(document.body);
-  select.value = language;
-  select.addEventListener('change', () => {
-    const next = select.value;
+  const current = picker.querySelector('[data-language="' + language + '"]');
+  const summary = picker.querySelector('summary');
+  summary.dataset.language = language;
+  summary.lang = language;
+  summary.replaceChildren(...Array.from(current.childNodes, node => node.cloneNode(true)));
+  current.setAttribute('aria-current', 'true');
+  picker.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && picker.open) {
+      picker.open = false;
+      summary.focus();
+      event.stopPropagation();
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!picker.contains(event.target)) picker.open = false;
+  });
+  picker.addEventListener('click', event => {
+    const next = event.target.closest('button[data-language]')?.dataset.language;
+    if (!next) return;
+    picker.open = false;
+    summary.focus();
     if (!supportedLanguages.has(next) || next === language) return;
     const url = new URL(location.href);
     try {

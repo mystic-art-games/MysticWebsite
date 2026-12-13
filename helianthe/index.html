@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-faction-glass-1">
+  <link rel="stylesheet" href="./style.css?v=helianthe-language-flags-1">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-card-refresh-1').catch(error => {
+    import('./app.mjs?v=helianthe-language-flags-1').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -61,11 +61,14 @@
             </button>
           </div>
           <div class="language-control">
-            <label class="theme-label" for="site-language">Language</label>
-            <select id="site-language" class="language-select" translate="no">
-              <option value="en" lang="en">English</option>
-              <option value="pl" lang="pl">Polski</option>
-            </select>
+            <span class="theme-label" id="site-language-label">Language</span>
+            <details id="site-language" class="language-select" aria-labelledby="site-language-label" translate="no">
+              <summary></summary>
+              <div class="language-options">
+                <button type="button" lang="en" data-language="en"><span class="language-flag" aria-hidden="true"></span>English</button>
+                <button type="button" lang="pl" data-language="pl"><span class="language-flag" aria-hidden="true"></span>Polski</button>
+              </div>
+            </details>
           </div>
         </div>
         <div class="account-controls">
