@@ -738,5 +738,6 @@ export const polish = {
   "Change how cards contribute to a victory goal.": "Zmień sposób, w jaki karty liczą się do celu zwycięstwa.",
   "The card was saved, but its preview could not be refreshed.": "Karta została zapisana, ale nie udało się odświeżyć jej podglądu.",
   "Some changes were saved. Review the card before trying again.": "Część zmian została zapisana. Sprawdź kartę przed ponowną próbą.",
+  "Columns": "Kolumny",
   "Choose visible columns": "Wybierz widoczne kolumny",
 };

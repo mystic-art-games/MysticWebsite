@@ -1,4 +1,4 @@
-import { initLanguage, t } from './i18n.mjs?v=card-columns-1';
+import { initLanguage, t } from './i18n.mjs?v=columns-fit-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=ready-status-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=flow-and-vestige';
@@ -1498,6 +1498,7 @@ function renderCardList() {
     list.append(row);
   }
   if (!list.childElementCount) list.textContent = t('No cards found.');
+  sizeCardColumns();
 }
 
 function scrollToCardRow(cardId) {
@@ -3136,6 +3137,50 @@ document.addEventListener('keydown', event => {
 document.addEventListener('click', event => {
   if (!event.target.closest('.header-controls')) closeMobileMenu();
 });
+const cardColumnCells = {
+  name: '.card-list-title',
+  status: '.card-testing-status:not(.card-list-online-status)',
+  online: '.card-list-online-status',
+  set: '.card-list-set',
+  author: '.card-list-owner',
+};
+const cardColumnMeasure = document.createElement('canvas').getContext('2d');
+
+function sizeCardColumns() {
+  const table = $('#cards-view .card-table-shell');
+  const list = $('#card-list');
+  const heading = $('.card-list-head');
+  const measure = (element, text = element.textContent) => {
+    const style = getComputedStyle(element);
+    cardColumnMeasure.font = [style.fontWeight, style.fontSize, style.fontFamily].join(' ');
+    const width = cardColumnMeasure.measureText(text.trim()).width;
+    return width + [style.paddingLeft, style.paddingRight, style.borderLeftWidth, style.borderRightWidth]
+      .reduce((total, value) => total + (parseFloat(value) || 0), 0);
+  };
+  for (const [column, selector] of Object.entries(cardColumnCells)) {
+    if (table.classList.contains('hide-card-column-' + column)) continue;
+    const label = column === 'name' ? heading.children[1] : heading.querySelector('[data-card-column="' + column + '"]');
+    let width = measure(label);
+    for (const cell of list.querySelectorAll('.card-list-item > ' + selector)) {
+      if (cell.hidden) continue;
+      if (cell instanceof HTMLSelectElement) {
+        for (const option of cell.options) {
+          const iconSpace = option.querySelector('.card-list-set-icon') ? parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.15 : 0;
+          width = Math.max(width, measure(cell, option.textContent) + iconSpace);
+        }
+      } else {
+        const inlineElements = [...cell.querySelectorAll('.card-list-set-icon, .user-avatar')];
+        const inlineWidth = inlineElements.reduce((total, element) => total + element.getBoundingClientRect().width + 7, 0);
+        width = Math.max(width, measure(cell) + inlineWidth);
+      }
+    }
+    table.style.setProperty('--card-' + column + '-width', Math.ceil(width + 2) + 'px');
+  }
+  const listStyle = getComputedStyle(list);
+  const contentWidth = list.clientWidth - parseFloat(listStyle.paddingLeft) - parseFloat(listStyle.paddingRight);
+  table.style.setProperty('--card-list-width', Math.max(0, contentWidth) + 'px');
+}
+
 function initializeCardColumns() {
   const table = $('#cards-view .card-table-shell');
   const menu = $('#card-column-menu');
@@ -3151,7 +3196,7 @@ function initializeCardColumns() {
   for (const option of options) option.checked = !hidden.includes(option.value);
 
   function applyColumns() {
-    const tracks = ['[icons] var(--card-icons-width)', '[name] minmax(0, 1fr)'];
+    const tracks = ['[icons] var(--card-icons-width)', '[name] minmax(var(--card-name-width, 0px), 1fr)'];
     for (const option of options) {
       const column = option.value;
       const available = column !== 'author' || !compact.matches;
@@ -3171,7 +3216,16 @@ function initializeCardColumns() {
   });
   compact.addEventListener('change', applyColumns);
   initializePickerMenu(trigger, menu, trigger);
+  const list = $('#card-list');
+  list.addEventListener('scroll', () => {
+    $('.card-list-head').style.translate = -list.scrollLeft + 'px 0';
+  }, { passive: true });
+  new ResizeObserver(sizeCardColumns).observe(list);
+  document.fonts.ready.then(sizeCardColumns);
+  menu.addEventListener('change', sizeCardColumns);
+  compact.addEventListener('change', sizeCardColumns);
   applyColumns();
+  sizeCardColumns();
 }
 
 initializeCardColumns();

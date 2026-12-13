@@ -2499,7 +2499,7 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 
 /* Card headings and rows share a named grid so hidden columns leave no gaps. */
 #cards-view .card-table-shell {
-  --card-icons-width: 3.5rem;
+  --card-icons-width: var(--card-picker-width);
   --card-status-width: 4.65rem;
   --card-online-width: 5.25rem;
   --card-set-width: 8.5rem;
@@ -2517,12 +2517,25 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 #cards-view .hide-card-column-set :is([data-card-column="set"], #card-list .card-list-set),
 #cards-view .hide-card-column-author :is([data-card-column="author"], #card-list .card-list-owner) { display: none; }
 #cards-view .card-list-head > span:nth-child(2), #cards-view #card-list .card-list-title { grid-column: name; grid-row: 1; }
-#card-column-trigger { grid-column: icons; grid-row: 1; justify-self: start; padding: .18rem .35rem; line-height: 1; }
+#cards-view { --card-picker-width: 6rem; }
+#card-filter-trigger, #card-column-trigger { width: var(--card-picker-width); white-space: nowrap; }
+#card-column-trigger { grid-column: icons; grid-row: 1; justify-self: start; }
 .card-column-menu.filter-menu { width: max-content; min-width: 9rem !important; padding: .45rem .7rem; }
 .card-column-menu label { display: flex; align-items: center; gap: .45rem; margin: .25rem 0; white-space: nowrap; }
 @media (max-width: 600px) {
   #cards-view .card-table-shell { --card-online-width: 4.25rem; }
 }
 @media (max-width: 460px) {
-  #cards-view .card-table-shell { --card-icons-width: 2.55rem; --card-status-width: 4.1rem; --card-online-width: 3.6rem; --card-set-width: 7.65rem; }
+  #cards-view .card-table-shell { --card-status-width: 4.1rem; --card-online-width: 3.6rem; --card-set-width: 7.65rem; }
 }
+
+#cards-view .card-table-shell #card-list { overflow-x: auto; scrollbar-width: auto; }
+#cards-view .card-table-shell #card-list::-webkit-scrollbar { display: block; width: 0; height: 8px; }
+#cards-view .card-list-head, #cards-view #card-list .card-list-item { min-width: max-content; }
+#cards-view .card-table-shell > .card-list-head {
+  width: var(--card-list-width, 100%);
+  padding-inline: .3rem;
+  margin-inline: 0;
+}
+#cards-view #card-list .card-list-item > :is(.card-list-title, .card-list-owner, .card-list-set) { white-space: nowrap; overflow-wrap: normal; }
+#cards-view #card-list .card-list-owner .author-display { flex-wrap: nowrap; }
