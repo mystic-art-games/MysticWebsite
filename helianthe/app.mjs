@@ -1053,17 +1053,20 @@ function renderFilterOptions(groupId, entries, render, { single = false, iconKin
   const existing = [...group.children];
   if (existing.length === entries.length && entries.every(([value, label], index) =>
     existing[index].dataset.value === value && existing[index].textContent === label)) return;
-  const selected = selectedFilterValues(groupId);
+  const selected = cardFilterStates(groupId);
   const options = entries.map(([value, label]) => {
     const option = button(label, () => {
-      const active = option.getAttribute('aria-pressed') === 'true';
-      if (single) for (const item of group.children) item.setAttribute('aria-pressed', 'false');
-      option.setAttribute('aria-pressed', String(!active));
+      const current = option.getAttribute('aria-pressed');
+      const next = { false: 'true', true: 'mixed', mixed: 'false' }[current];
+      if (single && next === 'true') {
+        for (const item of group.querySelectorAll('[aria-pressed="true"]')) setCardFilterState(item, 'false');
+      }
+      setCardFilterState(option, next);
       render();
     }, 'filter-option');
     option.type = 'button';
     option.dataset.value = value;
-    option.setAttribute('aria-pressed', String(selected.has(value)));
+    setCardFilterState(option, selected.get(value) ?? 'false');
     if (iconKind && value !== 'Others') {
       const icon = document.createElement('span');
       const terrain = terrainClass(value === 'none' ? '' : value);
@@ -1144,36 +1147,55 @@ function removableChip(label, accessibleLabel, remove) {
 function renderActiveCardFilters(prefix, render, query = '') {
   const summary = $(`#${prefix}-active-filters`);
   const filters = summary.closest('.card-filters');
-  const active = [...filters.querySelectorAll('.filter-option[aria-pressed="true"]')].map(option => ({
+  const active = [...filters.querySelectorAll('.filter-option:not([aria-pressed="false"])')].map(option => ({
     group: option.parentElement.id,
     value: option.dataset.value,
     label: option.textContent,
+    mode: option.getAttribute('aria-pressed'),
   }));
-  if (query) active.unshift({ group: 'card-search', value: query, label: `Search: ${query}` });
+  if (query) active.unshift({ group: 'card-search', value: query, label: `Search: ${query}`, mode: 'true' });
   if (!active.length) {
     if (summary.textContent !== 'No active filters') summary.textContent = 'No active filters';
     return;
   }
-  if (summary.children.length === active.length && active.every(({ group, value, label }, index) => {
+  if (summary.children.length === active.length && active.every(({ group, value, label, mode }, index) => {
     const data = summary.children[index].dataset;
-    return data.group === group && data.value === value && data.label === label;
+    return data.group === group && data.value === value && data.label === label && data.mode === mode;
   })) return;
-  summary.replaceChildren(...active.map(({ group, value, label }, index) => {
-    const chip = removableChip(label, `Remove filter: ${label}`, () => {
+  summary.replaceChildren(...active.map(({ group, value, label, mode }, index) => {
+    const excluded = mode === 'mixed';
+    const chip = removableChip(label, excluded ? `Remove exclusion: ${label}` : `Remove filter: ${label}`, () => {
       const source = $(`#${group}`);
       if (group === 'card-search') source.value = '';
-      else [...source.children].find(option => option.dataset.value === value)?.setAttribute('aria-pressed', 'false');
+      else {
+        const option = [...source.children].find(item => item.dataset.value === value);
+        if (option) setCardFilterState(option, 'false');
+      }
       render();
       const next = summary.children[index] || summary.lastElementChild || $(`#${prefix}-filter-trigger`);
       next.focus();
     });
-    Object.assign(chip.dataset, { group, value, label });
+    if (excluded) {
+      const icon = document.createElement('span');
+      icon.className = 'filter-exclusion-icon';
+      icon.setAttribute('aria-hidden', 'true');
+      chip.prepend(icon);
+      chip.classList.add('is-excluded');
+    }
+    Object.assign(chip.dataset, { group, value, label, mode });
     return chip;
   }));
 }
 
-function selectedFilterValues(groupId) {
-  return new Set([...$(`#${groupId}`).querySelectorAll('.filter-option[aria-pressed="true"]')].map(option => option.dataset.value));
+function setCardFilterState(option, mode) {
+  option.setAttribute('aria-pressed', mode);
+  if (mode === 'mixed') option.setAttribute('aria-label', `Exclude ${option.textContent}`);
+  else option.removeAttribute('aria-label');
+}
+
+function cardFilterStates(groupId) {
+  return new Map([...$(`#${groupId}`).querySelectorAll('.filter-option:not([aria-pressed="false"])')]
+    .map(option => [option.dataset.value, option.getAttribute('aria-pressed')]));
 }
 
 function cardTags(card) {
@@ -1182,7 +1204,7 @@ function cardTags(card) {
 
 function clearCardFilters(prefix) {
   const filters = $(`#${prefix}-filter-menu`);
-  for (const option of filters.querySelectorAll('.filter-option[aria-pressed="true"]')) option.setAttribute('aria-pressed', 'false');
+  for (const option of filters.querySelectorAll('.filter-option:not([aria-pressed="false"])')) setCardFilterState(option, 'false');
 }
 
 function renderTagFilters(groupId, cards, render) {
@@ -1191,12 +1213,29 @@ function renderTagFilters(groupId, cards, render) {
   $(`#${groupId}`).parentElement.hidden = !tags.length;
 }
 
-function matchesCardTags(card, selected) {
-  return [...selected].every(tag => cardTags(card).includes(tag));
+function readCardFilters(prefix) {
+  return Object.fromEntries(['type', 'status', 'set', 'author', 'terrain', 'tags']
+    .map(group => [group, cardFilterStates(`${prefix}-filter-${group}`)]));
 }
 
-function matchesCardTerrainFilter(card, terrains) {
-  return !terrains.size || terrains.has(card.terrain || 'none');
+function matchesFilter(selection, values, requireAll = false) {
+  const included = [];
+  for (const [value, mode] of selection) {
+    if (mode === 'mixed' && values.includes(value)) return false;
+    if (mode === 'true') included.push(value);
+  }
+  if (!included.length) return true;
+  return requireAll ? included.every(value => values.includes(value)) : included.some(value => values.includes(value));
+}
+
+function matchesCardFilters(card, filters) {
+  const statuses = card.fullArtTerrain ? [] : [card.testing_status === 'ready' ? 'ready' : 'draft'];
+  return matchesFilter(filters.type, [card.filterType ?? card.card_type])
+    && matchesFilter(filters.status, statuses)
+    && matchesFilter(filters.set, [card.card_set ?? ''])
+    && (!filters.author.size || matchesFilter(filters.author, cardAuthorNames(card)))
+    && matchesFilter(filters.terrain, [card.terrain || 'none'])
+    && matchesFilter(filters.tags, cardTags(card), true);
 }
 
 function cardTestingStatusLabel(status) {
@@ -1343,29 +1382,16 @@ function cardTableSetCell(card, setLabels) {
 
 function renderCardList() {
   const query = $('#card-search').value.trim().toLocaleLowerCase();
-  const types = selectedFilterValues('card-filter-type');
-  const [testingStatus] = selectedFilterValues('card-filter-status');
-  const sets = selectedFilterValues('card-filter-set');
-  const [author] = selectedFilterValues('card-filter-author');
-  const terrains = selectedFilterValues('card-filter-terrain');
   const list = $('#card-list');
   list.replaceChildren();
   const allCards = [...state.cards, ...patronCards, ...terrainCards];
   renderTagFilters('card-filter-tags', allCards, renderCardList);
-  const selectedTags = selectedFilterValues('card-filter-tags');
+  const filters = readCardFilters('card');
   renderActiveCardFilters('card', renderCardList, $('#card-search').value.trim());
   const setLabels = new Map([...$('#card-form').elements.card_set.options].map(option => [option.value, option.textContent]));
   const onlineStatusLabels = new Map([...$('#card-form').elements.online_status.options].map(option => [option.value, option.textContent]));
   const statusLabels = new Map(['draft', 'ready'].map(status => [status, cardTestingStatusLabel(status)]));
-  const filteredCards = allCards.filter(item => {
-    const matchesSearch = item.title.toLocaleLowerCase().includes(query);
-    const matchesType = !types.size || types.has(item.filterType ?? item.card_type);
-    const matchesStatus = !testingStatus || (!item.fullArtTerrain && (item.testing_status === 'ready' ? 'ready' : 'draft') === testingStatus);
-    const matchesAuthor = !author || cardAuthorNames(item).includes(author);
-    const matchesTerrain = matchesCardTerrainFilter(item, terrains);
-    const matchesSet = !sets.size || sets.has(item.card_set ?? '');
-    return matchesSearch && matchesType && matchesStatus && matchesSet && matchesAuthor && matchesTerrain && matchesCardTags(item, selectedTags);
-  });
+  const filteredCards = allCards.filter(card => card.title.toLocaleLowerCase().includes(query) && matchesCardFilters(card, filters));
   renderCollectionSummary(filteredCards);
   for (const card of filteredCards.sort((a, b) => a.title.localeCompare(b.title))) {
     const row = document.createElement('div');
@@ -2039,25 +2065,14 @@ function renderDeckCards() {
   const list = $('#deck-cards');
   list.replaceChildren();
   if (!state.deck) { renderDeckSummary(); return; }
-  const types = selectedFilterValues('deck-card-filter-type');
-  const [statusFilter] = selectedFilterValues('deck-card-filter-status');
-  const sets = selectedFilterValues('deck-card-filter-set');
-  const [author] = selectedFilterValues('deck-card-filter-author');
-  const terrains = selectedFilterValues('deck-card-filter-terrain');
   const deckCards = state.cards.filter(card => state.deckCards.some(item => item.card_id === card.id && item.copies > 0));
   renderTagFilters('deck-card-filter-tags', deckCards, renderDeckCards);
-  const selectedTags = selectedFilterValues('deck-card-filter-tags');
+  const filters = readCardFilters('deck-card');
   renderActiveCardFilters('deck-card', renderDeckCards);
   const mine = Boolean(state.user && (state.deck.owner_id === state.user.id || state.isAdmin));
   for (const card of state.cards) {
     const copies = state.deckCards.find(item => item.card_id === card.id)?.copies || 0;
-    if (!copies) continue;
-    if (types.size && !types.has(card.card_type)) continue;
-    if (statusFilter && (card.testing_status === 'ready' ? 'ready' : 'draft') !== statusFilter) continue;
-    if (sets.size && !sets.has(card.card_set ?? '')) continue;
-    if (author && !cardAuthorNames(card).includes(author)) continue;
-    if (!matchesCardTerrainFilter(card, terrains)) continue;
-    if (!matchesCardTags(card, selectedTags)) continue;
+    if (!copies || !matchesCardFilters(card, filters)) continue;
     const row = document.createElement('div'); row.className = `card-list-item deck-card-row${state.deckPreviewCard?.id === card.id ? ' selected' : ''}`;
     row.dataset.cardId = card.id;
     row.setAttribute('role', 'button');

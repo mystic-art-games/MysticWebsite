@@ -726,7 +726,9 @@ body.dark-mode .card-search-suggestions .card-search-option:hover, body.dark-mod
 .filter-option::after { content: "✓"; visibility: hidden; margin-inline-start: .3rem; }
 .active-filter-chip { display: inline-flex; align-items: center; gap: .35rem; text-align: start; }
 .active-filter-remove { flex: 0 0 auto; font-size: 1rem; line-height: 1; }
-.filter-option[aria-pressed="true"]::after { visibility: visible; }
+.filter-option:is([aria-pressed="true"], [aria-pressed="mixed"])::after { visibility: visible; }
+.filter-option[aria-pressed="mixed"]::after, .filter-exclusion-icon::before { content: "⊘"; }
+.filter-exclusion-icon { flex: 0 0 auto; }
 .filter-option[aria-pressed="true"], .filter-trigger[aria-expanded="true"] { border-color: #34755a; background: #34755a; color: #fff; }
 :is(.filter-option[aria-pressed="true"], .filter-trigger[aria-expanded="true"]):hover:not(:disabled) { border-color: #285d46; background: #285d46; color: #fff; }
 :is(.filter-menu, .favorite-card-menu) { background: #fffefa; }
@@ -736,6 +738,10 @@ body.dark-mode .active-card-filters { border-color: #638b6d; }
 body.dark-mode :is(.filter-option, .card-tag, .filter-trigger, .clear-card-filters) { border-color: #638b6d; background: #285944; color: #e5eee0; }
 body.dark-mode :is(.filter-option[aria-pressed="true"], .filter-trigger[aria-expanded="true"]) { border-color: #b9dc8c; background: #b9dc8c; color: #153f34; }
 body.dark-mode :is(.filter-option[aria-pressed="true"], .filter-trigger[aria-expanded="true"]):hover:not(:disabled) { border-color: #d3eba9; background: #d3eba9; color: #153f34; }
+:is(.filter-option[aria-pressed="mixed"], .active-filter-chip.is-excluded) { border-color: #b86f63; background: #fae7e2; color: #78382e; }
+:is(.filter-option[aria-pressed="mixed"], .active-filter-chip.is-excluded):hover:not(:disabled) { background: #f5d6cd; }
+body.dark-mode :is(.filter-option[aria-pressed="mixed"], .active-filter-chip.is-excluded) { border-color: #ba736b; background: #643a37; color: #ffe4dc; }
+body.dark-mode :is(.filter-option[aria-pressed="mixed"], .active-filter-chip.is-excluded):hover:not(:disabled) { background: #794744; }
 .filter-option:has(> :is(.card-kind-icon, .card-faction-icon)) { display: inline-flex; align-items: center; text-align: start; }
 .filter-option > :is(.card-kind-icon, .card-faction-icon) { flex: 0 0 1.1rem; width: 1.1rem; height: 1.1rem; margin-inline-end: .3rem; }
 .filter-option > .card-kind-icon { filter: grayscale(1); }
