@@ -1,4 +1,4 @@
-import { cardEffectLabel } from './terrain-labels.mjs';
+import { localizedCardTitle, localizedCardEffect } from './card-localization.mjs';
 // All cards share the editor's 750 × 1050 drawing geometry. Editor previews
 // and PNG exports use a 1500 × 2100 bitmap.
 const ASSETS = new URL('./assets/', import.meta.url);
@@ -253,7 +253,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
 
   if (art) drawArtwork(ctx, frame, art);
 
-  const title = (card.title || 'New card').replace(/\s+/g, ' ').trim() || 'New card';
+  const title = (localizedCardTitle(card) || 'New card').replace(/\s+/g, ' ').trim() || 'New card';
   canvas.setAttribute('aria-label', `${title}, ${type} card preview`);
   const titleWidth = options.largerText ? 425 : 410;
   let titleSize = 12;
@@ -322,7 +322,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
     return { lines: wrapText(value, effectWidth).slice(0, 8), size: 18, clipped: true };
   }
 
-  const effect = cardEffectLabel(card.effect).trim() || 'Card effect text…';
+  const effect = localizedCardEffect(card).trim() || 'Card effect text…';
   const fitted = fitText(effect);
   const effectLeft = (750 - effectWidth) / 2;
   ctx.fillStyle = options.largerText ? '#182323' : card.effect?.trim() ? '#112f40' : '#817586';
@@ -337,10 +337,10 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
     }
     let x = effectLeft;
     const baseColor = ctx.fillStyle;
-    for (const part of line.split(/(Vision:|Credo:|Coredo:|\b\d+\b|Vestige|Flow|Verdant|Radiance)/g)) {
+    for (const part of line.split(/(Vision:|Wizja:|Ability:|Zdolność:|Credo:|Coredo:|\b\d+\b|Vestige|Flow|Verdant|Radiance)/g)) {
       if (!part) continue;
       ctx.fillStyle = terrainColors[part === 'Vestige' ? 'Symbiosis' : part] || baseColor;
-      const isTextLabel = /^(Vision:|Credo:|Coredo:)$/.test(part);
+      const isTextLabel = /^(Vision:|Wizja:|Ability:|Zdolność:|Credo:|Coredo:)$/.test(part);
       const isLabel = isTextLabel || /^\d+$/.test(part);
       ctx.font = `${credoItalic && !isTextLabel ? 'italic ' : ''}${isLabel ? 700 : 500} ${fitted.size}px ${rulesFont}`;
       ctx.fillText(part, x, y);

@@ -1,5 +1,6 @@
 import { t } from './i18n.mjs?v=1';
 import { canEntangle, flowGroup, nodesShareSide as adjacent } from './play-flow-network.mjs';
+import { localizedCardTitle } from './card-localization.mjs';
 import { terrainLabel } from './terrain-labels.mjs';
 import { entityEffectsSuppressed, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=locales-1';
@@ -46,7 +47,7 @@ const visibleCells = board => {
   for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) {
     const key = `${x},${y}`;
     const node = board?.[key] || {};
-    cells.push({ key, node, label: `${'ABCD'[y]}${x + 1} · ${terrainLabel(node.terrain) || t('Empty')}${node.entity ? ` · ${node.entity.title || 'Entity'}` : ''}` });
+    cells.push({ key, node, label: `${'ABCD'[y]}${x + 1} · ${terrainLabel(node.terrain) || t('Empty')}${node.entity ? ` · ${localizedCardTitle(node.entity) || 'Entity'}` : ''}` });
   }
   return cells;
 };
@@ -59,7 +60,7 @@ function boardStep(label, board, predicate) {
 
 function archiveStep(label, archive, type) {
   return { label, options: (archive || []).flatMap((card, index) => card.card_type === type && (card.card_id || card.id)
-    ? [{ label: card.title || type, value: { type: 'archive', index, id: card.card_id || card.id } }] : []).reverse() };
+    ? [{ label: localizedCardTitle(card) || type, value: { type: 'archive', index, id: card.card_id || card.id } }] : []).reverse() };
 }
 
 function discardStep(hand, eventIndex) {
@@ -210,7 +211,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
         const step = archiveStep(t('Choose an Entity to Recall'), archive, 'Entity');
         const id = first.entity?.card_id || first.entity?.id;
         if (id && playerId && first.entity.owner_id === playerId) {
-          step.options.unshift({ label: first.entity.title, value: { type: 'archive', id, dissolvedAt: source } });
+          step.options.unshift({ label: localizedCardTitle(first.entity), value: { type: 'archive', id, dissolvedAt: source } });
         }
         return step;
       }

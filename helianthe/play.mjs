@@ -1,11 +1,12 @@
 import { t, translateMarkup } from './i18n.mjs?v=1';
+import { localizedCardTitle } from './card-localization.mjs';
 import { normalizedPlayEffect, terrainLabel, cardEffectLabel } from './terrain-labels.mjs';
-import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=locales-1';
+import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=localized-cards-1';
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=locales-1';
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
 import { patronDisplayName } from './patrons.mjs?v=living-soil-1';
-import { showArtworkSpinner } from './card-renderer.mjs?v=faction-outline-2';
+import { showArtworkSpinner } from './card-renderer.mjs?v=localized-cards-1';
 
 const terrainFullArtUrl = terrain => new URL(`./assets/Terrain_${terrain}_Full_Art.png`, import.meta.url).href;
 const defaultTableName = hostName => `${Array.from(String(hostName ?? '').trim() || 'Player').slice(0, 52).join("")}'s Table`;
@@ -484,7 +485,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       if (match.index > position) appendGameLogText(container, message.slice(position, match.index));
       const name = document.createElement('span');
       name.className = 'play-game-log-card';
-      name.textContent = message.slice(match.index, match.index + match.entry.title.length);
+      name.textContent = localizedCardTitle(match.entry.card);
       name._playCard = match.entry.card;
       container.append(name);
       position = match.index + match.entry.title.length;
@@ -497,7 +498,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const previousHeight = scroll.scrollHeight;
     const previousTop = scroll.scrollTop;
     const cards = (getCards?.() || []).filter(card => card?.title)
-      .map(card => ({ card, title: card.title, lower: card.title.toLocaleLowerCase() }));
+      .flatMap(card => [...new Set([card.title, localizedCardTitle(card)])]
+        .map(title => ({ card, title, lower: title.toLocaleLowerCase() })));
     if (scrollToLatest) followGameLog = true;
     const entries = [...gameLogEntries, ...localGameLog]
       .sort((a, b) => a.time - b.time || Number(a.id || 0) - Number(b.id || 0));
@@ -1703,8 +1705,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       row.className = `play-beginning-effect${beginningTargetSource === source ? ' is-choosing' : ''}${skipped ? ' is-skipped' : ''}`;
       row.draggable = canReorder && !phaseBusy;
       const heading = document.createElement('div'); heading.className = 'play-beginning-effect-heading';
-      const title = document.createElement('strong'); title.textContent = effect.card.title;
-      title.title = effect.card.title;
+      const title = document.createElement('strong'); title.textContent = localizedCardTitle(effect.card);
+      title.title = localizedCardTitle(effect.card);
       if (canReorder) {
         heading.insertAdjacentHTML('beforeend', beginningIcon('grip'));
       }
@@ -1795,7 +1797,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         choose.addEventListener('click', () => {
           beginningTargetSource = beginningTargetSource === source && beginningTargetMode === 'move' ? null : source;
           beginningTargetMode = 'move';
-          eventNotice(beginningTargetSource ? `${targetPrompt} for ${effect.card.title}.` : '');
+          eventNotice(beginningTargetSource ? `${targetPrompt} for ${localizedCardTitle(effect.card)}.` : '');
           renderBeginningEffects(); syncEventTargets();
         });
         controls.append(choose);
@@ -2167,7 +2169,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const back = document.createElement('div'); back.className = 'play-draw-flight-face play-draw-flight-back';
     const front = document.createElement('div'); front.className = 'play-draw-flight-face play-draw-flight-front';
     const canvas = document.createElement('canvas'); canvas.hidden = true;
-    const fallback = document.createElement('span'); fallback.textContent = card.title || t('Card');
+    const fallback = document.createElement('span'); fallback.textContent = localizedCardTitle(card) || t('Card');
     front.append(canvas, fallback); inner.append(back, front); flight.append(inner); document.body.append(flight);
     activeDrawFlights.add(flight);
     const previewCanvas = recall?.preview?.canvas;
@@ -2616,14 +2618,14 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const fallback = $(`game-${seat}-patron-fallback`);
     canvas.hidden = true;
     fallback.hidden = false;
-    fallback.textContent = card?.title?.split(',')[0] || '';
+    fallback.textContent = localizedCardTitle(card).split(',')[0];
     const terrain = ['Flow', 'Verdant', 'Symbiosis', 'Radiance'].includes(card?.terrain) ? card.terrain : 'Nomads';
     const frame = terrain === 'Radiance' ? 'Radiance_CardFrame_v2.png' : terrain === 'Nomads' ? 'Nomads_CardFrame_v2.png' : `${terrain}_CardFrame.png`;
     fallback.style.backgroundImage = card
       ? `url('./assets/Type_Patron_${terrain}.svg?v=faction-outline-2'), url('./assets/${frame}')`
       : `url('./assets/${frame}')`;
     fallback.style.backgroundSize = card ? '44% auto, 100% 100%' : '100% 100%';
-    $(`game-${seat}-patron-slot`).setAttribute('aria-label', `${seat === 'self' ? 'Your' : "Opponent's"} Patron: ${card?.title || 'none selected'}`);
+    $(`game-${seat}-patron-slot`).setAttribute('aria-label', `${seat === 'self' ? 'Your' : "Opponent's"} Patron: ${localizedCardTitle(card) || 'none selected'}`);
     if (!card) return;
     void (async () => {
       const artwork = card.artwork_id ? await getArtworkUrl(card.artwork_id).catch(() => '') : '';
@@ -2633,7 +2635,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         canvas.width = stagedCanvas.width;
         canvas.height = stagedCanvas.height;
         canvas.getContext('2d').drawImage(stagedCanvas, 0, 0);
-        canvas.setAttribute('aria-label', stagedCanvas.getAttribute('aria-label') || `${card.title} Patron card`);
+        canvas.setAttribute('aria-label', stagedCanvas.getAttribute('aria-label') || `${localizedCardTitle(card)} Patron card`);
         canvas.hidden = false;
         fallback.hidden = true;
       }
@@ -2674,7 +2676,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     image.hidden = true;
     fallback.hidden = false;
     showArtworkSpinner(fallback);
-    panel.setAttribute('aria-label', `Preview of ${card.title || 'card'}`);
+    panel.setAttribute('aria-label', `Preview of ${localizedCardTitle(card) || 'card'}`);
     panel.hidden = false;
     void (async () => {
       if (card.fullArtTerrain && card.fullArtUrl) {
@@ -2924,7 +2926,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       pendingFestival = null;
       if (expected === epoch && room?.id === roomId) await loadGameState(true);
       if (expected === epoch && room?.id === roomId && discardFlights.size) await archivePreviews.self.ready;
-      if (expected === epoch && room?.id === roomId) eventNotice(`${festival.card.title} evoked · drew ${result?.drawn || 0}${result?.discarded ? ` · discarded ${result.discarded}` : ''}.`, true);
+      if (expected === epoch && room?.id === roomId) eventNotice(`${localizedCardTitle(festival.card)} evoked · drew ${result?.drawn || 0}${result?.discarded ? ` · discarded ${result.discarded}` : ''}.`, true);
     } catch (error) {
       if (expected === epoch && room?.id === roomId) {
         pendingFestival = null;
@@ -3110,14 +3112,14 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         thumbnail.setAttribute('role', 'img');
       }
       thumbnail.setAttribute('aria-label', archiveRecallPicker
-        ? 'Recall ' + (item.title || 'card') + ' to your hand'
-        : (item.title || 'Card') + ' in Archive');
+        ? 'Recall ' + (localizedCardTitle(item) || 'card') + ' to your hand'
+        : (localizedCardTitle(item) || 'Card') + ' in Archive');
       const canvas = document.createElement('canvas');
       canvas.hidden = true;
       canvas.setAttribute('aria-hidden', 'true');
       const fallback = document.createElement('span');
       fallback.className = 'play-archive-gallery-fallback';
-      fallback.textContent = item.title || t('Card');
+      fallback.textContent = localizedCardTitle(item) || t('Card');
       thumbnail.append(canvas, fallback);
       const showCard = () => {
         if (archiveBrowserIndex === index) return;
@@ -3174,7 +3176,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const serial = ++archiveBrowserCardSerial;
     canvas.hidden = true;
     fallback.hidden = false;
-    fallback.textContent = card?.title || (archiveBrowserLoading ? t('Loading…')
+    fallback.textContent = localizedCardTitle(card) || (archiveBrowserLoading ? t('Loading…')
       : t('No cards in this Archive.'));
     if (!card) return;
     void (async () => {
@@ -3358,7 +3360,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const fallback = $(seat === 'self' ? 'game-archive-top' : 'game-opponent-archive-top');
     canvas.hidden = true;
     fallback.hidden = false;
-    fallback.textContent = card?.title || t('ARCHIVE');
+    fallback.textContent = localizedCardTitle(card) || t('ARCHIVE');
     preview.ready = null;
     if (!card) return;
     const flight = seat === 'self' ? Array.from(discardFlights).at(-1) : null;
@@ -3663,7 +3665,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       await refreshRoom();
       if (expected === epoch && room?.id === roomId) await loadGameState(true);
       if (expected === epoch && room?.id === roomId && discardFlights.size) await archivePreviews.self.ready;
-      if (expected === epoch && room?.id === roomId) eventNotice(`${result?.title || event.card.title} evoked${result?.drawn ? ` · drew ${result.drawn}` : ''}.`, true);
+      if (expected === epoch && room?.id === roomId) eventNotice(`${localizedCardTitle(result?.title ? result : event.card)} evoked${result?.drawn ? ` · drew ${result.drawn}` : ''}.`, true);
     } catch (error) {
       if (expected === epoch && room?.id === roomId) {
         await refreshRoom().catch(() => {});
@@ -3790,7 +3792,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       if (expected === epoch && room?.id === roomId && discardFlights.size) await archivePreviews.self.ready;
       const drawNotice = result?.drawn ? ` · drew ${result.drawn}`
         : card.title === 'Verdant Vineroots' && rule[1] === 'fertilize_draw' && result?.drawn === 0 ? ' · Horizon and Archive are empty' : '';
-      if (expected === epoch && room?.id === roomId) eventNotice(`${result?.title || card.title} evoked${drawNotice}${result?.applied ? t(' · board updated') : ''}.`, true);
+      if (expected === epoch && room?.id === roomId) eventNotice(`${localizedCardTitle(result?.title ? result : card)} evoked${drawNotice}${result?.applied ? t(' · board updated') : ''}.`, true);
     } catch (error) {
       if (expected === epoch && room?.id === roomId) {
         await refreshRoom().catch(() => {});
@@ -3958,13 +3960,13 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         ? t`${result?.title || card.title} created ${terrainLabel(result?.terrain || card.terrain)} Terrain and landed on it at ${placementCoordinates}.`
         : result?.action === 'shape'
           ? knownEntryEffect && card.title === 'River Pact Crossing'
-            ? `${result?.title || card.title} shaped ${terrainLabel(result?.terrain || entityShapeTerrain(card))} Terrain · drew ${entityDrawn} card${entityDrawn === 1 ? '' : 's'}.`
-            : `${result?.title || card.title} shaped ${terrainLabel(result?.terrain || entityShapeTerrain(card))} Terrain.${effectKind ? ' Shape effect resolved.' : /\bwhen shaped\b/i.test(normalizedEffect) ? ' This Shape effect is not automated yet.' : ''}`
+            ? `${localizedCardTitle(result?.title ? result : card)} shaped ${terrainLabel(result?.terrain || entityShapeTerrain(card))} Terrain · drew ${entityDrawn} card${entityDrawn === 1 ? '' : 's'}.`
+            : `${localizedCardTitle(result?.title ? result : card)} shaped ${terrainLabel(result?.terrain || entityShapeTerrain(card))} Terrain.${effectKind ? ' Shape effect resolved.' : /\bwhen shaped\b/i.test(normalizedEffect) ? ' This Shape effect is not automated yet.' : ''}`
           : kupalaNight
-            ? `${result?.title || card.title} placed at ${placementCoordinates} · drew ${entityDrawn} card${entityDrawn === 1 ? '' : 's'} for Entanglements.`
+            ? `${localizedCardTitle(result?.title ? result : card)} placed at ${placementCoordinates} · drew ${entityDrawn} card${entityDrawn === 1 ? '' : 's'} for Entanglements.`
             : knownEntryEffect || effectKind
-              ? `${result?.title || card.title} placed at ${placementCoordinates} · effect resolved${entityDrawn ? ` · drew ${entityDrawn}` : ''}.`
-              : `${result?.title || card.title} placed on ${terrainLabel(result?.terrain || room.board?.[source]?.terrain)} Terrain at ${placementCoordinates}.${normalizedEffect && !hasOngoingEffect ? ' Card-specific effects are not automated yet.' : ''}`), true);
+              ? `${localizedCardTitle(result?.title ? result : card)} placed at ${placementCoordinates} · effect resolved${entityDrawn ? ` · drew ${entityDrawn}` : ''}.`
+              : `${localizedCardTitle(result?.title ? result : card)} placed on ${terrainLabel(result?.terrain || room.board?.[source]?.terrain)} Terrain at ${placementCoordinates}.${normalizedEffect && !hasOngoingEffect ? ' Card-specific effects are not automated yet.' : ''}`), true);
     } catch (error) {
       if (expected === epoch && room?.id === roomId) {
         await refreshRoom().catch(() => {});
@@ -4116,7 +4118,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       button.dataset.handIndex = String(index);
       button.dataset.customClickSound = '';
       button.setAttribute('aria-label', card.card_type === 'Event'
-        ? `Evoke ${card.title || 'Event'}` : `Select ${card.title || 'Entity'}`);
+        ? `Evoke ${localizedCardTitle(card) || 'Event'}` : `Select ${localizedCardTitle(card) || 'Entity'}`);
       if (index === festivalIndex) {
         button.classList.add('is-queued');
         button.setAttribute('aria-disabled', 'true');
@@ -4131,7 +4133,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       }
       canvas.hidden = !previousCanvas && !arrivingCanvas;
       const fallback = document.createElement('span'); fallback.className = 'play-hand-fallback';
-      fallback.textContent = card.title || t('Card');
+      fallback.textContent = localizedCardTitle(card) || t('Card');
       fallback.hidden = !canvas.hidden;
       button.append(canvas, fallback);
       item.append(button);
@@ -4221,7 +4223,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       left: `${bounds.left}px`, top: `${bounds.top}px`,
       width: `${bounds.width}px`, height: `${bounds.height}px`,
     });
-    if (!draw) flight.textContent = title || card?.title || '';
+    if (!draw) flight.textContent = localizedCardTitle(card || title);
     document.body.append(flight);
     const atEdge = { transform: `translate(${dx}px, ${dy}px) rotate(${draw ? 10 : -8}deg)`, opacity: 1 };
     const atZone = { transform: 'translate(0, 0) rotate(0deg)', opacity: 1 };
@@ -4587,7 +4589,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
             ? previous.querySelector('canvas:not([hidden])') : null;
           const canvas = previousCanvas || document.createElement('canvas');
           const fallback = document.createElement('span');
-          fallback.textContent = entityCard.title || t('Entity');
+          fallback.textContent = localizedCardTitle(entityCard) || t('Entity');
           canvas.hidden = !previousCanvas;
           fallback.hidden = Boolean(previousCanvas);
           entity.append(canvas, fallback);
@@ -4633,7 +4635,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         token.alt = '';
         cell.append(token);
       }
-      cell.setAttribute('aria-label', node?.terrain ? `${terrainLabel(node.terrain)} Terrain at row ${row + 1}, column ${column + 1}${node.entity ? `, ${node.entity.title || 'Entity'} placed here` : ''}, ${node.lumens || 0} Lumens${node.protected ? ', Protected' : ''}${node.crisis ? ', Crisis' : ''}${node.entanglements?.length ? `, ${node.entanglements.length} Entanglement${node.entanglements.length === 1 ? '' : 's'}` : ''}`
+      cell.setAttribute('aria-label', node?.terrain ? `${terrainLabel(node.terrain)} Terrain at row ${row + 1}, column ${column + 1}${node.entity ? `, ${localizedCardTitle(node.entity) || 'Entity'} placed here` : ''}, ${node.lumens || 0} Lumens${node.protected ? ', Protected' : ''}${node.crisis ? ', Crisis' : ''}${node.entanglements?.length ? `, ${node.entanglements.length} Entanglement${node.entanglements.length === 1 ? '' : 's'}` : ''}`
         : node?.fertilize ? `${node.fertilize.owner_id === userId ? 'Your' : "Opponent's"} Fertilize marker on empty space at row ${row + 1}, column ${column + 1}`
           : `${isCenter ? 'Center empty space' : 'Empty space'} at row ${row + 1}, column ${column + 1}`);
       cell.addEventListener('click', event => {
@@ -5172,7 +5174,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const deck = getDecks().find(item => String(item.id) === $('deck').value);
     const patron = $('deck-patron');
     patron.hidden = !deck;
-    patron.textContent = deck ? patronDisplayName(deck.patron_name) || t('Patron unavailable') : '';
+    patron.textContent = deck ? localizedCardTitle(getPatronCard?.(deck.patron_name) || patronDisplayName(deck.patron_name)) || t('Patron unavailable') : '';
     $('deck-trigger').replaceChildren(
       makeDeckFactionLabel(deck?.name || 'No decks available', getPatronFactionIcon(deck?.patron_name))
     );
@@ -5249,7 +5251,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       if (own) hasSeat = true;
       else {
         const patronName = room[`${seat}_deck_id`] ? room[`${seat}_patron_name`] || deck?.patron_name : '';
-        const label = patronDisplayName(patronName) || (room[`${seat}_deck_id`] ? 'Patron unavailable' : 'No deck selected');
+        const label = localizedCardTitle(getPatronCard?.(patronName) || patronDisplayName(patronName)) || (room[`${seat}_deck_id`] ? 'Patron unavailable' : 'No deck selected');
         row.querySelector('.play-player-details > span').replaceChildren(
           makeDeckFactionLabel(label, getPatronFactionIcon(patronName))
         );

@@ -30,7 +30,7 @@
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-add-card-label-1').catch(error => {
+    import('./app.mjs?v=helianthe-localized-cards-1').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -490,8 +490,8 @@
             </div>
             <p>Both options use your single Entity Play action. An Entity used to Shape never enters the World.</p>
             <h3>Evoke an Event</h3>
-            <p>When you Evoke <strong>Dematerialize</strong>, resolve the chosen Entity’s <strong>When Placed</strong> effect as if you had placed it. You make its choices, and “you” in that effect refers to you. The Entity stays where it is until you Dissolve it.</p>
-            <p>Choose any objects the Event requires during resolution. Do as much as possible and put the Event in its owner's Archive. <strong>Beacon Grid</strong> requires a Radiance Terrain target before it can be Evoked. Events do not use your Entity Play action.</p>
+            <p>When you Evoke <strong data-card-title>Dematerialize</strong>, resolve the chosen Entity’s <strong>When Placed</strong> effect as if you had placed it. You make its choices, and “you” in that effect refers to you. The Entity stays where it is until you Dissolve it.</p>
+            <p>Choose any objects the Event requires during resolution. Do as much as possible and put the Event in its owner's Archive. <strong data-card-title>Beacon Grid</strong> requires a Radiance Terrain target before it can be Evoked. Events do not use your Entity Play action.</p>
             <p class="info-actions"><button type="button" data-open-tab="glossary">Look up keywords and markers</button></p>
           </section>
           <section id="rules-victory" class="guide-section">

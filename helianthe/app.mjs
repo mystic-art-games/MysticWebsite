@@ -1,14 +1,18 @@
 import { initLanguage, t } from './i18n.mjs?v=add-card-label-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=ready-status-1';
-import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=flow-and-vestige';
+import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=localized-cards-1';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=living-soil-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=locales-1';
+import { localizedCardTitle, matchesCardTitle } from './card-localization.mjs';
 import { terrainLabel, cardEffectLabel } from './terrain-labels.mjs';
-import { createPlayView } from './play.mjs?v=living-soil-1';
+import { createPlayView } from './play.mjs?v=localized-cards-1';
 
 initLanguage(document.querySelector('#site-language'));
+for (const label of document.querySelectorAll('[data-card-title]')) {
+  label.textContent = localizedCardTitle(label.textContent);
+}
 
 const clickSound = new Audio(new URL('./assets/Click.mp3', import.meta.url));
 clickSound.volume = 0.22;
@@ -352,7 +356,7 @@ function refreshDeckPatronOptions() {
   const select = $('#deck-patron-select');
   const selected = patronByName(select.value)?.name || DEFAULT_PATRON_NAME;
   select.replaceChildren();
-  for (const patron of availablePatrons()) select.append(new Option(patronDisplayName(patron.name), patron.name));
+  for (const patron of availablePatrons()) select.append(new Option(deckPatronDisplayName(patron), patron.name));
   select.value = selected;
   if (patronPicker) syncPatronPicker(select);
 }
@@ -461,7 +465,7 @@ function syncPatronPicker(select) {
 }
 
 function deckPatronDisplayName(patron) {
-  return patron ? patronCardByName(patron.name)?.title || patronDisplayName(patron.name) : '';
+  return patron ? localizedCardTitle(patronCardByName(patron.name) || patronDisplayName(patron.name)) : '';
 }
 
 function deckPatronElement(deck, className = 'deck-patron') {
@@ -549,7 +553,7 @@ function renderProfileFavoriteCard(profile) {
     return;
   }
   showArtworkSpinner(empty);
-  canvas.setAttribute('aria-label', card.title);
+  canvas.setAttribute('aria-label', localizedCardTitle(card));
   void renderFavoriteCardArtwork(canvas, card, empty, () => serial === profileFavoritePreviewSerial);
 }
 
@@ -693,7 +697,7 @@ const NO_FAVORITE_CARD_LABEL = t('Not sure yet...');
 function populateFavoriteCards(select, selectedId = '') {
   const picker = setupFavoriteCardPicker(select);
   select.replaceChildren(new Option(NO_FAVORITE_CARD_LABEL, ''));
-  for (const card of state.cards) select.append(new Option(card.title, card.id));
+  for (const card of state.cards) select.append(new Option(localizedCardTitle(card), card.id));
   select.value = selectedId || '';
   picker.options.replaceChildren();
   const addOption = card => {
@@ -701,8 +705,8 @@ function populateFavoriteCards(select, selectedId = '') {
     option.type = 'button';
     option.className = 'favorite-card-option';
     option.setAttribute('role', 'option');
-    const title = card?.title ?? NO_FAVORITE_CARD_LABEL;
-    option.dataset.cardTitle = title.toLocaleLowerCase();
+    const title = card ? localizedCardTitle(card) : NO_FAVORITE_CARD_LABEL;
+    option.dataset.cardTitle = [title, card?.title].filter(Boolean).join('\n').toLocaleLowerCase();
     if (card) option.append(cardTypeIconElement(card));
     const label = document.createElement('span');
     label.className = `favorite-card-option-label card-list-title ${terrainClass(card?.terrain)}`;
@@ -736,7 +740,7 @@ function updateFavoriteCardTrigger(select) {
     picker.trigger.append(cardTypeIconElement(card));
     const label = document.createElement('span');
     label.className = `favorite-card-option-label ${terrainClass(card.terrain)}`;
-    label.textContent = card.title;
+    label.textContent = localizedCardTitle(card);
     picker.trigger.append(label);
   } else picker.trigger.textContent = NO_FAVORITE_CARD_LABEL;
 }
@@ -1288,7 +1292,7 @@ function cardTableField(card, field, label, value, options, className) {
   const select = document.createElement('select');
   select.name = field;
   select.className = className + ' card-table-edit';
-  select.setAttribute('aria-label', `${label}: ${card.title}`);
+  select.setAttribute('aria-label', `${label}: ${localizedCardTitle(card)}`);
   for (const [optionValue, optionLabel] of options) select.append(new Option(optionLabel, optionValue));
   if (!options.has(value)) select.append(new Option(value, value));
   select.value = value;
@@ -1443,12 +1447,12 @@ function renderCardList() {
   const onlineStatusLabels = new Map([...$('#card-form').elements.online_status.options].map(option => [option.value, option.textContent]));
   const statusLabels = new Map(['draft', 'ready'].map(status => [status, cardTestingStatusLabel(status)]));
   const filteredCards = allCards.filter(card => {
-    if (!card.title.toLocaleLowerCase().includes(query) || !matchesCardFilters(card, filters)) return false;
+    if (!matchesCardTitle(card, query) || !matchesCardFilters(card, filters)) return false;
     const memberships = activeDecks.filter(deck => deck.cardIds.has(card.id) || deck.patronId === card.id).map(deck => deck.id);
     return matchesFilter(deckFilter, memberships);
   });
   renderCollectionSummary(filteredCards);
-  for (const card of filteredCards.sort((a, b) => a.title.localeCompare(b.title))) {
+  for (const card of filteredCards.sort((a, b) => localizedCardTitle(a).localeCompare(localizedCardTitle(b)))) {
     const row = document.createElement('div');
     row.className = `card-list-item${state.card?.id === card.id ? ' selected' : ''}`;
     row.tabIndex = 0;
@@ -1463,7 +1467,7 @@ function renderCardList() {
     });
     row.dataset.cardId = card.id;
     const setLabel = setLabels.get(card.card_set ?? '') || card.card_set || '';
-    const cardLabel = card.fullArtTerrain ? `${card.title} Terrain full art` : `${terrainLabel(card.terrain) || t('Neutral')} ${t(card.card_type)}: ${card.title}, ${cardTestingStatusLabel(card.testing_status)}`;
+    const cardLabel = card.fullArtTerrain ? `${localizedCardTitle(card)} Terrain full art` : `${terrainLabel(card.terrain) || t('Neutral')} ${t(card.card_type)}: ${localizedCardTitle(card)}, ${cardTestingStatusLabel(card.testing_status)}`;
     const onlineStatusValue = card.fullArtTerrain ? '—' : card.online_status || 'todo';
     const onlineStatusLabel = onlineStatusLabels.get(onlineStatusValue) ?? onlineStatusValue;
     row.setAttribute('aria-label', t`${cardLabel}, Set: ${setLabel}, Online: ${onlineStatusLabel}`);
@@ -1474,7 +1478,7 @@ function renderCardList() {
     }
     const title = document.createElement('span');
     title.className = `card-list-title ${terrainClass(card.terrain)}`;
-    title.textContent = card.title;
+    title.textContent = localizedCardTitle(card);
     row.append(cardListIcons(card), title);
     const testingStatus = card.testing_status === 'ready' ? 'ready' : 'draft';
     const statusCell = cardTableField(card, 'testing_status', 'Status', testingStatus, statusLabels,
@@ -1576,7 +1580,7 @@ function openAddToDeckModal(card) {
   const decks = state.decks.filter(deck => state.isAdmin || deck.owner_id === state.user.id);
   if (!decks.length) return status(t('Create a deck before adding cards.'), true);
   addToDeckCard = card;
-  $('#add-to-deck-title').textContent = t`Add ${card.title} to Deck`;
+  $('#add-to-deck-title').textContent = t`Add ${localizedCardTitle(card)} to Deck`;
   const select = $('#add-to-deck-select');
   select.replaceChildren(...decks.map(deck => new Option(deck.name, deck.id)));
   $('#add-to-deck-modal').hidden = false;
@@ -1954,13 +1958,13 @@ function selectCard(card, { openMobile = false } = {}) {
   const terrainPreview = Boolean(card?.fullArtTerrain);
   $('#cards-view').classList.toggle('is-terrain-preview', terrainPreview);
   $('#card-canvas').tabIndex = terrainPreview ? -1 : 0;
-  $('#card-canvas').setAttribute('aria-label', terrainPreview ? `${card.title} Terrain full art` : 'Card preview');
+  $('#card-canvas').setAttribute('aria-label', terrainPreview ? `${localizedCardTitle(card)} Terrain full art` : 'Card preview');
   updateEditCardButton('#edit-card', card);
   const deleteButton = $('#delete-card');
   deleteButton.hidden = !canDeleteCard(card);
   deleteButton.disabled = deleteButton.hidden;
   updateAddToDeckButtons(card);
-  $('#card-heading').textContent = card?.title || t('New card');
+  $('#card-heading').textContent = localizedCardTitle(card) || t('New card');
   void showArtwork(card);
   syncSelectedCardRow(card?.id);
   if (openMobile) {
@@ -2132,12 +2136,12 @@ function renderDeckCards() {
     const row = document.createElement('div'); row.className = `card-list-item deck-card-row${state.deckPreviewCard?.id === card.id ? ' selected' : ''}`;
     row.dataset.cardId = card.id;
     row.setAttribute('role', 'button');
-    row.setAttribute('aria-label', `${terrainLabel(card.terrain) || t('Neutral')} ${t(card.card_type)}: ${card.title}`);
+    row.setAttribute('aria-label', `${terrainLabel(card.terrain) || t('Neutral')} ${t(card.card_type)}: ${localizedCardTitle(card)}`);
     row.tabIndex = 0;
     row.addEventListener('click', () => selectDeckCardFromList(card));
     row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectDeckCardFromList(card); } });
     row.append(cardListIcons(card));
-    const label = document.createElement('span'); label.className = `card-list-title ${terrainClass(card.terrain)}`; label.textContent = card.title;
+    const label = document.createElement('span'); label.className = `card-list-title ${terrainClass(card.terrain)}`; label.textContent = localizedCardTitle(card);
     row.append(label);
     if (mine) {
       const controls = document.createElement('span');
@@ -2146,16 +2150,16 @@ function renderDeckCards() {
       decrement.type = 'button';
       decrement.className = 'deck-copy-button action-delete';
       decrement.textContent = '−';
-      decrement.setAttribute('aria-label', t`Remove one copy of ${card.title}`);
+      decrement.setAttribute('aria-label', t`Remove one copy of ${localizedCardTitle(card)}`);
       const count = document.createElement('strong');
       count.className = 'deck-copy-count';
       count.textContent = String(copies);
-      count.setAttribute('aria-label', t`${copies} copies of ${card.title}`);
+      count.setAttribute('aria-label', t`${copies} copies of ${localizedCardTitle(card)}`);
       const increment = document.createElement('button');
       increment.type = 'button';
       increment.className = 'deck-copy-button action-add-save';
       increment.textContent = '+';
-      increment.setAttribute('aria-label', t`Add one copy of ${card.title}`);
+      increment.setAttribute('aria-label', t`Add one copy of ${localizedCardTitle(card)}`);
       increment.disabled = copies >= 2;
       const changeCopies = nextCopies => {
         const deck = state.deck;
@@ -2245,7 +2249,7 @@ function cardSearchOption(card, onSelect) {
   option.append(cardTypeIconElement(card));
   const title = document.createElement('span');
   title.className = `card-list-title ${terrainClass(card.terrain)}`;
-  title.textContent = card.title;
+  title.textContent = localizedCardTitle(card);
   option.append(title);
   option.addEventListener('click', onSelect);
   return option;
@@ -2256,11 +2260,11 @@ function renderCardSearchSuggestions() {
   const suggestions = $('#card-search-suggestions');
   const query = input.value.trim().toLocaleLowerCase();
   const cards = [...state.cards, ...patronCards]
-    .filter(card => !query || card.title.toLocaleLowerCase().includes(query))
-    .sort((a, b) => a.title.localeCompare(b.title));
+    .filter(card => !query || matchesCardTitle(card, query))
+    .sort((a, b) => localizedCardTitle(a).localeCompare(localizedCardTitle(b)));
   suggestions.replaceChildren();
   for (const card of cards) suggestions.append(cardSearchOption(card, () => {
-    input.value = card.title;
+    input.value = localizedCardTitle(card);
     closeCardSearchSuggestions(input, suggestions);
     if (state.card === card) renderCardList();
     selectCardFromList(card);
@@ -2277,8 +2281,8 @@ function renderDeckCardSuggestions() {
   suggestions.replaceChildren();
   if (!state.deck) { closeCardSearchSuggestions(input, suggestions); return; }
   const cards = state.cards
-    .filter(card => !query || card.title.toLocaleLowerCase().includes(query))
-    .sort((a, b) => a.title.localeCompare(b.title));
+    .filter(card => !query || matchesCardTitle(card, query))
+    .sort((a, b) => localizedCardTitle(a).localeCompare(localizedCardTitle(b)));
   for (const card of cards) {
     suggestions.append(cardSearchOption(card, () => {
       input.value = '';
@@ -3370,7 +3374,7 @@ $('#confirm-add-to-deck').addEventListener('click', async () => {
     const copies = deckCards.find(item => item.card_id === card.id)?.copies || 0;
     if (copies >= 2) {
       closeAddToDeckModal();
-      return status(t`${deck.name} already has two copies of ${card.title}.`);
+      return status(t`${deck.name} already has two copies of ${localizedCardTitle(card)}.`);
     }
     await api.setDeckCard(state.user.id, deck, card.id, copies + 1, state.isAdmin);
     invalidateDeckFilterContents(deck.id);
@@ -3389,7 +3393,7 @@ document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !$('#add-to-deck-modal').hidden) closeAddToDeckModal();
 });
 $('#download-png').addEventListener('click', async () => {
-  try { await downloadCardPNG($('#card-canvas'), state.card?.title); }
+  try { await downloadCardPNG($('#card-canvas'), localizedCardTitle(state.card)); }
   catch (cause) { status(cause.message, true); }
 });
 for (const [buttonId, canvasId, getCard] of [
@@ -3399,7 +3403,7 @@ for (const [buttonId, canvasId, getCard] of [
   $(`#${buttonId}`).addEventListener('click', async () => {
     const card = getCard();
     if (!card) return;
-    try { await downloadCardPNG($(`#${canvasId}`), card.title); }
+    try { await downloadCardPNG($(`#${canvasId}`), localizedCardTitle(card)); }
     catch (cause) { status(cause.message, true); }
   });
 }
@@ -3417,7 +3421,7 @@ for (const [buttonId, getCard] of [
 $('#delete-card').addEventListener('click', async () => {
   const card = state.card;
   if (!canDeleteCard(card)) return;
-  $('#delete-card-description').textContent = t`Delete “${card.title}”? This cannot be undone.`;
+  $('#delete-card-description').textContent = t`Delete “${localizedCardTitle(card)}”? This cannot be undone.`;
   $('#delete-card-modal').hidden = false;
   document.body.classList.add('auth-modal-open');
   $('#cancel-delete-card').focus();
@@ -3531,8 +3535,8 @@ async function saveCardForm() {
       artworkUrlCache.set(artwork.id, URL.createObjectURL(file));
 
     }
-    if (card.title !== editingCard.title && $('#card-search').value === editingCard.title) {
-      $('#card-search').value = card.title;
+    if ([editingCard.title, localizedCardTitle(editingCard)].includes($('#card-search').value)) {
+      $('#card-search').value = localizedCardTitle(card);
     }
     closeCardField();
     publishSavedCard(card);
