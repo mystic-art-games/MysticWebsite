@@ -1353,7 +1353,7 @@ async function saveCardTableField(card, select, field) {
 const setIconUrls = new Map();
 
 function cardTableSetIcon(set) {
-  if (set !== 'core' && set !== 'deckbuilding-box') return null;
+  if (set !== 'core' && set !== 'deckbuilding-box' && set !== 'friend-patrons') return null;
   if (!setIconUrls.has(set)) {
     const canvas = document.createElement('canvas');
     canvas.width = 22;
@@ -1372,24 +1372,30 @@ function cardTableSetIcon(set) {
   return icon;
 }
 
+function decorateSetSelect(select) {
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.append(document.createElement('selectedcontent'));
+  for (const option of select.options) {
+    const icon = cardTableSetIcon(option.value);
+    if (icon) option.prepend(icon);
+  }
+  select.prepend(trigger);
+}
+
 function cardTableSetCell(card, setLabels) {
   const set = card.card_set ?? '';
   const field = cardTableField(card, 'card_set', 'Set', set, setLabels, 'card-list-set');
   if (field.tagName === 'SELECT') {
-    const trigger = document.createElement('button');
-    trigger.type = 'button';
-    trigger.append(document.createElement('selectedcontent'));
-    for (const option of field.options) {
-      const icon = cardTableSetIcon(option.value);
-      if (icon) option.prepend(icon);
-    }
-    field.prepend(trigger);
+    decorateSetSelect(field);
   } else {
     const icon = cardTableSetIcon(set);
     if (icon) field.prepend(icon);
   }
   return field;
 }
+
+decorateSetSelect($('#card-form').elements.card_set);
 
 const deckFilterContents = new Map();
 

@@ -1058,7 +1058,8 @@ body.dark-mode .tag-picker-option:has(input:checked) { border-color: #b9dc8c; ba
 .card-field-dialog .card-field-content select::picker(select) { appearance: base-select; }
 .card-field-dialog .card-field-content select { display: flex; align-items: center; justify-content: space-between; gap: .4rem; padding: .45rem .4rem; font-size: .82rem; }
 #cards-view #card-list select.card-list-set > button,
-#card-form :is(select[name="terrain"], select[name="card_type"]) > button { min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: start; }
+#card-form :is(select[name="terrain"], select[name="card_type"], select[name="card_set"]) > button { min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; text-align: start; }
+#card-form select[name="card_set"] :is(option, selectedcontent),
 #card-form :is(.terrain-choice, .card-type-choice) { display: flex; align-items: center; gap: .3rem; min-width: 0; font-weight: 700; }
 #card-form :is(.terrain-choice .card-faction-icon, .card-type-choice .card-kind-icon) { flex-basis: 1.05rem; width: 1.05rem; height: 1.05rem; }
 .card-field-content select[name="terrain"]:disabled { border-color: #b9c1bb; background: #e3e6e3; color: #6b756f; cursor: not-allowed; opacity: 1; }
