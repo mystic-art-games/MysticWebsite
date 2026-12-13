@@ -1380,18 +1380,66 @@ function cardTableSetCell(card, setLabels) {
   return field;
 }
 
+const deckFilterContents = new Map();
+
+function invalidateDeckFilterContents(deckId) {
+  if (deckId) deckFilterContents.delete(deckId);
+  else deckFilterContents.clear();
+  if (!$('#cards-view').hidden && cardFilterStates('card-filter-deck').size) renderCardList();
+}
+
+function loadDeckFilterContents(deckId) {
+  const entry = {};
+  deckFilterContents.set(deckId, entry);
+  void api.listDeckCards(deckId).then(cards => {
+    entry.cardIds = new Set(cards.filter(card => card.copies > 0).map(card => card.card_id));
+  }).catch(() => {
+    entry.failed = true;
+  }).finally(() => {
+    if (deckFilterContents.get(deckId) === entry && cardFilterStates('card-filter-deck').has(deckId)) renderCardList();
+  });
+}
+
 function renderCardList() {
   const query = $('#card-search').value.trim().toLocaleLowerCase();
   const list = $('#card-list');
   list.replaceChildren();
   const allCards = [...state.cards, ...patronCards, ...terrainCards];
   renderTagFilters('card-filter-tags', allCards, renderCardList);
+  const decksById = new Map(state.decks.map(deck => [deck.id, deck]));
+  const deckOptions = [...decksById.values()].sort((a, b) => a.name.localeCompare(b.name));
+  renderFilterOptions('card-filter-deck', deckOptions.map(deck => [deck.id, deck.name]), renderCardList);
+  $('#card-filter-deck').parentElement.hidden = !deckOptions.length;
+  const deckFilter = cardFilterStates('card-filter-deck');
   const filters = readCardFilters('card');
   renderActiveCardFilters('card', renderCardList, $('#card-search').value.trim());
+  for (const id of deckFilter.keys()) {
+    if (!deckFilterContents.has(id)) loadDeckFilterContents(id);
+  }
+  const activeDecks = [...deckFilter.keys()].map(id => ({
+    id,
+    ...deckFilterContents.get(id),
+    patronId: patronCardByName(patronByName(decksById.get(id)?.patron_name)?.name)?.id,
+  }));
+  const failed = activeDecks.filter(deck => deck.failed);
+  if (failed.length || activeDecks.some(deck => !deck.cardIds)) {
+    $('#cards-summary').replaceChildren();
+    if (failed.length) {
+      list.append(button('Could not load decks. Retry', () => {
+        for (const deck of failed) deckFilterContents.delete(deck.id);
+        renderCardList();
+      }));
+    } else list.textContent = 'Loading decks…';
+    return;
+  }
   const setLabels = new Map([...$('#card-form').elements.card_set.options].map(option => [option.value, option.textContent]));
   const onlineStatusLabels = new Map([...$('#card-form').elements.online_status.options].map(option => [option.value, option.textContent]));
   const statusLabels = new Map(['draft', 'ready'].map(status => [status, cardTestingStatusLabel(status)]));
-  const filteredCards = allCards.filter(card => card.title.toLocaleLowerCase().includes(query) && matchesCardFilters(card, filters));
+  const filteredCards = allCards.filter(card => {
+    if (!card.title.toLocaleLowerCase().includes(query) || !matchesCardFilters(card, filters)) return false;
+    const memberships = activeDecks.filter(deck => deck.cardIds.has(card.id) || deck.patronId === card.id).map(deck => deck.id);
+    return matchesFilter(deckFilter, memberships);
+  });
   renderCollectionSummary(filteredCards);
   for (const card of filteredCards.sort((a, b) => a.title.localeCompare(b.title))) {
     const row = document.createElement('div');
@@ -2118,6 +2166,7 @@ function renderDeckCards() {
         void promise.then(() => {
           if (deckCopyUpdates.get(key)?.token !== token) return;
           deckCopyUpdates.delete(key);
+          invalidateDeckFilterContents(deck.id);
           status(nextCopies === 0 ? `Removed ${card.title} from ${deck.name}.` : `Saved ${card.title} in ${deck.name}.`);
         }).catch(async cause => {
           if (deckCopyUpdates.get(key)?.token !== token) return;
@@ -2236,6 +2285,7 @@ function renderDeckCardSuggestions() {
       recentDeckCardAddition = { deckId: deck.id, cardId: card.id, expiresAt: performance.now() + 3000 };
       void api.setDeckCard(state.user.id, deck, card.id, copies + 1, state.isAdmin)
         .then(async () => {
+          invalidateDeckFilterContents(deck.id);
           const deckCards = await api.listDeckCards(deck.id);
           if (state.deck?.id !== deck.id) return;
           state.deckCards = deckCards;
@@ -2711,13 +2761,17 @@ function startRealtimeSync() {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cards' }, refreshCards)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, refreshProfiles)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'decks' }, refreshDecks)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'deck_cards' }, refreshDecks)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'deck_cards' }, payload => {
+      invalidateDeckFilterContents(payload.new?.deck_id || payload.old?.deck_id);
+      void refreshDecks();
+    })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ideas' }, () => { if (!$('#ideas-view').hidden) void loadIdeas(); });
   if (sharedPatronOverrides) channel.on('postgres_changes', { event: '*', schema: 'public', table: 'patron_card_overrides' }, refreshCards);
   state.realtimeChannel = channel.subscribe();
 }
 
 function stopRealtimeSync() {
+  deckFilterContents.clear();
   if (!state.realtimeChannel) return;
   void client.removeChannel(state.realtimeChannel);
   state.realtimeChannel = null;
@@ -3197,6 +3251,7 @@ $('#confirm-add-to-deck').addEventListener('click', async () => {
       return status(`${deck.name} already has two copies of ${card.title}.`);
     }
     await api.setDeckCard(state.user.id, deck, card.id, copies + 1, state.isAdmin);
+    invalidateDeckFilterContents(deck.id);
     if (state.deck?.id === deck.id) {
       state.deckCards = await api.listDeckCards(deck.id);
       renderDeckCards();
