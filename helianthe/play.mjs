@@ -202,7 +202,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       <div class="play-game-board-wrap">
       <div class="play-game-left-stack">
         <aside id="play-game-card-preview" class="play-game-card-preview" aria-label="Card preview" hidden><canvas id="play-game-card-preview-canvas" hidden></canvas><img id="play-game-card-preview-image" alt="" hidden><span id="play-game-card-preview-fallback" class="play-hand-fallback"></span></aside>
-        <aside id="play-game-beginning-effects" class="play-beginning-effects" aria-label="Beginning of Turn Entity effects" hidden><strong>Beginning of Turn effects</strong><section class="play-beginning-zone" aria-label="Active effects"><ol id="play-game-beginning-list"></ol></section><section class="play-beginning-zone play-beginning-skipped-zone" aria-labelledby="play-game-beginning-skipped-title"><h3 id="play-game-beginning-skipped-title">Skip this turn</h3><ol id="play-game-beginning-skipped-list"></ol></section><div id="play-game-beginning-actions" class="play-beginning-actions" hidden><button id="play-game-beginning-one" type="button" class="action-add-save">Resolve One</button><button id="play-game-beginning-all" type="button" class="action-add-save">Resolve All</button></div></aside>
+        <aside id="play-game-beginning-effects" class="play-beginning-effects" aria-label="Sunrise Entity effects" hidden><strong>Sunrise effects</strong><section class="play-beginning-zone" aria-label="Active effects"><ol id="play-game-beginning-list"></ol></section><section class="play-beginning-zone play-beginning-skipped-zone" aria-labelledby="play-game-beginning-skipped-title"><h3 id="play-game-beginning-skipped-title">Skip this turn</h3><ol id="play-game-beginning-skipped-list"></ol></section><div id="play-game-beginning-actions" class="play-beginning-actions" hidden><button id="play-game-beginning-one" type="button" class="action-add-save">Resolve One</button><button id="play-game-beginning-all" type="button" class="action-add-save">Resolve All</button></div></aside>
       </div>
       <svg class="play-beginning-connector" aria-hidden="true"><path id="play-game-beginning-connector"></path></svg>
       <div id="play-game-beginning-tooltip" class="play-beginning-tooltip" aria-hidden="true" hidden></div>
@@ -241,15 +241,15 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       <aside id="play-game-phases" class="play-game-phases" aria-label="Turn phases" hidden>
         <p id="play-game-turn-owner" class="play-game-turn-owner" aria-live="polite"></p>
         <ol class="play-game-phase-list">
-          <li data-phase="0"><span class="play-game-phase-marker" aria-hidden="true"></span>Beginning of Turn</li>
+          <li data-phase="0"><span class="play-game-phase-marker" aria-hidden="true"></span>Sunrise</li>
           <li data-phase="1"><span class="play-game-phase-marker" aria-hidden="true"></span>Draw</li>
-          <li data-phase="2"><span class="play-game-phase-marker" aria-hidden="true"></span>Main Phase</li>
-          <li data-phase="3"><span class="play-game-phase-marker" aria-hidden="true"></span>End of Turn</li>
+          <li data-phase="2"><span class="play-game-phase-marker" aria-hidden="true"></span>Act</li>
+          <li data-phase="3"><span class="play-game-phase-marker" aria-hidden="true"></span>Sunset</li>
         </ol>
-        <p id="play-game-first-turn-note" class="play-game-first-turn-note" hidden>You go first. Skip Beginning of Turn and Draw on your first turn.</p>
+        <p id="play-game-first-turn-note" class="play-game-first-turn-note" hidden>You go first. Skip Sunrise and Draw on your first turn.</p>
       </aside>
         <div class="play-game-phase-actions">
-          <button id="play-game-extra-draw" class="action-add-save play-game-next-phase play-game-extra-draw" type="button" aria-label="Draw one card instead of playing and go to End of Turn" hidden>Draw Instead</button>
+          <button id="play-game-extra-draw" class="action-add-save play-game-next-phase play-game-extra-draw" type="button" aria-label="Draw one card instead of playing and go to Sunset" hidden>Draw Instead</button>
           <button id="play-game-next-phase" class="action-add-save play-game-next-phase" type="button">Next Phase</button>
         </div>
       </div></div>
@@ -2726,7 +2726,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   function cardPlayBlockReason(card, handIndex) {
     if (['mulligan_first', 'mulligan_second'].includes(room?.turn_phase)) return 'You can play cards after both players finish their mulligans.';
     if (room?.turn_player_id !== userId) return "You can play cards only on your turn.";
-    if (room?.turn_phase !== 'main') return 'You can play cards only during your Main Phase.';
+    if (room?.turn_phase !== 'main') return 'You can play cards only during Act.';
     if (pendingFestival) return `Finish resolving ${pendingFestival.card.title} first.`;
     if (phaseBusy) return 'Wait for the current action to finish.';
     if (card.card_type === 'Entity') {
