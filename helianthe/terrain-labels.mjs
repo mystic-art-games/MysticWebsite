@@ -1,5 +1,7 @@
+import { t } from './i18n.mjs?v=add-card-label-1';
+
 // Keep the stored Terrain key for existing cards, decks, artwork and Play snapshots.
-export const terrainLabel = terrain => terrain === 'Symbiosis' ? 'Vestige' : terrain;
+export const terrainLabel = terrain => terrain == null ? terrain : t(terrain === 'Symbiosis' ? 'Vestige' : terrain);
 
 export const cardEffectLabel = effect => String(effect || '').replace(/\bSymbiosis\b/gi, 'Vestige').replace(/\bWorld\b/g, 'Region').replace(/\bNodes?\b/g, word => word === 'Node' ? 'Zone' : 'Zones');
 

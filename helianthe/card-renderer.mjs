@@ -25,6 +25,12 @@ const frameVerticalInsets = {
   Neutral: { top: 2, bottom: 13 },
 };
 const terrainColors = { Symbiosis: '#784997', Flow: '#428da7', Verdant: '#68a66c', Radiance: '#e0b52f' };
+const terrainTextKeys = {
+  Vestige: 'Symbiosis', Dziedzictwo: 'Symbiosis', Dziedzictwa: 'Symbiosis',
+  Przepływ: 'Flow', Przepływu: 'Flow',
+  Zieleń: 'Verdant', Zieleni: 'Verdant',
+  Blask: 'Radiance', Blasku: 'Radiance',
+};
 const factionSymbols = {
   Symbiosis: 'Faction_Symbiosis.png?v=small-icons',
   Flow: 'Faction_Flow.png?v=small-icons',
@@ -356,9 +362,9 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
     }
     let x = effectLeft;
     const baseColor = ctx.fillStyle;
-    for (const part of line.split(/(Vision:|Wizja:|Ability:|Zdolność:|Credo:|Coredo:|\b\d+\b|Vestige|Flow|Verdant|Radiance)/g)) {
+    for (const part of line.split(/(Vision:|Wizja:|Ability:|Zdolność:|Credo:|Coredo:|\b\d+\b|(?<![\p{L}])(?:Vestige|Flow|Verdant|Radiance|Dziedzictw[oa]|Przepływu?|Zieleń|Zieleni|Blasku?)(?![\p{L}]))/gu)) {
       if (!part) continue;
-      ctx.fillStyle = terrainColors[part === 'Vestige' ? 'Symbiosis' : part] || baseColor;
+      ctx.fillStyle = terrainColors[terrainTextKeys[part] ?? part] || baseColor;
       const isTextLabel = /^(Vision:|Wizja:|Ability:|Zdolność:|Credo:|Coredo:)$/.test(part);
       const isLabel = isTextLabel || /^\d+$/.test(part);
       ctx.font = `${credoItalic && !isTextLabel ? 'italic ' : ''}${isLabel ? 700 : 500} ${fitted.size}px ${rulesFont}`;
