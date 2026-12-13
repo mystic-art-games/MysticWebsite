@@ -170,8 +170,8 @@ body:not(.dark-mode) #profile-form .favorite-card-trigger { background: #fff !im
 .about-content::-webkit-scrollbar { display: none; }
 .about-panel .panel-head { display: none; }
 .about-panel .about-section { border: 0; background: transparent; }
-.about-intro { margin: 0 0 1.35rem; }
-.about-intro p { line-height: 1.65; }
+.about-intro { max-width: 76ch; margin: 0 0 1.35rem; }
+.about-intro p { margin: .65rem 0 0; line-height: 1.6; }
 .about-lead { color: #265847; font-size: 1.25rem; font-weight: 700; }
 .about-definition { margin: 1rem auto 0; max-width: 760px; color: #68756d; font-size: .9rem; font-style: italic; }
 .about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -1195,7 +1195,7 @@ body.dark-mode .cards-summary .deck-summary-colors { border-top-color: rgba(226,
 .deck-copy-count { flex: 0 0 1rem; text-align: center; font-size: .9rem; }
 .deck-card-row > strong { grid-column: 3; text-align: center; }
 @media (min-width: 851px) {
-  .about-lead { max-width: 700px; margin-inline: auto; font-size: 1.3rem; white-space: normal; }
+  .about-lead { font-size: 1.3rem; }
   html, body { height: 100%; overflow: hidden; }
   .workspace, .patrons-workspace { height: calc(100vh - 116px); min-height: 0; overflow: hidden; }
   #about-view.about-workspace { height: calc(100vh - 84px); min-height: 0; overflow: hidden; }
@@ -1231,8 +1231,8 @@ body.dark-mode .masthead nav.mobile-menu-open button.active {
   .art-scroll-wrap.about-scroll-wrap { inset: 10% 4% 10% 4%; }
   .about-content { width: 100%; padding-right: .75rem; padding-left: .75rem; }
   .about-lead { font-size: 1.05rem; white-space: normal; }
-  .about-intro { margin: 1rem auto 1.4rem; }
-  .about-intro p { text-align: justify; }
+  .about-intro { margin: 0 0 1.4rem; }
+  #about-view .about-intro p, #about-view .about-principles :is(h2, h3, p, li) { text-align: start; }
   .terrain-icon { width: 100px; height: 70px; }
   .workspace,
   .patrons-workspace { background: transparent; border: 0; padding: 0; }
@@ -1388,7 +1388,7 @@ body.dark-mode .masthead nav.mobile-menu-open button.active {
   .vision-board-figure { max-width: 420px; }
   .rules-layout { grid-template-columns: 1fr; }
   .terrain-reference { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; height: auto; min-height: 0; aspect-ratio: 1.24 / 1; padding-top: 0; background-size: 100% auto; background-position: center; }
-  .about-intro { margin: 0 auto; }
+  .about-intro { margin-inline: 0; }
   .about-intro p:first-child { margin-top: 0; }
   .about-intro p:first-child { text-align: center; }
 }
@@ -2193,7 +2193,7 @@ body.dark-mode #card-field-modal .card-field-dialog {
 .about-intro h1,
 .guide-intro h1 { margin-bottom: .55rem; color: #265847; }
 .about-intro h1 { font-family: Nunito, Arial, sans-serif; font-weight: 800; }
-.about-intro .about-lead { margin-bottom: .45rem; }
+#about-view .about-principles { padding-inline: 0; }
 .info-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.25rem; }
 .info-actions button,
 .guide-intro { margin: 0 0 1.35rem; }
