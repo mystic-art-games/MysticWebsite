@@ -2462,7 +2462,10 @@ function selectDeckFromUrl({ updateUrl = true } = {}) {
   const deck = route && state.decks.find(item => (
     route.id ? String(item.id) === route.id : deckUrlName(item) === route.name
   ));
-  return selectDeck(deck || null, { updateUrl });
+  const renamedStarter = !deck && !route?.id && /^(Flow|Radiance|Symbiosis|Verdant)_Core_Set$/.test(route?.name || '')
+    ? state.decks.find(item => deckUrlName(item) === route.name.replace('_Core_Set', '_Aurelia_Reborn'))
+    : null;
+  return selectDeck(deck || renamedStarter || null, { updateUrl });
 }
 
 let deckSelectionVersion = 0;
