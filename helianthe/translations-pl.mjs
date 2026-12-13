@@ -35,7 +35,7 @@ export const polish = {
   "Add a title and a short description.": "Dodaj tytuł i krótki opis.",
   "Add card to Deck": "Dodaj kartę do talii",
   "Add New Card": "Dodaj kartę",
-  "Add New Deck": "Dodaj nową talię",
+  "Add New Deck": "Dodaj talię",
   "Add to Deck": "Dodaj do talii",
   "Add your idea": "Dodaj pomysł",
   "Added {} to {}.": "Dodano kartę {} do talii {}.",
