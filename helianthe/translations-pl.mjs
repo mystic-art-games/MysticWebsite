@@ -34,7 +34,7 @@ export const polish = {
   "Add a short bio to your profile.": "Dodaj krótki opis do swojego profilu.",
   "Add a title and a short description.": "Dodaj tytuł i krótki opis.",
   "Add card to Deck": "Dodaj kartę do talii",
-  "Add New Card": "Dodaj nową kartę",
+  "Add New Card": "Dodaj kartę",
   "Add New Deck": "Dodaj nową talię",
   "Add to Deck": "Dodaj do talii",
   "Add your idea": "Dodaj pomysł",
