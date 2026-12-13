@@ -1,4 +1,4 @@
-import { initLanguage, t } from './i18n.mjs?v=add-card-label-1';
+import { initLanguage, language, t } from './i18n.mjs?v=add-card-label-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=polish-card-fields-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=polish-card-fields-1';
@@ -1924,6 +1924,9 @@ function openCardEditor(card = state.card) {
   state.cardAuthorEdited = false;
   const form = $('#card-form');
   form.reset();
+  for (const field of form.querySelectorAll('[data-card-language]')) {
+    field.hidden = field.dataset.cardLanguage !== language;
+  }
   form.elements.title.value = card.title;
   editedPolishFields.clear();
   form.elements.polish_name.value = polishCardTitle(card);
@@ -1936,7 +1939,7 @@ function openCardEditor(card = state.card) {
   form.elements.online_status.value = card.online_status === 'done' ? 'done' : 'todo';
   form.elements.online_status.disabled = !onlineStatusAvailable;
   $('#card-online-status-note').hidden = onlineStatusAvailable;
-  form.elements.effect.value = cardEffectLabel(card.effect);
+  form.elements.effect.value = language === 'pl' ? card.effect || '' : cardEffectLabel(card.effect);
   form.elements.card_set.value = card.card_set || '';
   syncTerrain();
   renderAuthorOptions($('#card-author-options'), initialCardAuthorIds(card), card.author);
@@ -1963,7 +1966,8 @@ function openCardEditor(card = state.card) {
   const canvas = $('#card-edit-canvas');
   canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
   dialog.showModal();
-  form.elements.title.focus({ preventScroll: true });
+  const visibleTitle = language === 'pl' ? form.elements.polish_name : form.elements.title;
+  visibleTitle.focus({ preventScroll: true });
   renderEditCardPreview();
 }
 
