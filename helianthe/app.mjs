@@ -1,11 +1,14 @@
+import { initLanguage, t } from './i18n.mjs?v=1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
-import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=flow-and-vestige';
+import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=locales-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=flow-and-vestige';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=flow-and-vestige';
-import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=flow-and-vestige';
+import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=locales-1';
 import { terrainLabel, cardEffectLabel } from './terrain-labels.mjs';
-import { createPlayView } from './play.mjs?v=flow-and-vestige';
+import { createPlayView } from './play.mjs?v=locales-1';
+
+initLanguage(document.querySelector('#site-language'));
 
 const clickSound = new Audio(new URL('./assets/Click.mp3', import.meta.url));
 clickSound.volume = 0.22;
@@ -20,7 +23,7 @@ document.addEventListener('click', event => {
 const DEFAULT_PATRON_NAME = PATRONS[0].name;
 
 document.title = ['127.0.0.1', 'localhost', '::1'].includes(window.location.hostname)
-  ? 'Helianthe — Local Preview'
+  ? t('Helianthe — Local Preview')
   : 'Helianthe';
 
 const $ = selector => document.querySelector(selector);
@@ -88,7 +91,7 @@ terrainCards.push({
   fullArtUrl: new URL('./assets/Center_Card.png', import.meta.url).href,
   tags: [],
 });
-for (const text of document.querySelectorAll('[data-faction-vision]')) text.textContent = FACTION_VISIONS[text.dataset.factionVision];
+for (const text of document.querySelectorAll('[data-faction-vision]')) text.textContent = t(FACTION_VISIONS[text.dataset.factionVision]);
 
 function readLegacyPatronData(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -141,12 +144,12 @@ async function importReadyPatrons(rows) {
   const button = $('#import-ready-patrons');
   if (!state.isAdmin || !sharedPatronOverrides || button.disabled) return;
   button.disabled = true;
-  patronImportStatus('Checking existing Patron artwork…');
+  patronImportStatus(t('Checking existing Patron artwork…'));
   try {
     const missing = rows.filter(row => !sharedPatronOverrides.has(row.patron_id));
     await Promise.all(missing.map(async row => {
       try { await api.fetchArtwork(row.artwork_id); }
-      catch { throw new Error(`The uploaded artwork for ${row.title} could not be found. Import stopped.`); }
+      catch { throw new Error(t`The uploaded artwork for ${row.title} could not be found. Import stopped.`); }
     }));
     const added = missing.length ? await api.importPatronOverrides(missing) : [];
     await reloadCollections();
@@ -154,7 +157,7 @@ async function importReadyPatrons(rows) {
       selectCard(patronCards.find(card => card.id === state.card.id) || state.cards[0] || patronCards[0]);
     }
     if (state.deck) void renderDeckPatron(patronByName(state.deck.patron_name));
-    patronImportStatus(added.length ? 'Balanced Patrons imported. Existing shared cards were kept.' : 'The shared Patron cards already exist.');
+    patronImportStatus(added.length ? t('Balanced Patrons imported. Existing shared cards were kept.') : t('The shared Patron cards already exist.'));
   } catch (cause) {
     patronImportStatus(cause.message);
   } finally {
@@ -167,7 +170,7 @@ $('#import-ready-patrons').addEventListener('click', () => {
   try {
     void importReadyPatrons(firstBoxPatronImportRows(readLegacyPatronData(PATRON_CARD_OVERRIDES_KEY, {})));
   } catch {
-    patronImportStatus('Choose the JSON export from the Chrome session that has all four Balanced Patrons.');
+    patronImportStatus(t('Choose the JSON export from the Chrome session that has all four Balanced Patrons.'));
     $('#patron-import-file').click();
   }
 });
@@ -185,7 +188,7 @@ function applyTheme(dark) {
   document.documentElement.classList.toggle('dark-mode', dark);
   document.body.classList.toggle('dark-mode', dark);
   const toggle = $('#theme-toggle');
-  toggle.querySelector('.theme-state').textContent = dark ? 'On' : 'Off';
+  toggle.querySelector('.theme-state').textContent = dark ? t('On') : t('Off');
   toggle.setAttribute('aria-pressed', String(dark));
   document.querySelector('meta[name="theme-color"]').content = dark ? '#102f27' : '#153f34';
 }
@@ -200,7 +203,7 @@ $('#theme-toggle').addEventListener('click', () => {
 
 async function compressedArtwork(file) {
   if (!file) return null;
-  if (file.size > 20 * 1024 * 1024) throw new Error('Artwork must be 20 MB or smaller before compression.');
+  if (file.size > 20 * 1024 * 1024) throw new Error(t('Artwork must be 20 MB or smaller before compression.'));
   const image = await createImageBitmap(file);
   try {
     let scale = 1;
@@ -222,12 +225,12 @@ async function compressedArtwork(file) {
       scale *= 0.82;
     }
   } finally { image.close?.(); }
-  throw new Error('Artwork could not be compressed below 100 KB.');
+  throw new Error(t('Artwork could not be compressed below 100 KB.'));
 }
 
 async function compressedAvatar(file) {
   if (!file) return null;
-  if (file.size > 10 * 1024 * 1024) throw new Error('Profile photo must be 10 MB or smaller before compression.');
+  if (file.size > 10 * 1024 * 1024) throw new Error(t('Profile photo must be 10 MB or smaller before compression.'));
   const image = await decodeImage(file);
   try {
     const canvas = document.createElement('canvas');
@@ -245,7 +248,7 @@ async function compressedAvatar(file) {
       if (blob && blob.size <= AVATAR_UPLOAD_LIMIT) return new File([blob], 'profile-photo.webp', { type: 'image/webp' });
     }
   } finally { image.close?.(); }
-  throw new Error('Profile photo could not be compressed below 80 KB.');
+  throw new Error(t('Profile photo could not be compressed below 80 KB.'));
 }
 
 async function decodeImage(file) {
@@ -265,7 +268,7 @@ function fileDataUrl(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error('Could not prepare the profile photo.'));
+    reader.onerror = () => reject(new Error(t('Could not prepare the profile photo.')));
     reader.readAsDataURL(file);
   });
 }
@@ -420,7 +423,7 @@ function syncPatronPicker(select) {
   }
   const selectedName = document.createElement('span');
   selectedName.className = 'patron-picker-name';
-  selectedName.textContent = deckPatronDisplayName(selected) || 'No Patron';
+  selectedName.textContent = deckPatronDisplayName(selected) || t('No Patron');
   selectedName.style.color = patronPickerColor(selected);
   trigger.append(selectedName);
   trigger.setAttribute('aria-label', `Patron: ${deckPatronDisplayName(selected) || 'No Patron'}`);
@@ -441,7 +444,7 @@ function syncPatronPicker(select) {
     }
     const name = document.createElement('span');
     name.className = 'patron-picker-name';
-    name.textContent = deckPatronDisplayName(patron) || 'No Patron';
+    name.textContent = deckPatronDisplayName(patron) || t('No Patron');
     name.style.color = patronPickerColor(patron);
     option.append(name);
     option.addEventListener('click', () => {
@@ -464,7 +467,7 @@ function deckPatronElement(deck, className = 'deck-patron') {
   const patron = patronByName(deck?.patron_name);
   const label = document.createElement('span');
   label.className = `${className}${patron ? ` ${patronFactionClass(patron.faction)}` : ''}`;
-  label.textContent = deckPatronDisplayName(patron) || 'No Patron';
+  label.textContent = deckPatronDisplayName(patron) || t('No Patron');
   return label;
 }
 
@@ -590,7 +593,7 @@ async function renderFavoriteCardArtwork(canvas, card, note, isCurrent) {
     canvas.hidden = false;
     note.hidden = true;
   } catch {
-    if (isCurrent()) note.textContent = 'Artwork could not be loaded.';
+    if (isCurrent()) note.textContent = t('Artwork could not be loaded.');
   }
 }
 
@@ -609,13 +612,13 @@ function setupFavoriteCardPicker(select) {
   menu.className = 'favorite-card-menu';
   const search = document.createElement('input');
   search.type = 'search';
-  search.placeholder = 'Search by card name…';
-  search.setAttribute('aria-label', 'Search by card name');
+  search.placeholder = t('Search by card name…');
+  search.setAttribute('aria-label', t('Search by card name'));
   const options = document.createElement('div');
   options.setAttribute('role', 'listbox');
-  options.setAttribute('aria-label', 'Favorite cards');
+  options.setAttribute('aria-label', t('Favorite cards'));
   const empty = document.createElement('p');
-  empty.textContent = 'No cards found.';
+  empty.textContent = t('No cards found.');
   empty.hidden = true;
   const searchRow = document.createElement('div');
   searchRow.className = 'favorite-card-search';
@@ -684,7 +687,7 @@ function closeFavoriteCardPicker(menu) {
   hideFavoriteCardPreview();
 }
 
-const NO_FAVORITE_CARD_LABEL = 'Not sure yet...';
+const NO_FAVORITE_CARD_LABEL = t('Not sure yet...');
 
 function populateFavoriteCards(select, selectedId = '') {
   const picker = setupFavoriteCardPicker(select);
@@ -774,7 +777,7 @@ function renderAuthorOptions(container, selectedIds, originalAuthor = '') {
   if (originalAuthor && !selectedIds.length) {
     const current = document.createElement('p');
     current.className = 'form-hint';
-    current.textContent = `Current author: ${originalAuthor}`;
+    current.textContent = t`Current author: ${originalAuthor}`;
     container.append(current);
   }
   for (const profile of state.profiles) {
@@ -855,7 +858,7 @@ function cardListIcons(card) {
   }
   const faction = document.createElement('span');
   faction.className = `card-faction-icon ${terrainClass(card.terrain)}`;
-  faction.title = terrainLabel(card.terrain) || 'No Terrain';
+  faction.title = terrainLabel(card.terrain) || t('No Terrain');
   faction.setAttribute('aria-hidden', 'true');
   const type = document.createElement('span');
   type.className = `card-kind-icon kind-${card.card_type.toLowerCase()} ${terrainClass(card.terrain)}`;
@@ -967,7 +970,7 @@ function ideaAuthor(idea) {
   author.className = 'idea-author';
   author.append(avatarElement(profile || { display_name: idea.author_name }, 'idea-avatar'));
   const name = document.createElement('span');
-  name.textContent = profile?.display_name || idea.author_name || 'Player';
+  name.textContent = profile?.display_name || idea.author_name || t('Player');
   author.append(name);
   return author;
 }
@@ -975,7 +978,7 @@ function ideaAuthor(idea) {
 function renderIdeas() {
   const list = $('#ideas-list');
   list.replaceChildren();
-  $('#ideas-count').textContent = `${state.ideas.length} ${state.ideas.length === 1 ? 'idea' : 'ideas'}`;
+  $('#ideas-count').textContent = t`${state.ideas.length} ${state.ideas.length === 1 ? 'idea' : 'ideas'}`;
   for (const [index, idea] of state.ideas.entries()) {
     const card = document.createElement('article');
     card.className = `idea-note idea-note-${index % 4}`;
@@ -984,7 +987,7 @@ function renderIdeas() {
     marker.setAttribute('aria-hidden', 'true');
     const number = document.createElement('span');
     number.className = 'idea-note-number';
-    number.textContent = `IDEA ${String(index + 1).padStart(2, '0')}`;
+    number.textContent = t`IDEA ${String(index + 1).padStart(2, '0')}`;
     const title = document.createElement('h2');
     title.textContent = idea.title;
     const body = document.createElement('p');
@@ -995,11 +998,11 @@ function renderIdeas() {
       const toggle = document.createElement('button');
       toggle.type = 'button';
       toggle.className = 'idea-note-toggle';
-      toggle.textContent = 'Read more';
+      toggle.textContent = t('Read more');
       toggle.setAttribute('aria-expanded', 'false');
       toggle.addEventListener('click', () => {
         const expanded = card.classList.toggle('idea-note-expanded');
-        toggle.textContent = expanded ? 'Show less' : 'Read more';
+        toggle.textContent = expanded ? t('Show less') : t('Read more');
         toggle.setAttribute('aria-expanded', String(expanded));
       });
       card.append(toggle);
@@ -1016,12 +1019,12 @@ function renderIdeas() {
 
 async function loadIdeas() {
   const list = $('#ideas-list');
-  list.textContent = 'Loading ideas…';
+  list.textContent = t('Loading ideas…');
   try {
     state.ideas = await api.listIdeas();
     renderIdeas();
   } catch (cause) {
-    list.textContent = 'Ideas could not be loaded. Please try again later.';
+    list.textContent = t('Ideas could not be loaded. Please try again later.');
     $('#ideas-count').textContent = '';
     $('#idea-form').hidden = true;
     $('#idea-signin-prompt').hidden = true;
@@ -1035,7 +1038,7 @@ function closeMobileMenu() {
   if (!menu || !toggle) return;
   menu.classList.remove('mobile-menu-open');
   toggle.setAttribute('aria-expanded', 'false');
-  toggle.setAttribute('aria-label', 'Open navigation menu');
+  toggle.setAttribute('aria-label', t('Open navigation menu'));
 }
 
 function refreshCardAuthorFilter() {
@@ -1087,7 +1090,7 @@ function renderFilterOptions(groupId, entries, render, { single = false, iconKin
 }
 
 function initializeCardFilters(prefix, types, render) {
-  renderFilterOptions(`${prefix}-filter-type`, types.map(type => [type, type]), render, { iconKind: 'type' });
+  renderFilterOptions(`${prefix}-filter-type`, types.map(type => [type, t(type)]), render, { iconKind: 'type' });
   renderFilterOptions(`${prefix}-filter-terrain`, ['Symbiosis', 'Flow', 'Verdant', 'Radiance', 'none']
     .map(terrain => [terrain, terrain === 'none' ? 'Nomads' : terrainLabel(terrain)]), render, { iconKind: 'terrain' });
   renderFilterOptions(`${prefix}-filter-status`, ['draft', 'ready'].map(status => [status, cardTestingStatusLabel(status)]), render, { single: true });
@@ -1157,9 +1160,9 @@ function renderActiveCardFilters(prefix, render, query = '') {
     label: option.textContent,
     mode: option.getAttribute('aria-pressed'),
   }));
-  if (query) active.unshift({ group: 'card-search', value: query, label: `Search: ${query}`, mode: 'true' });
+  if (query) active.unshift({ group: 'card-search', value: query, label: t`Search: ${query}`, mode: 'true' });
   if (!active.length) {
-    if (summary.textContent !== 'No active filters') summary.textContent = 'No active filters';
+    if (summary.textContent !== t('No active filters')) summary.textContent = t('No active filters');
     return;
   }
   if (summary.children.length === active.length && active.every(({ group, value, label, mode }, index) => {
@@ -1197,7 +1200,7 @@ function renderActiveCardFilters(prefix, render, query = '') {
 
 function setCardFilterState(option, mode) {
   option.setAttribute('aria-pressed', mode);
-  if (mode === 'mixed') option.setAttribute('aria-label', `Exclude ${option.textContent}`);
+  if (mode === 'mixed') option.setAttribute('aria-label', t`Exclude ${option.textContent}`);
   else option.removeAttribute('aria-label');
 }
 
@@ -1247,7 +1250,7 @@ function matchesCardFilters(card, filters) {
 }
 
 function cardTestingStatusLabel(status) {
-  return status === 'ready' ? 'Balanced' : 'New';
+  return t(status === 'ready' ? 'Balanced' : 'New');
 }
 
 function selectCardFromList(card) {
@@ -1305,7 +1308,7 @@ async function saveCardTableField(card, select, field) {
   try {
     let saved;
     if (card.fullArtTerrain) {
-      if (!sharedPatronOverrides) throw new Error('Shared card storage is unavailable.');
+      if (!sharedPatronOverrides) throw new Error(t('Shared card storage is unavailable.'));
       const override = await api.savePatronOverride(card.id, { card_set: value || null });
       patronSyncVersion++;
       sharedPatronOverrides.set(override.patron_id, override);
@@ -1330,11 +1333,11 @@ async function saveCardTableField(card, select, field) {
       state.card = { ...state.card, ...saved };
       renderPreview();
     }
-    status('Card saved.');
+    status(t('Card saved.'));
   } catch (cause) {
     const message = cause.message || 'Card could not be saved.';
     const needsSetMigration = field === 'card_set' && value === 'friend-patrons' && /card_set_check/i.test(message);
-    notice.textContent = needsSetMigration ? 'Friend Patrons cannot be saved until the database migration is applied.' : message;
+    notice.textContent = needsSetMigration ? t('Friend Patrons cannot be saved until the database migration is applied.') : message;
     notice.hidden = false;
     status(message, true);
   } finally {
@@ -1433,11 +1436,11 @@ function renderCardList() {
   if (failed.length || activeDecks.some(deck => !deck.cardIds)) {
     $('#cards-summary').replaceChildren();
     if (failed.length) {
-      list.append(button('Could not load decks. Retry', () => {
+      list.append(button(t('Could not load decks. Retry'), () => {
         for (const deck of failed) deckFilterContents.delete(deck.id);
         renderCardList();
       }));
-    } else list.textContent = 'Loading decks…';
+    } else list.textContent = t('Loading decks…');
     return;
   }
   const setLabels = new Map([...$('#card-form').elements.card_set.options].map(option => [option.value, option.textContent]));
@@ -1464,10 +1467,10 @@ function renderCardList() {
     });
     row.dataset.cardId = card.id;
     const setLabel = setLabels.get(card.card_set ?? '') || card.card_set || '';
-    const cardLabel = card.fullArtTerrain ? `${card.title} Terrain full art` : `${terrainLabel(card.terrain) || 'Neutral'} ${card.card_type}: ${card.title}, ${cardTestingStatusLabel(card.testing_status)}`;
+    const cardLabel = card.fullArtTerrain ? `${card.title} Terrain full art` : `${terrainLabel(card.terrain) || t('Neutral')} ${t(card.card_type)}: ${card.title}, ${cardTestingStatusLabel(card.testing_status)}`;
     const onlineStatusValue = card.fullArtTerrain ? '—' : card.online_status || 'todo';
     const onlineStatusLabel = onlineStatusLabels.get(onlineStatusValue) ?? onlineStatusValue;
-    row.setAttribute('aria-label', `${cardLabel}, Set: ${setLabel}, Online: ${onlineStatusLabel}`);
+    row.setAttribute('aria-label', t`${cardLabel}, Set: ${setLabel}, Online: ${onlineStatusLabel}`);
     if (card.artwork_id) {
       const preloadArtwork = () => { void getArtworkUrl(card.artwork_id).catch(() => {}); };
       row.addEventListener('pointerenter', preloadArtwork, { once: true });
@@ -1498,7 +1501,7 @@ function renderCardList() {
     row.append(meta);
     list.append(row);
   }
-  if (!list.childElementCount) list.textContent = 'No cards found.';
+  if (!list.childElementCount) list.textContent = t('No cards found.');
 }
 
 function scrollToCardRow(cardId) {
@@ -1574,9 +1577,9 @@ function updateAddToDeckButtons(card) {
 function openAddToDeckModal(card) {
   if (!card || card.patron || card.fullArtTerrain || !requireAccount()) return;
   const decks = state.decks.filter(deck => state.isAdmin || deck.owner_id === state.user.id);
-  if (!decks.length) return status('Create a deck before adding cards.', true);
+  if (!decks.length) return status(t('Create a deck before adding cards.'), true);
   addToDeckCard = card;
-  $('#add-to-deck-title').textContent = `Add ${card.title} to Deck`;
+  $('#add-to-deck-title').textContent = t`Add ${card.title} to Deck`;
   const select = $('#add-to-deck-select');
   select.replaceChildren(...decks.map(deck => new Option(deck.name, deck.id)));
   $('#add-to-deck-modal').hidden = false;
@@ -1601,12 +1604,12 @@ function showSignIn() {
   setAuthMode('sign-in');
   document.body.classList.add('auth-modal-open');
   $('#auth-modal-form').elements.email.focus();
-  status('Sign in or create an account to contribute.');
+  status(t('Sign in or create an account to contribute.'));
 }
 
 function showAuthMessage(message, error = false) {
   const element = $('#auth-error-message');
-  element.textContent = message;
+  element.textContent = t(message);
   element.classList.toggle('success', !error);
   element.hidden = !message;
 }
@@ -1614,7 +1617,7 @@ function showAuthMessage(message, error = false) {
 function validateSignUpForm(form) {
   const fields = [form.elements.email, form.elements.password, form.elements.display_name, form.elements.favorite_card_id];
   const issues = [];
-  const markInvalid = (field, message) => { field.setAttribute('aria-invalid', 'true'); issues.push([field, message]); };
+  const markInvalid = (field, message) => { field.setAttribute('aria-invalid', 'true'); issues.push([field, t(message)]); };
   for (const field of fields) field.removeAttribute('aria-invalid');
 
   const email = form.elements.email.value.trim();
@@ -1623,14 +1626,14 @@ function validateSignUpForm(form) {
 
   const password = form.elements.password.value;
   if (!password) markInvalid(form.elements.password, 'Password is required.');
-  else if (password.length < form.elements.password.minLength) markInvalid(form.elements.password, `Password must contain at least ${form.elements.password.minLength} characters.`);
+  else if (password.length < form.elements.password.minLength) markInvalid(form.elements.password, t`Password must contain at least ${form.elements.password.minLength} characters.`);
 
   const displayName = form.elements.display_name.value.trim();
   if (!displayName) markInvalid(form.elements.display_name, 'Display Name is required.');
-  else if (displayName.length < form.elements.display_name.minLength) markInvalid(form.elements.display_name, `Display Name must contain at least ${form.elements.display_name.minLength} characters.`);
+  else if (displayName.length < form.elements.display_name.minLength) markInvalid(form.elements.display_name, t`Display Name must contain at least ${form.elements.display_name.minLength} characters.`);
 
   if (!issues.length) return true;
-  showAuthMessage(`Please correct the highlighted fields: ${issues.map(([, message]) => message).join(' ')}`, true);
+  showAuthMessage(t`Please correct the highlighted fields: ${issues.map(([, message]) => message).join(' ')}`, true);
   issues[0][0].focus();
   return false;
 }
@@ -1650,10 +1653,10 @@ function setAuthMode(mode) {
   const requestingReset = mode === 'reset-request';
   const settingPassword = mode === 'new-password';
   const form = $('#auth-modal-form');
-  $('#auth-modal-title').textContent = signingUp ? 'Create your Helianthe account' : requestingReset ? 'Reset your password' : settingPassword ? 'Choose a new password' : 'Sign in to Helianthe';
-  $('#auth-modal-description').textContent = signingUp ? 'Create your profile and choose the card that represents you best.'
-    : requestingReset ? 'Enter your email address and we will send you a recovery link.'
-    : settingPassword ? 'Enter and confirm your new password.' : 'Sign in to create cards and build your own decks.';
+  $('#auth-modal-title').textContent = signingUp ? t('Create your Helianthe account') : requestingReset ? t('Reset your password') : settingPassword ? t('Choose a new password') : t('Sign in to Helianthe');
+  $('#auth-modal-description').textContent = signingUp ? t('Create your profile and choose the card that represents you best.')
+    : requestingReset ? t('Enter your email address and we will send you a recovery link.')
+    : settingPassword ? t('Enter and confirm your new password.') : t('Sign in to create cards and build your own decks.');
   $('#sign-up-fields').hidden = !signingUp;
   form.elements.email.closest('label').hidden = settingPassword;
   form.elements.password.closest('label').hidden = requestingReset;
@@ -1663,8 +1666,8 @@ function setAuthMode(mode) {
   form.elements.confirm_password.required = settingPassword;
   form.elements.display_name.required = signingUp;
   form.elements.password.autocomplete = signingUp || settingPassword ? 'new-password' : 'current-password';
-  $('#auth-submit').textContent = signingUp ? 'Create account' : requestingReset ? 'Send recovery link' : settingPassword ? 'Save new password' : 'Sign in';
-  $('#auth-mode-toggle').textContent = signingUp || requestingReset ? 'Back to sign in' : 'Create account';
+  $('#auth-submit').textContent = signingUp ? t('Create account') : requestingReset ? t('Send recovery link') : settingPassword ? t('Save new password') : t('Sign in');
+  $('#auth-mode-toggle').textContent = signingUp || requestingReset ? t('Back to sign in') : t('Create account');
   $('#auth-mode-toggle').classList.toggle('action-add-save', signingUp || requestingReset);
   $('#auth-mode-toggle').hidden = settingPassword;
   $('#auth-forgot').hidden = mode !== 'sign-in';
@@ -1792,7 +1795,7 @@ function renderPreview() {
     };
     image.onerror = () => {
       if (serial !== state.renderSerial) return;
-      $('#preview-note').textContent = 'Terrain artwork could not be loaded.';
+      $('#preview-note').textContent = t('Terrain artwork could not be loaded.');
     };
     image.src = state.card.fullArtUrl;
     return;
@@ -1802,7 +1805,7 @@ function renderPreview() {
     .then(result => {
       if (serial !== state.renderSerial || result.cancelled) return;
       canvas.style.visibility = '';
-      note.textContent = result.clipped ? 'Text is too long — shorten the effect before exporting.' : '';
+      note.textContent = result.clipped ? t('Text is too long — shorten the effect before exporting.') : '';
       downloadButton.disabled = result.clipped;
       $('#delete-card').disabled = !canDeleteCard(state.card);
     })
@@ -1842,7 +1845,7 @@ function renderEditCardPreview() {
     .then(result => {
       if (!stillCurrent() || result.cancelled) return;
       canvas.style.visibility = '';
-      note.textContent = result.clipped ? 'Text is too long to fit on the card.' : '';
+      note.textContent = result.clipped ? t('Text is too long to fit on the card.') : '';
     })
     .catch(cause => {
       if (stillCurrent()) note.textContent = cause.message;
@@ -1924,7 +1927,7 @@ function openCardEditor(card = state.card) {
   for (const [id, label, description] of CARD_TAGS) {
     const option = document.createElement('label');
     option.className = 'tag-picker-option';
-    option.title = description;
+    option.title = t(description);
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.name = 'card-tag';
@@ -1960,7 +1963,7 @@ function selectCard(card, { openMobile = false } = {}) {
   deleteButton.hidden = !canDeleteCard(card);
   deleteButton.disabled = deleteButton.hidden;
   updateAddToDeckButtons(card);
-  $('#card-heading').textContent = card?.title || 'New card';
+  $('#card-heading').textContent = card?.title || t('New card');
   void showArtwork(card);
   syncSelectedCardRow(card?.id);
   if (openMobile) {
@@ -1999,9 +2002,9 @@ function renderDeckList() {
   for (const [heading, decks] of sections) {
     const section = document.createElement('section');
     section.className = 'deck-gallery-section';
-    section.setAttribute('aria-label', heading);
+    section.setAttribute('aria-label', t(heading));
     const title = document.createElement('h2');
-    title.textContent = heading;
+    title.textContent = t(heading);
     const tiles = document.createElement('div');
     tiles.className = 'deck-gallery-tiles';
     section.append(title, tiles);
@@ -2009,7 +2012,7 @@ function renderDeckList() {
     if (!decks.length) {
       const empty = document.createElement('p');
       empty.className = 'deck-gallery-empty';
-      empty.textContent = heading === 'My Decks' ? 'You have no decks yet.' : heading === 'Other Decks' ? 'No other decks yet.' : 'No decks yet.';
+      empty.textContent = heading === 'My Decks' ? t('You have no decks yet.') : heading === 'Other Decks' ? t('No other decks yet.') : t('No decks yet.');
       tiles.append(empty);
     }
     for (const deck of decks) {
@@ -2132,7 +2135,7 @@ function renderDeckCards() {
     const row = document.createElement('div'); row.className = `card-list-item deck-card-row${state.deckPreviewCard?.id === card.id ? ' selected' : ''}`;
     row.dataset.cardId = card.id;
     row.setAttribute('role', 'button');
-    row.setAttribute('aria-label', `${terrainLabel(card.terrain) || 'Neutral'} ${card.card_type}: ${card.title}`);
+    row.setAttribute('aria-label', `${terrainLabel(card.terrain) || t('Neutral')} ${t(card.card_type)}: ${card.title}`);
     row.tabIndex = 0;
     row.addEventListener('click', () => selectDeckCardFromList(card));
     row.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); selectDeckCardFromList(card); } });
@@ -2146,16 +2149,16 @@ function renderDeckCards() {
       decrement.type = 'button';
       decrement.className = 'deck-copy-button action-delete';
       decrement.textContent = '−';
-      decrement.setAttribute('aria-label', `Remove one copy of ${card.title}`);
+      decrement.setAttribute('aria-label', t`Remove one copy of ${card.title}`);
       const count = document.createElement('strong');
       count.className = 'deck-copy-count';
       count.textContent = String(copies);
-      count.setAttribute('aria-label', `${copies} copies of ${card.title}`);
+      count.setAttribute('aria-label', t`${copies} copies of ${card.title}`);
       const increment = document.createElement('button');
       increment.type = 'button';
       increment.className = 'deck-copy-button action-add-save';
       increment.textContent = '+';
-      increment.setAttribute('aria-label', `Add one copy of ${card.title}`);
+      increment.setAttribute('aria-label', t`Add one copy of ${card.title}`);
       increment.disabled = copies >= 2;
       const changeCopies = nextCopies => {
         const deck = state.deck;
@@ -2175,7 +2178,7 @@ function renderDeckCards() {
           if (deckCopyUpdates.get(key)?.token !== token) return;
           deckCopyUpdates.delete(key);
           invalidateDeckFilterContents(deck.id);
-          status(nextCopies === 0 ? `Removed ${card.title} from ${deck.name}.` : `Saved ${card.title} in ${deck.name}.`);
+          status(nextCopies === 0 ? t`Removed ${card.title} from ${deck.name}.` : t`Saved ${card.title} in ${deck.name}.`);
         }).catch(async cause => {
           if (deckCopyUpdates.get(key)?.token !== token) return;
           deckCopyUpdates.delete(key);
@@ -2197,7 +2200,7 @@ function renderDeckCards() {
     }
     list.append(row);
   }
-  if (!list.childElementCount) list.textContent = state.deckCards.some(item => item.copies > 0) ? 'No cards found.' : 'This deck has no cards.';
+  if (!list.childElementCount) list.textContent = state.deckCards.some(item => item.copies > 0) ? t('No cards found.') : t('This deck has no cards.');
   renderDeckSummary();
 }
 
@@ -2299,7 +2302,7 @@ function renderDeckCardSuggestions() {
           state.deckCards = deckCards;
           await showDeckCardPreview(card);
           scrollToDeckCardRow(card.id);
-          status(`Added ${card.title} to ${deck.name}.`);
+          status(t`Added ${card.title} to ${deck.name}.`);
         })
         .catch(cause => { recentDeckCardAddition = null; status(cause.message, true); });
     }));
@@ -2315,7 +2318,7 @@ function summaryGroup(entries, colorized = false) {
     const item = document.createElement('span');
     item.className = `deck-summary-item${colorized ? ` ${terrainClass(name)}` : ''}`;
     const displayName = { Entity: 'Entities', Event: 'Events', Patron: 'Patrons' }[name] || terrainLabel(name);
-    item.textContent = `${displayName} ${count}`;
+    item.textContent = `${t(displayName)} ${count}`;
     section.append(item);
   }
   return section;
@@ -2382,7 +2385,7 @@ async function renderDeckPatron(patron) {
   canvas.style.visibility = patronCard ? 'hidden' : '';
   shell.classList.toggle('is-waiting-for-artwork', Boolean(patronCard));
   if (patronCard) showArtworkSpinner(note);
-  else note.textContent = 'Select a Patron to preview it.';
+  else note.textContent = t('Select a Patron to preview it.');
   downloadButton.classList.remove('is-rendering');
   downloadButton.disabled = true;
   deleteButton.classList.remove('is-rendering');
@@ -2392,7 +2395,7 @@ async function renderDeckPatron(patron) {
   const result = await renderDeckPreviewArtwork(stagedCanvas, patronCard, () => serial === state.deckPatronSerial).catch(() => null);
   if (serial !== state.deckPatronSerial) return;
   if (!result || result.cancelled) {
-    note.textContent = 'Artwork could not be loaded.';
+    note.textContent = t('Artwork could not be loaded.');
     return;
   }
   shell.classList.remove('is-waiting-for-artwork');
@@ -2426,7 +2429,7 @@ async function showDeckCardPreview(card) {
   canvas.style.visibility = card ? 'hidden' : '';
   shell.classList.toggle('is-waiting-for-artwork', Boolean(card));
   if (card) showArtworkSpinner(note);
-  else note.textContent = 'Select a card to preview it.';
+  else note.textContent = t('Select a card to preview it.');
   downloadButton.classList.remove('is-rendering');
   downloadButton.disabled = true;
   deleteButton.classList.remove('is-rendering');
@@ -2442,7 +2445,7 @@ async function showDeckCardPreview(card) {
   const result = await renderDeckPreviewArtwork(stagedCanvas, previewCard, () => serial === state.deckPreviewSerial).catch(() => null);
   if (serial !== state.deckPreviewSerial) return;
   if (!result || result.cancelled) {
-    note.textContent = 'Artwork could not be loaded.';
+    note.textContent = t('Artwork could not be loaded.');
     return;
   }
   shell.classList.remove('is-waiting-for-artwork');
@@ -2526,7 +2529,7 @@ async function createNewDeck() {
     state.decks = [saved, ...state.decks.filter(deck => deck.id !== saved.id)];
     await selectDeck(saved);
     if (state.profile) selectProfile(state.profiles.find(profile => profile.id === state.profile.id) || null);
-    status('Deck created.');
+    status(t('Deck created.'));
   });
   return deckSaveQueue;
 }
@@ -2607,7 +2610,7 @@ async function saveDeckHeader(changes, { file, rename = false } = {}) {
     if (state.deck?.id === deck.id) {
       if (rename) {
         const error = $('#deck-rename-status');
-        error.textContent = cause.message || 'Deck save failed.';
+        error.textContent = cause.message || t('Deck save failed.');
         error.hidden = false;
       } else {
         showDeckHeaderStatus(cause.message || 'Deck save failed.', true);
@@ -2638,7 +2641,7 @@ function renderProfileList() {
       const main = document.createElement('span');
       main.className = 'profile-list-main';
       const name = document.createElement('span');
-      name.textContent = profile.display_name || 'Player';
+      name.textContent = profile.display_name || t('Player');
       main.append(avatarElement(profile), name);
       entry.append(main);
       list.append(entry);
@@ -2653,7 +2656,7 @@ function selectProfile(profile) {
   const mine = profile.id === state.user?.id;
   $('#profile-heading').replaceChildren(avatarElement(profile), document.createTextNode(profile.display_name || 'Player'));
   $('#edit-profile').hidden = !mine;
-  $('#profile-bio').textContent = profile.bio || (mine ? 'Add a short bio to your profile.' : 'No bio yet.');
+  $('#profile-bio').textContent = profile.bio || (mine ? t('Add a short bio to your profile.') : t('No bio yet.'));
   renderProfileFavoriteCard(profile);
   renderProfileList();
 }
@@ -2826,7 +2829,7 @@ function updateAuthenticatedControls() {
 
 async function loadWorkspace() {
   const version = ++state.authVersion;
-  status('Loading your Helianthe workspace…');
+  status(t('Loading your Helianthe workspace…'));
   try {
     const user = await api.currentUser();
     if (!user || version !== state.authVersion) return;
@@ -2851,7 +2854,7 @@ async function loadWorkspace() {
     selectProfile(profile);
     renderAccountButton(profile);
     $('#account-name').hidden = false;
-    status('Ready.');
+    status(t('Ready.'));
   } catch (cause) {
     console.error(cause);
     if (state.user) {
@@ -2865,7 +2868,7 @@ async function loadWorkspace() {
       $('#account-name').hidden = false;
       showTab(requestedTab());
       renderCardList();
-      status('Your session is active, but some workspace data could not be loaded.', true);
+      status(t('Your session is active, but some workspace data could not be loaded.'), true);
     } else {
       await loadPublicWorkspace();
     }
@@ -2880,7 +2883,7 @@ async function loadPublicWorkspace() {
   updateAuthenticatedControls();
   state.card = null; state.deck = null; state.profile = null; ++state.artworkSerial; ++state.renderSerial;
   releaseArtwork();
-  status('Loading public Helianthe cards…');
+  status(t('Loading public Helianthe cards…'));
   try {
     await reloadCollections();
     startRealtimeSync();
@@ -2893,7 +2896,7 @@ async function loadPublicWorkspace() {
     if (state.profiles[0]) selectProfile(state.profiles[0]);
     showTab(requestedTab(), { updateUrl: !requestedDeck() });
     await selectDeckFromUrl();
-    status('Browsing publicly. Sign in to create cards and decks.');
+    status(t('Browsing publicly. Sign in to create cards and decks.'));
   } catch (cause) {
     console.error(cause);
     $('#auth-view').hidden = true;
@@ -2952,7 +2955,7 @@ async function submitPasswordRecovery(event) {
     form.elements.confirm_password.value = '';
     hideSignIn();
     await loadWorkspace();
-    status('Password updated. You are signed in.');
+    status(t('Password updated. You are signed in.'));
   } catch (cause) { showAuthMessage('Could not update the password. Try the recovery link again.', true); }
   finally { stopLoading(); }
 }
@@ -2962,7 +2965,7 @@ function setButtonLoading(button, label) {
   button.disabled = true;
   button.classList.add('is-loading');
   button.setAttribute('aria-busy', 'true');
-  button.textContent = label;
+  button.textContent = t(label);
   return () => {
     button.disabled = false;
     button.classList.remove('is-loading');
@@ -2983,7 +2986,7 @@ async function submitSignUp(event) {
   event?.preventDefault();
   const form = event?.currentTarget || $('#auth-modal-form');
   if (!validateSignUpForm(form)) return;
-  status('Creating account…');
+  status(t('Creating account…'));
   let avatar = null;
   try {
     const sourceAvatar = $('#sign-up-avatar').files?.[0];
@@ -3074,11 +3077,11 @@ $('#idea-form').addEventListener('submit', async event => {
     });
     form.reset();
     await loadIdeas();
-    message.textContent = 'Your idea is on the board.';
+    message.textContent = t('Your idea is on the board.');
     message.classList.remove('error');
     message.hidden = false;
   } catch (cause) {
-    message.textContent = cause.message || 'Could not post your idea.';
+    message.textContent = cause.message || t('Could not post your idea.');
     message.classList.add('error');
     message.hidden = false;
   } finally { stopLoading(); }
@@ -3107,7 +3110,7 @@ $('#mobile-menu-toggle').addEventListener('click', () => {
   const open = !menu.classList.contains('mobile-menu-open');
   menu.classList.toggle('mobile-menu-open', open);
   toggle.setAttribute('aria-expanded', String(open));
-  toggle.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+  toggle.setAttribute('aria-label', t(open ? 'Close navigation menu' : 'Open navigation menu'));
 });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') closeMobileMenu();
@@ -3182,7 +3185,7 @@ $('#new-card').addEventListener('click', async () => {
     clearCardFilters('card');
     selectCard(state.cards.find(card => card.id === created.id) || created);
     scrollToCardRow(created.id);
-    status('Card created. Select it to edit.');
+    status(t('Card created. Select it to edit.'));
   } catch (cause) { status(cause.message, true); }
   finally { create.disabled = false; }
 });
@@ -3256,7 +3259,7 @@ $('#confirm-add-to-deck').addEventListener('click', async () => {
     const copies = deckCards.find(item => item.card_id === card.id)?.copies || 0;
     if (copies >= 2) {
       closeAddToDeckModal();
-      return status(`${deck.name} already has two copies of ${card.title}.`);
+      return status(t`${deck.name} already has two copies of ${card.title}.`);
     }
     await api.setDeckCard(state.user.id, deck, card.id, copies + 1, state.isAdmin);
     invalidateDeckFilterContents(deck.id);
@@ -3303,7 +3306,7 @@ for (const [buttonId, getCard] of [
 $('#delete-card').addEventListener('click', async () => {
   const card = state.card;
   if (!canDeleteCard(card)) return;
-  $('#delete-card-description').textContent = `Delete “${card.title}”? This cannot be undone.`;
+  $('#delete-card-description').textContent = t`Delete “${card.title}”? This cannot be undone.`;
   $('#delete-card-modal').hidden = false;
   document.body.classList.add('auth-modal-open');
   $('#cancel-delete-card').focus();
@@ -3339,7 +3342,7 @@ $('#confirm-delete-card').addEventListener('click', async () => {
     renderCardList();
     selectCard(state.cards[0] || patronCards[0]);
     if (!card.patron) await reloadCollections();
-    status('Card deleted.');
+    status(t('Card deleted.'));
   } catch (cause) {
     closeDeleteCardModal();
     status(cause.message, true);
@@ -3364,7 +3367,7 @@ async function saveCardForm() {
   if (!form.reportValidity()) return;
   const submitted = new FormData(form);
   if (submitted.getAll('card-tag').length > 12) {
-    modalStatus.textContent = 'Choose up to 12 tags.';
+    modalStatus.textContent = t('Choose up to 12 tags.');
     modalStatus.hidden = false;
     return;
   }
@@ -3436,14 +3439,14 @@ async function saveCardForm() {
     if (card.patron && patronByName(state.deck?.patron_name)?.name === card.patron.name) await renderDeckPatron(card.patron);
     renderCardList();
     scrollToCardRow(card.id);
-    status(cleanupWarning ? `Card saved. ${cleanupWarning}` : 'Card saved.', Boolean(cleanupWarning));
+    status(cleanupWarning ? t`Card saved. ${cleanupWarning}` : t('Card saved.'), Boolean(cleanupWarning));
   } catch (cause) {
     if (persistedCard) {
       await reloadCollections().catch(console.error);
       state.card = persistedCard;
     }
     status(cause.message, true);
-    modalStatus.textContent = cause.message || 'Card could not be saved. Try again.';
+    modalStatus.textContent = cause.message || t('Card could not be saved. Try again.');
     modalStatus.hidden = false;
   } finally {
     savingCard = false;
@@ -3477,7 +3480,7 @@ $('#download-all-cards').addEventListener('click', async () => {
     const pdf = new CardSheetPDF();
     let rendered = 0;
     for (const { card, copies } of [...(patron ? [{ card: patron, copies: 1 }] : []), ...cards]) {
-      message.textContent = `Rendering ${++rendered} of ${cards.length + (patron ? 1 : 0)} card designs…`;
+      message.textContent = t`Rendering ${++rendered} of ${cards.length + (patron ? 1 : 0)} card designs…`;
       const canvas = document.createElement('canvas');
       let artworkUrl = '';
       if (card.artwork_id) {
@@ -3485,10 +3488,10 @@ $('#download-all-cards').addEventListener('click', async () => {
         catch { /* Match the single-card preview's default artwork fallback. */ }
       }
       const result = await renderCard(canvas, { ...card, author: cardAuthorText(card) }, artworkUrl);
-      if (result.clipped) throw new Error(`${card.title} has text that does not fit on the card.`);
+      if (result.clipped) throw new Error(t`${card.title} has text that does not fit on the card.`);
       await pdf.addCard(canvas, copies);
     }
-    message.textContent = `Preparing ${Math.ceil(total / 9)} print sheets…`;
+    message.textContent = t`Preparing ${Math.ceil(total / 9)} print sheets…`;
     const documentBlob = pdf.toBlob();
     const name = String(deck.name || 'Deck').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/[. ]+$/g, '') || 'Deck';
     const url = URL.createObjectURL(documentBlob);
@@ -3497,9 +3500,9 @@ $('#download-all-cards').addEventListener('click', async () => {
     link.download = `Helianthe - ${name}.pdf`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
-    message.textContent = `Downloaded ${total} cards as PDF.`;
+    message.textContent = t`Downloaded ${total} cards as PDF.`;
   } catch (cause) {
-    message.textContent = cause.message || 'Could not download this deck.';
+    message.textContent = cause.message || t('Could not download this deck.');
     status(message.textContent, true);
   } finally {
     delete button.dataset.exporting;
@@ -3518,14 +3521,14 @@ $('#duplicate-deck').addEventListener('click', async () => {
     const deck = await api.duplicateDeck(state.user.id, state.deck, state.deckCards, nextDuplicateDeckName(state.deck));
     await reloadCollections();
     await selectDeck(state.decks.find(item => item.id === deck.id) || deck);
-    status('Deck duplicated.');
+    status(t('Deck duplicated.'));
   } catch (cause) { status(cause.message, true); }
   finally { duplicate.disabled = !state.deck || !state.user; }
 });
 $('#delete-deck').addEventListener('click', () => {
   const deck = state.deck;
   if (!deck || !state.user || (!canEditDeck(deck) && !state.isAdmin)) return;
-  $('#delete-deck-description').textContent = `Delete “${deck.name}”? This cannot be undone.`;
+  $('#delete-deck-description').textContent = t`Delete “${deck.name}”? This cannot be undone.`;
   $('#delete-deck-modal').hidden = false;
   document.body.classList.add('auth-modal-open');
   $('#cancel-delete-deck').focus();
@@ -3552,7 +3555,7 @@ $('#confirm-delete-deck').addEventListener('click', async () => {
     closeDeleteDeckModal();
     await selectDeck(null);
     if (state.profile) selectProfile(state.profiles.find(profile => profile.id === state.profile.id) || null);
-    status('Deck deleted.');
+    status(t('Deck deleted.'));
   } catch (cause) {
     closeDeleteDeckModal();
     status(cause.message, true);
@@ -3586,7 +3589,7 @@ $('#deck-form').addEventListener('submit', event => {
     void saveDeckHeader({ name }, { rename: true });
   } else {
     const error = $('#deck-rename-status');
-    error.textContent = 'Deck name is required.';
+    error.textContent = t('Deck name is required.');
     error.hidden = false;
   }
 });
@@ -3602,7 +3605,7 @@ $('#edit-profile').addEventListener('click', () => {
   form.elements.bio.value = profile.bio;
   populateFavoriteCards(form.elements.favorite_card_id, profile.favorite_card_id);
   const avatarButton = button('', () => $('#profile-avatar').click(), 'profile-avatar-edit');
-  avatarButton.setAttribute('aria-label', 'Change profile photo');
+  avatarButton.setAttribute('aria-label', t('Change profile photo'));
   avatarButton.append(avatarElement(profile));
   $('#profile-edit-avatar').replaceChildren(avatarButton);
   profileEditDialog.append($('#favorite-card-preview'));
@@ -3676,7 +3679,7 @@ async function openImageCrop(input, { cover = false, aspect = 1, isCurrent, onSa
   const request = ++imageCropRequest;
   const canOpen = () => request === imageCropRequest && isCurrent();
   try {
-    if (file.size > 10 * 1024 * 1024) throw new Error('Choose an image that is 10 MB or smaller.');
+    if (file.size > 10 * 1024 * 1024) throw new Error(t('Choose an image that is 10 MB or smaller.'));
     const image = await decodeImage(file);
     if (!canOpen() || imageCropDialog.open) {
       image.close?.();
@@ -3687,7 +3690,7 @@ async function openImageCrop(input, { cover = false, aspect = 1, isCurrent, onSa
     imageCropCanvas.width = Math.max(1, Math.round(resolution * Math.min(aspect, 1)));
     imageCropCanvas.height = Math.max(1, Math.round(resolution / Math.max(aspect, 1)));
     imageCropDialog.classList.toggle('is-cover-crop', cover);
-    $('#profile-crop-title').textContent = cover ? 'Crop deck cover' : 'Crop profile photo';
+    $('#profile-crop-title').textContent = cover ? t('Crop deck cover') : t('Crop profile photo');
     imageCropForm.reset();
     drawImageCrop();
     imageCropDialog.showModal();
@@ -3703,7 +3706,7 @@ $('#profile-avatar').addEventListener('change', event => {
     onSave: file => {
       croppedProfileAvatar = file;
       const selection = $('#profile-avatar-selection');
-      selection.textContent = 'Photo cropped. Select Save profile to apply.';
+      selection.textContent = t('Photo cropped. Select Save profile to apply.');
       selection.hidden = false;
     },
     onError: message => showProfileSaveStatus(message, true),
@@ -3768,7 +3771,7 @@ $('#confirm-delete-account').addEventListener('click', async () => {
   confirmButton.disabled = true;
   try {
     const { error } = await client.rpc('delete_current_user');
-    if (error) throw new Error(error.message || 'Could not delete the account.');
+    if (error) throw new Error(error.message || t('Could not delete the account.'));
     try { localStorage.removeItem(pendingAvatarKey(state.user.email)); } catch {}
     await client.auth.signOut({ scope: 'local' }).catch(() => {});
     await loadPublicWorkspace();

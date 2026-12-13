@@ -1,6 +1,7 @@
+import { t, translateMarkup } from './i18n.mjs?v=1';
 import { normalizedPlayEffect, terrainLabel, cardEffectLabel } from './terrain-labels.mjs';
-import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=flow-and-vestige';
-import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=flow-and-vestige';
+import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=locales-1';
+import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=locales-1';
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
 import { patronDisplayName } from './patrons.mjs?v=flow-and-vestige';
@@ -38,7 +39,7 @@ const entanglementTokenUrl = new URL('./assets/Entanglement_Simple.png', import.
 function beginningControl(icon, label, { button = false, target, selected = Boolean(target), count, symbol, unavailable = false } = {}) {
   const control = document.createElement(button || unavailable ? 'button' : 'span');
   control.className = 'play-beginning-control';
-  control.dataset.beginningTooltip = label;
+  control.dataset.beginningTooltip = t(label);
   control.classList.toggle('is-chosen', selected);
   control.innerHTML = beginningIcon(icon);
   if (symbol === 'entangle') {
@@ -50,7 +51,7 @@ function beginningControl(icon, label, { button = false, target, selected = Bool
   if (target) control.dataset.beginningTarget = target;
   if (button || unavailable) control.type = 'button';
   else control.setAttribute('role', 'img');
-  control.setAttribute('aria-label', label);
+  control.setAttribute('aria-label', t(label));
   if (unavailable) control.setAttribute('aria-disabled', 'true');
   if (count !== undefined) {
     const badge = document.createElement('span');
@@ -280,6 +281,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       </div>
       <div id="play-game-result" class="play-game-result" role="status" aria-live="polite" hidden><div class="play-game-result-panel"><h2 id="play-game-result-title"></h2><p id="play-game-result-detail"></p><button id="play-game-result-back" type="button">Back to Lobby</button></div></div>
     </section>`;
+  translateMarkup(root);
   function syncZoneCardSize() {
     const cell = $('game-board').firstElementChild;
     if (!cell) return;
@@ -560,7 +562,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       return row;
     }));
     const status = $('game-log-status');
-    status.textContent = gameLogError || (entries.length ? '' : 'No activity yet.');
+    status.textContent = gameLogError || (entries.length ? '' : t('No activity yet.'));
     status.hidden = !status.textContent;
     $('game-log-older').hidden = !gameLogHasOlder;
     if (followGameLog) scroll.scrollTop = scroll.scrollHeight;
@@ -659,7 +661,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (temporary || dismissible) logPrivateNotice(text);
     if (eventNoticeTimer) clearTimeout(eventNoticeTimer);
     const notice = $('game-event-notice');
-    $('game-event-notice-text').textContent = text || '';
+    $('game-event-notice-text').textContent = t(text || '');
     notice.hidden = !text;
     notice.classList.toggle('error', Boolean(text && error));
     notice.classList.toggle('is-message', Boolean(text && dismissible));
@@ -911,7 +913,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         }
         const targetValid = options.includes(target);
         const choices = targetValid && kind === 'solar_converter'
-          ? [{ value: 'protect', label: 'Protect' }, { value: 'crisis', label: 'Affect with Crisis' }]
+          ? [{ value: 'protect', label: t('Protect') }, { value: 'crisis', label: t('Affect with Crisis') }]
             .filter(option => option.value !== 'protect' || !protectedNodes.has(target)) : [];
         const skipReason = options.length ? '' : kind === 'efficient_grid' ? 'No Radiance Terrain'
           : 'Requires 2 Lumens and an adjacent Terrain';
@@ -1075,15 +1077,15 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         ? `${card.title}: draw ${drawn.length}, then choose ${discardCount} to discard.`
         : `${card.title}: no card remains to discard.`;
       $('game-discard-text').textContent = choiceNeeded
-        ? `${prompt} Selected ${discardSelections.size}/${discardCount}. Press Esc to cancel.`
+        ? t`${prompt} Selected ${discardSelections.size}/${discardCount}. Press Esc to cancel.`
         : prompt;
       if (choiceNeeded) prompt += ' Press Esc to cancel.';
-      $('game-confirm-discard').textContent = choiceNeeded ? 'Discard and Resolve' : 'Resolve Event';
+      $('game-confirm-discard').textContent = choiceNeeded ? t('Discard and Resolve') : t('Resolve Event');
       $('game-confirm-discard').disabled = phaseBusy || discardSelections.size !== discardCount;
     } else if (required) {
       prompt = `Discard ${required} card${required === 1 ? '' : 's'} so 7 remain.`;
-      $('game-discard-text').textContent = `${prompt} Selected ${discardSelections.size}/${required}.`;
-      $('game-confirm-discard').textContent = 'Confirm Discard';
+      $('game-discard-text').textContent = t`${prompt} Selected ${discardSelections.size}/${required}.`;
+      $('game-confirm-discard').textContent = t('Confirm Discard');
       $('game-confirm-discard').disabled = phaseBusy || discardSelections.size !== required;
     }
     logHandPrompt(bar, prompt);
@@ -1128,20 +1130,20 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const phases = $('game-phases');
     phases.classList.toggle('is-your-turn', own);
     phases.classList.toggle('is-opponent-turn', Boolean(room?.turn_player_id) && !own);
-    $('game-turn-owner').textContent = !room?.turn_player_id ? 'Turn setup pending' : own ? 'Your turn' : "Opponent's turn";
+    $('game-turn-owner').textContent = !room?.turn_player_id ? t('Turn setup pending') : own ? t('Your turn') : t("Opponent's turn");
     $('game-first-turn-note').hidden = !(activeTurn && own && room.turn_number === 1 && phase === 'main');
     for (const step of root.querySelectorAll('.play-game-phase-list li')) {
       const active = Number(step.dataset.phase) === phaseIndex;
       const skipped = room?.turn_number === 1 && phaseIndex >= 2 && Number(step.dataset.phase) < 2;
       step.classList.toggle('is-current', active);
       step.classList.toggle('is-skipped', skipped);
-      step.title = skipped ? 'Skipped on the first turn' : '';
+      step.title = skipped ? t('Skipped on the first turn') : '';
       if (active) step.setAttribute('aria-current', 'step');
       else step.removeAttribute('aria-current');
     }
     const next = $('game-next-phase');
     next.hidden = !own || phase !== 'main' || !room?.main_played_card;
-    next.textContent = 'Next Phase';
+    next.textContent = t('Next Phase');
     next.disabled = !activeTurn || !own || phaseBusy || choosingEffect || Boolean(pendingFestival);
     syncDiscardBar();
     const extra = $('game-extra-draw');
@@ -1154,7 +1156,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       extra.hidden = true;
       next.hidden = false;
       next.disabled = !canResolve || phaseBusy;
-      next.textContent = canResolve ? 'Resolve Equatorial Forests' : 'Waiting for Equatorial Forests';
+      next.textContent = canResolve ? t('Resolve Equatorial Forests') : t('Waiting for Equatorial Forests');
     }
     next.parentElement.hidden = phases.hidden;
     syncAutomaticPhase();
@@ -1293,8 +1295,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (choosing) {
       const ownWin = winnerId === userId;
       $('opening-choice-message').textContent = ownWin
-        ? 'You won the roll. Review your hand, then choose who starts.'
-        : 'Opponent won the roll and is choosing who starts.';
+        ? t('You won the roll. Review your hand, then choose who starts.')
+        : t('Opponent won the roll and is choosing who starts.');
       $('opening-choice-actions').hidden = !ownWin;
       $('opening-choose-self').disabled = openingChoiceBusy || !gameState || openingDealPending();
       $('opening-choose-opponent').disabled = openingChoiceBusy || !gameState || openingDealPending();
@@ -1325,8 +1327,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const guestDice = showTie ? tie.guest_dice : room.opening_guest_dice;
     const hostName = getProfiles().find(person => person.id === room.host_id)?.display_name || 'Host';
     const guestName = getProfiles().find(person => person.id === room.guest_id)?.display_name || 'Guest';
-    $('opening-host-name').textContent = `${hostName}${room.host_id === userId ? ' · You' : ''}`;
-    $('opening-guest-name').textContent = `${guestName}${room.guest_id === userId ? ' · You' : ''}`;
+    $('opening-host-name').textContent = `${hostName}${room.host_id === userId ? t(' · You') : ''}`;
+    $('opening-guest-name').textContent = `${guestName}${room.guest_id === userId ? t(' · You') : ''}`;
     for (const [seat, savedDice, total, name] of [['host', hostDice, hostRoll, hostName], ['guest', guestDice, guestRoll, guestName]]) {
       const animating = openingRollBusy && room[`${seat}_id`] === userId;
       const dice = animating ? openingVisualDice : savedDice;
@@ -1335,7 +1337,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       pair.hidden = !visible;
       const score = $(`opening-${seat}-total`);
       score.hidden = !visible || animating || total == null;
-      if (!score.hidden) score.textContent = `Total: ${total}`;
+      if (!score.hidden) score.textContent = t`Total: ${total}`;
       const signature = Array.isArray(savedDice) ? savedDice.join(',') : null;
       for (let index = 0; index < 2; index++) {
         const die = $(`opening-${seat}-die-${index + 1}`);
@@ -1357,9 +1359,9 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const button = $('opening-roll-button');
     button.hidden = !rolling || ownRolled;
     button.disabled = openingRollBusy;
-    button.textContent = reroll ? 'Roll Dices Again' : 'Roll Dices';
+    button.textContent = reroll ? t('Roll Dices Again') : t('Roll Dices');
     $('opening-roll-status').classList.toggle('is-result', Boolean(revealing));
-    $('opening-roll-status').textContent = openingRollBusy ? 'Rolling dices…' : revealing
+    $('opening-roll-status').textContent = openingRollBusy ? t('Rolling dices…') : revealing
       ? openingDiceResultText(winnerId)
       : '';
     $('opening-roll-error').hidden = !openingRollError;
@@ -1445,12 +1447,12 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const message = own
       ? 'Select cards in the order they should go to the bottom of your Horizon. Draw the same number.'
       : 'Waiting for your opponent to choose which cards to keep.';
-    $('opening-mulligan-message').textContent = message;
+    $('opening-mulligan-message').textContent = t(message);
     logHandPrompt(panel, message);
     $('opening-mulligan-actions').hidden = !own || !gameState || openingDealPending();
     $('opening-mulligan-keep').hidden = mulliganOrder.length > 0;
     $('opening-mulligan-confirm').hidden = mulliganOrder.length === 0;
-    $('opening-mulligan-confirm').textContent = `Replace ${mulliganOrder.length} ${mulliganOrder.length === 1 ? 'card' : 'cards'}`;
+    $('opening-mulligan-confirm').textContent = t`Replace ${mulliganOrder.length} ${mulliganOrder.length === 1 ? 'card' : 'cards'}`;
     $('opening-mulligan-keep').disabled = mulliganBusy;
     $('opening-mulligan-confirm').disabled = mulliganBusy;
   }
@@ -1563,7 +1565,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const plan = beginningPlan();
     if (skip && plan.get(source)?.skipReason) return;
     if (skip && !effect.optional) {
-      blockedPlayNotice(`${effect.card.title} is mandatory and cannot be skipped while it has a legal target.`);
+      blockedPlayNotice(t`${effect.card.title} is mandatory and cannot be skipped while it has a legal target.`);
       return;
     }
     beginningOrder.splice(beginningOrder.indexOf(source), 1);
@@ -1723,42 +1725,42 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       if (skipped) {
         showUnavailable(skipReason || 'Skipped this turn');
       } else if (effect.kind === 'fertilize_conversion') {
-        controls.append(beginningControl('target', `Create Verdant Terrain at ${formatNodeCoordinates(source)}`, { target: source }));
+        controls.append(beginningControl('target', t`Create Verdant Terrain at ${formatNodeCoordinates(source)}`, { target: source }));
       } else if (effect.kind === 'garden_shared_roots' || effect.kind === 'mirrorpool_shrine') {
-        controls.append(beginningControl('draw', `Draw ${draws} card${draws === 1 ? '' : 's'}`, { count: draws }));
+        controls.append(beginningControl('draw', t`Draw ${draws} card${draws === 1 ? '' : 's'}`, { count: draws }));
       } else if (effect.kind === 'bramble_briar') {
         if (loading) {
-          controls.append(beginningControl('wait', 'Loading Archive'));
+          controls.append(beginningControl('wait', t('Loading Archive')));
         } else if (!own) {
           const chosenTargets = (targets || []).filter(Boolean);
           for (const key of chosenTargets) {
-            controls.append(beginningControl('dissolve', `Dissolve Terrain at ${formatNodeCoordinates(key)}`, { target: key }));
+            controls.append(beginningControl('dissolve', t`Dissolve Terrain at ${formatNodeCoordinates(key)}`, { target: key }));
           }
           controls.append(chosenTargets.length === 2
-            ? beginningControl('recall', 'Recall an Event')
-            : beginningControl('wait', 'Opponent is resolving this effect'));
+            ? beginningControl('recall', t('Recall an Event'))
+            : beginningControl('wait', t('Opponent is resolving this effect')));
         } else if (fallback) {
-          controls.append(beginningControl('dissolve', 'Cannot pay. Dissolve this Entity or remove its Protection.'));
+          controls.append(beginningControl('dissolve', t('Cannot pay. Dissolve this Entity or remove its Protection.')));
         } else {
           for (const index of [0, 1]) {
             const label = `${index ? 'Second' : 'First'} empty Verdant Terrain`;
             const mode = `bramble-${index}`;
             const target = terrainOptions.includes(targets[index]) ? targets[index] : '';
             const choosing = beginningTargetSource === source && beginningTargetMode === mode;
-            const button = beginningControl('dissolve', target ? `${label} · ${formatNodeCoordinates(target)}` : `Choose ${label.toLowerCase().replace('verdant terrain', 'Verdant Terrain')}`,
+            const button = beginningControl('dissolve', target ? `${label} · ${formatNodeCoordinates(target)}` : t`Choose ${label.toLowerCase().replace('verdant terrain', 'Verdant Terrain')}`,
               { button: true, target, selected: Boolean(target), count: index + 1 });
             button.setAttribute('aria-pressed', String(choosing));
             button.disabled = phaseBusy;
             button.addEventListener('click', () => {
               beginningTargetSource = choosing ? null : source;
               beginningTargetMode = mode;
-              eventNotice(choosing ? '' : `Choose ${index ? 'the second' : 'the first'} empty Verdant Terrain to Dissolve.`);
+              eventNotice(choosing ? '' : t`Choose ${index ? t('the second') : t('the first')} empty Verdant Terrain to Dissolve.`);
               renderBeginningEffects(); syncEventTargets();
             });
             controls.append(button);
           }
           const eventTitle = eventOptions.find(card => String(card.id) === eventId)?.title;
-          const recall = beginningControl('recall', eventTitle ? `Recall ${eventTitle}` : 'Choose an Event to Recall',
+          const recall = beginningControl('recall', eventTitle ? t`Recall ${eventTitle}` : t('Choose an Event to Recall'),
             { button: true, selected: Boolean(eventTitle) });
           recall.disabled = phaseBusy;
           recall.addEventListener('click', async () => {
@@ -1774,15 +1776,15 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         }
       } else if (canStay && !options.length) {
         const terrain = symbiosisOnly ? 'Vestige Terrain' : 'Terrain';
-        controls.append(beginningControl('target', `Staying here. No adjacent ${terrain} is free of Entities.`,
+        controls.append(beginningControl('target', t`Staying here. No adjacent ${terrain} is free of Entities.`,
           { symbol: 'move', unavailable: true }));
       } else if (!own) {
         if (options.includes(target)) {
-          controls.append(beginningControl('target', `Target · ${formatNodeCoordinates(target)}`, { target, symbol: canStay ? 'move' : undefined }));
+          controls.append(beginningControl('target', t`Target · ${formatNodeCoordinates(target)}`, { target, symbol: canStay ? 'move' : undefined }));
         } else if (canStay) {
-          controls.append(beginningControl('target', 'Staying here', { symbol: 'move' }));
+          controls.append(beginningControl('target', t('Staying here'), { symbol: 'move' }));
         } else if (options.length) {
-          controls.append(beginningControl('wait', 'Waiting for target'));
+          controls.append(beginningControl('wait', t('Waiting for target')));
         }
       } else if (options.length) {
         const chosenTarget = options.includes(target) ? target : undefined;
@@ -1798,7 +1800,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         });
         controls.append(choose);
         if (effect.kind === 'expansive_ivy' && chosenTarget) {
-          const clear = beginningControl('clear', 'Skip Fertilize', { button: true });
+          const clear = beginningControl('clear', t('Skip Fertilize'), { button: true });
           clear.disabled = phaseBusy;
           clear.addEventListener('click', () => {
             beginningTargets.delete(source);
@@ -1807,7 +1809,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
           controls.append(clear);
         }
         if (canStay && chosenTarget) {
-          const stay = beginningControl('clear', 'Stay here', { button: true });
+          const stay = beginningControl('clear', t('Stay here'), { button: true });
           stay.disabled = phaseBusy;
           stay.addEventListener('click', () => {
             beginningTargetSource = null;
@@ -1819,18 +1821,18 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
           controls.append(stay);
         }
       } else if (target) {
-        const clear = beginningControl('clear', 'Clear target', { button: true });
+        const clear = beginningControl('clear', t('Clear target'), { button: true });
         clear.disabled = phaseBusy;
         clear.addEventListener('click', () => { beginningTargets.delete(source); beginningChoices.delete(source); renderBeginningEffects(); void saveBeginningPlan(); });
         controls.append(clear);
       }
-      if (!skipped && effect.kind === 'expansive_ivy' && draws) controls.append(beginningControl('draw', 'Draw 1 card', { count: 1 }));
+      if (!skipped && effect.kind === 'expansive_ivy' && draws) controls.append(beginningControl('draw', t('Draw 1 card'), { count: 1 }));
       if (!skipped && (canStay || choices?.length)) {
         const selected = choices.find(option => option.value === choice);
         const icon = selected?.value || 'condition';
         if (canStay) {
           if (!choices.length) {
-            controls.append(beginningControl('skip', `Cannot Entangle. ${entangleUnavailable}`,
+            controls.append(beginningControl('skip', t`Cannot Entangle. ${entangleUnavailable}`,
               { symbol: 'entangle', unavailable: true }));
           } else if (own) {
             const setEntangle = key => {
@@ -1840,11 +1842,11 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
               eventNotice('');
               renderBeginningEffects(); syncEventTargets(); void saveBeginningPlan();
             };
-            const yes = beginningControl('skip', selected ? `Entangle ${selected.label}` : 'Entangle: Yes',
+            const yes = beginningControl('skip', selected ? t`Entangle ${selected.label}` : t('Entangle: Yes'),
               { button: true, target: selected?.value, symbol: 'entangle' });
-            const no = beginningControl('skip', 'Entangle: No', { button: true });
+            const no = beginningControl('skip', t('Entangle: No'), { button: true });
             yes.replaceChildren('Yes');
-            no.textContent = 'No';
+            no.textContent = t('No');
             const choosing = beginningTargetSource === source && beginningTargetMode === 'entangle';
             yes.setAttribute('aria-pressed', String(choosing || Boolean(selected)));
             no.setAttribute('aria-pressed', String(!choosing && !selected));
@@ -1854,7 +1856,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
               else {
                 beginningTargetSource = source;
                 beginningTargetMode = 'entangle';
-                eventNotice('Choose a highlighted Terrain to Entangle.');
+                eventNotice(t('Choose a highlighted Terrain to Entangle.'));
                 renderBeginningEffects(); syncEventTargets();
                 $('game-board').querySelector('.is-event-target')?.focus({ preventScroll: true });
               }
@@ -1862,7 +1864,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
             no.addEventListener('click', () => setEntangle(null));
             controls.append(yes, no);
           } else if (selected) {
-            controls.append(beginningControl('skip', `Entangle ${selected.label}`, { target: selected.value, symbol: 'entangle' }));
+            controls.append(beginningControl('skip', t`Entangle ${selected.label}`, { target: selected.value, symbol: 'entangle' }));
           }
         } else if (own) {
           for (const option of choices) {
@@ -1976,7 +1978,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const plan = beginningPlan();
     const { ordered, through, entries } = beginningResolution(plan, one);
     if (entries.some(({ source }) => !plan.get(source)?.valid)) {
-      eventNotice('Complete the required choices before resolving.');
+      eventNotice(t('Complete the required choices before resolving.'));
       return;
     }
     const expected = epoch, roomId = room.id, turn = room.turn_number;
@@ -2165,7 +2167,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const back = document.createElement('div'); back.className = 'play-draw-flight-face play-draw-flight-back';
     const front = document.createElement('div'); front.className = 'play-draw-flight-face play-draw-flight-front';
     const canvas = document.createElement('canvas'); canvas.hidden = true;
-    const fallback = document.createElement('span'); fallback.textContent = card.title || 'Card';
+    const fallback = document.createElement('span'); fallback.textContent = card.title || t('Card');
     front.append(canvas, fallback); inner.append(back, front); flight.append(inner); document.body.append(flight);
     activeDrawFlights.add(flight);
     const previewCanvas = recall?.preview?.canvas;
@@ -2358,7 +2360,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   });
   function message(text = '', error = false) {
     const inGame = !$('game').hidden && room?.status === 'active' && !inLobby;
-    $('message-text').textContent = text;
+    $('message-text').textContent = t(text);
     $('message').hidden = !text || inGame;
     $('message').classList.toggle('error', error);
     if (inGame) {
@@ -2387,10 +2389,10 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       const deadline = awayDeadline(own);
       const badge = $(`game-${seat}-presence`);
       badge.hidden = !deadline;
-      if (deadline) badge.textContent = own ? `Away · ${awayTime(deadline)}` : `Opponent left the table · ${awayTime(deadline)}`;
+      if (deadline) badge.textContent = own ? t`Away · ${awayTime(deadline)}` : t`Opponent left the table · ${awayTime(deadline)}`;
     }
     const note = $('away-note');
-    if (note && inLobby && awayDeadline(true)) note.textContent = `Away · ${awayTime(awayDeadline(true))}`;
+    if (note && inLobby && awayDeadline(true)) note.textContent = t`Away · ${awayTime(awayDeadline(true))}`;
     const expired = [awayDeadline(true), awayDeadline(false)].some(deadline => deadline && Date.now() >= Date.parse(deadline));
     if (room?.status === 'active' && expired && !awayExpiryBusy) {
       awayExpiryBusy = true;
@@ -2473,7 +2475,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     for (const b of $('room-list').querySelectorAll('button')) b.disabled = busy || b.dataset.full === 'true';
     const deckLocked = Boolean(ownReady());
     $('deck').disabled = !canAct() || deckLocked || !getDecks().length;
-    $('deck').title = deckLocked ? 'Click Not Ready to change your deck.' : '';
+    $('deck').title = deckLocked ? t('Click Not Ready to change your deck.') : '';
     const disabled = $('deck').disabled;
     $('deck-trigger').setAttribute('aria-disabled', String(disabled));
     $('deck-trigger').tabIndex = disabled ? -1 : 0;
@@ -2483,7 +2485,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const mirror = hasMatchingPatrons($('deck').value);
     $('ready').disabled = !canAct() || deckSaveInFlight || (!deckLocked && (!$('deck').value || mirror));
     if (room?.status === 'waiting') {
-      $('room-status').textContent = mirror ? mirrorMatchMessage : room.guest_id ? "Pick your decks. The table won't play itself." : '';
+      $('room-status').textContent = mirror ? mirrorMatchMessage : room.guest_id ? t("Pick your decks. The table won't play itself.") : '';
     }
     $('edit-name').disabled = !canAct() || room?.host_id !== userId;
     $('back').disabled = busy || !room;
@@ -2559,7 +2561,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const roomSeat = room.host_id === id ? 'host' : 'guest';
     const profile = getProfiles().find(person => person.id === id);
     const deck = getDecks().find(item => String(item.id) === String(deckId));
-    $(`game-${seat}-name`).textContent = `${profile?.display_name || 'Player'}${own ? ' · You' : ''}`;
+    $(`game-${seat}-name`).textContent = `${profile?.display_name || t('Player')}${own ? t(' · You') : ''}`;
     const avatar = $(`game-${seat}-avatar`);
     const avatarKey = JSON.stringify([id, profile?.avatar_id, profile?.display_name]);
     if (avatar.dataset.profileKey !== avatarKey) {
@@ -2688,7 +2690,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       }
       fallback.hidden = true;
     })().catch(() => {
-      if (serial === cardPreviewSerial) fallback.textContent = 'Artwork could not be loaded.';
+      if (serial === cardPreviewSerial) fallback.textContent = t('Artwork could not be loaded.');
     });
   }
   function syncHoveredCardPreview() {
@@ -2824,8 +2826,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         selectHandCard(card, source, true);
         syncEventTargets();
         eventNotice(entityEffectKind(card, 'place') === 'reclaim'
-          ? 'Place Green Reclamation on unoccupied Verdant Terrain to transform an adjacent Terrain without an Entity. Choose a blank Node to Shape.'
-          : 'Choose compatible Terrain to Place, or an empty space to Shape.');
+          ? t('Place Green Reclamation on unoccupied Verdant Terrain to transform an adjacent Terrain without an Entity. Choose a blank Node to Shape.')
+          : t('Choose compatible Terrain to Place, or an empty space to Shape.'));
         playTableSound(selectCardSound);
       } else if (card.card_type === 'Event') {
         void evokeEvent(card, handIndex);
@@ -3115,7 +3117,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       canvas.setAttribute('aria-hidden', 'true');
       const fallback = document.createElement('span');
       fallback.className = 'play-archive-gallery-fallback';
-      fallback.textContent = item.title || 'Card';
+      fallback.textContent = item.title || t('Card');
       thumbnail.append(canvas, fallback);
       const showCard = () => {
         if (archiveBrowserIndex === index) return;
@@ -3160,7 +3162,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if ($('game-archive-browser').hidden) return;
     const card = archiveBrowserCards[archiveBrowserIndex];
     const status = $('game-archive-browser-status');
-    status.textContent = archiveRecallPicker?.prompt || archiveBrowserError || (archiveBrowserLoading ? 'Loading cards…'
+    status.textContent = archiveRecallPicker?.prompt || archiveBrowserError || (archiveBrowserLoading ? t('Loading cards…')
       : `${archiveBrowserCards.length} card${archiveBrowserCards.length === 1 ? '' : 's'}`);
     Array.from($('game-archive-browser-list').children).forEach((row, index) => {
       const thumbnail = row.firstElementChild;
@@ -3172,8 +3174,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const serial = ++archiveBrowserCardSerial;
     canvas.hidden = true;
     fallback.hidden = false;
-    fallback.textContent = card?.title || (archiveBrowserLoading ? 'Loading…'
-      : 'No cards in this Archive.');
+    fallback.textContent = card?.title || (archiveBrowserLoading ? t('Loading…')
+      : t('No cards in this Archive.'));
     if (!card) return;
     void (async () => {
       const artwork = card.artwork_id ? await getArtworkUrl(card.artwork_id).catch(() => '') : '';
@@ -3226,7 +3228,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       archiveBrowserCards = entries.map(({ card }) => resolveHandCard(card));
       archiveBrowserIndex = 0;
       archiveBrowserOpener = document.activeElement;
-      $('game-archive-browser-title').textContent = 'Your Archive';
+      $('game-archive-browser-title').textContent = t('Your Archive');
       $('game-archive-browser-skip').hidden = !skip;
       const browser = $('game-archive-browser');
       const panel = browser.querySelector('.play-archive-browser-panel');
@@ -3304,7 +3306,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     archiveBrowserLoading = true;
     archiveBrowserError = '';
     archiveBrowserOpener = $(`game-${seat}-archive`);
-    $('game-archive-browser-title').textContent = seat === 'self' ? 'Your Archive' : "Opponent's Archive";
+    $('game-archive-browser-title').textContent = seat === 'self' ? t('Your Archive') : t("Opponent's Archive");
     $('game-archive-browser').hidden = false;
     renderArchiveBrowser();
     $('game-archive-browser-close').focus();
@@ -3356,7 +3358,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const fallback = $(seat === 'self' ? 'game-archive-top' : 'game-opponent-archive-top');
     canvas.hidden = true;
     fallback.hidden = false;
-    fallback.textContent = card?.title || 'ARCHIVE';
+    fallback.textContent = card?.title || t('ARCHIVE');
     preview.ready = null;
     if (!card) return;
     const flight = seat === 'self' ? Array.from(discardFlights).at(-1) : null;
@@ -3393,7 +3395,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const report = opponentArchiveReport(room);
     const { top, count } = preview.confirmedArchive?.key === report.key ? preview.confirmedArchive : report;
     const slot = $('game-opponent-archive');
-    slot.setAttribute('aria-label', `Opponent's Archive, ${count} cards`);
+    slot.setAttribute('aria-label', t`Opponent's Archive, ${count} cards`);
     slot.dataset.count = String(count);
     slot.classList.toggle('is-empty', count === 0);
     slot.classList.toggle('has-stack', count > 1);
@@ -3554,7 +3556,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       pendingEvent = null;
       syncEventTargets();
       hideCardPreview();
-      blockedPlayNotice('The board has changed. Select an Entanglement target again.');
+      blockedPlayNotice(t('The board has changed. Select an Entanglement target again.'));
       return;
     }
     if (!step || !step.options.length) {
@@ -3569,7 +3571,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       event.step = step;
       pendingEvent = event;
       syncEventTargets();
-      eventNotice(`${step.label}. Press Esc to cancel.`);
+      eventNotice(t`${step.label}. Press Esc to cancel.`);
       if (step.options[0]?.value.type === 'entanglement') {
         $('game-entanglements').querySelector('.is-event-target:not([hidden])')?.focus({ preventScroll: true });
       }
@@ -3606,7 +3608,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       const first = extendedEventStep(rule[1], [], { board: room?.board || {} });
       const choice = first?.options.find(option => option.value.type === 'cell' && option.value.key === key);
       if (choice) event.selected.push(choice.value);
-      else if (rule[1] !== 'terrestrial_reorientation') { blockedPlayNotice(`Choose ${rule[2]}.`); return; }
+      else if (rule[1] !== 'terrestrial_reorientation') { blockedPlayNotice(t`Choose ${rule[2]}.`); return; }
     }
     continueExtendedEvent(event);
   }
@@ -3706,7 +3708,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       if (rule[1] === 'reconfigure') {
         const options = terrainTypes.filter(type => type !== node?.terrain)
           .map(type => ({ label: terrainLabel(type), value: { terrain: type } }));
-        const choice = await chooseTableEffect('Choose the replacement Terrain', options);
+        const choice = await chooseTableEffect(t('Choose the replacement Terrain'), options);
         if (choice !== undefined) return evokeEvent(card, handIndex, targetX, targetY, choice);
         return;
       }
@@ -3716,8 +3718,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         if (nextKeys.length) {
           pendingEvent = { card, handIndex, rule, origin: [targetX, targetY], nextKeys, targets: [] };
           syncEventTargets();
-          eventNotice(rule[1] === 'greenway' ? 'Choose an adjacent empty Node for the second Verdant Terrain.'
-            : 'Choose an adjacent empty Node for the first Fertilize token.');
+          eventNotice(rule[1] === 'greenway' ? t('Choose an adjacent empty Node for the second Verdant Terrain.')
+            : t('Choose an adjacent empty Node for the first Fertilize token.'));
           return;
         }
         targetCells = [];
@@ -3730,8 +3732,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         const targets = targetX !== null && targetY !== null ? [[targetX, targetY]] : [];
         pendingEvent = { card, handIndex, rule, targets };
         syncEventTargets();
-        eventNotice(targets.length ? 'Choose an empty space for the second Fertilize token. Press Esc to cancel.'
-          : 'Choose an empty space for the first Fertilize token. Press Esc to cancel.');
+        eventNotice(targets.length ? t('Choose an empty space for the second Fertilize token. Press Esc to cancel.')
+          : t('Choose an empty space for the first Fertilize token. Press Esc to cancel.'));
         return;
       }
     }
@@ -3742,11 +3744,11 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       if (legalCells.length) {
         pendingEvent = { card, handIndex, rule };
         syncEventTargets();
-        eventNotice(`Choose ${rule[2]} on the board. Press Esc to cancel.`);
+        eventNotice(t`Choose ${rule[2]} on the board. Press Esc to cancel.`);
         return;
       }
       if (card.title === 'Beacon Grid' && rule[1] === 'lumens_two') {
-        eventNotice('Beacon Grid needs Radiance Terrain.'); return;
+        eventNotice(t('Beacon Grid needs Radiance Terrain.')); return;
       }
     }
     if (rule[1] === 'seed_caravan') return stageFestival(card, handIndex, targetX, targetY);
@@ -3788,7 +3790,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       if (expected === epoch && room?.id === roomId && discardFlights.size) await archivePreviews.self.ready;
       const drawNotice = result?.drawn ? ` · drew ${result.drawn}`
         : card.title === 'Verdant Vineroots' && rule[1] === 'fertilize_draw' && result?.drawn === 0 ? ' · Horizon and Archive are empty' : '';
-      if (expected === epoch && room?.id === roomId) eventNotice(`${result?.title || card.title} evoked${drawNotice}${result?.applied ? ' · board updated' : ''}.`, true);
+      if (expected === epoch && room?.id === roomId) eventNotice(`${result?.title || card.title} evoked${drawNotice}${result?.applied ? t(' · board updated') : ''}.`, true);
     } catch (error) {
       if (expected === epoch && room?.id === roomId) {
         await refreshRoom().catch(() => {});
@@ -3808,7 +3810,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       || !Array.isArray(gameState?.hand)) return;
     const source = `${targetX},${targetY}`;
     const action = legalEntityAction(card, room.board?.[source], source);
-    if (!action) { eventNotice('Choose an empty space or an unoccupied compatible Terrain.', true); return; }
+    if (!action) { eventNotice(t('Choose an empty space or an unoccupied compatible Terrain.'), true); return; }
     const cardId = card.card_id || card.id;
     if (!cardId) return;
     const expected = epoch, roomId = room.id, turn = room.turn_number;
@@ -3854,7 +3856,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         releaseArchiveRecall(recall?.preview);
         hideCardPreview();
         if (stagesPlacement) clearStagedEntityPlacement();
-        blockedPlayNotice('The board has changed. Select the Entity again.');
+        blockedPlayNotice(t('The board has changed. Select the Entity again.'));
         return;
       }
     }
@@ -3953,7 +3955,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
           : `${card.title} placed at ${placementCoordinates}. No adjacent empty Terrain was available to transform.`
         : null;
       if (expected === epoch && room?.id === roomId) eventNotice(reclamationNotice || (result?.action === 'create_place'
-        ? `${result?.title || card.title} created ${terrainLabel(result?.terrain || card.terrain)} Terrain and landed on it at ${placementCoordinates}.`
+        ? t`${result?.title || card.title} created ${terrainLabel(result?.terrain || card.terrain)} Terrain and landed on it at ${placementCoordinates}.`
         : result?.action === 'shape'
           ? knownEntryEffect && card.title === 'River Pact Crossing'
             ? `${result?.title || card.title} shaped ${terrainLabel(result?.terrain || entityShapeTerrain(card))} Terrain · drew ${entityDrawn} card${entityDrawn === 1 ? '' : 's'}.`
@@ -4025,7 +4027,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
           && (next !== key || (!board[key]?.fertilize && !vigilBlocksPlacement(board, key)));
       })) {
         syncEventTargets();
-        eventNotice('Choose an empty space for the second Fertilize token. You may choose the same space again.');
+        eventNotice(t('Choose an empty space for the second Fertilize token. You may choose the same space again.'));
         return;
       }
       pendingEvent = null;
@@ -4129,7 +4131,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       }
       canvas.hidden = !previousCanvas && !arrivingCanvas;
       const fallback = document.createElement('span'); fallback.className = 'play-hand-fallback';
-      fallback.textContent = card.title || 'Card';
+      fallback.textContent = card.title || t('Card');
       fallback.hidden = !canvas.hidden;
       button.append(canvas, fallback);
       item.append(button);
@@ -4309,7 +4311,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         const token = document.createElement('button');
         token.type = 'button';
         token.className = 'play-entanglement-token';
-        token.setAttribute('aria-label', `Entanglement between ${formatNodeCoordinates(from)} and ${formatNodeCoordinates(to)}`);
+        token.setAttribute('aria-label', t`Entanglement between ${formatNodeCoordinates(from)} and ${formatNodeCoordinates(to)}`);
         token.dataset.from = from;
         token.dataset.to = to;
         token.hidden = true;
@@ -4527,8 +4529,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   }
   function renderGame() {
     if (!room || room.status !== 'active') return;
-    $('game-name').textContent = room.name || 'Table';
-    $('game-leave').textContent = 'Concede';
+    $('game-name').textContent = room.name || t('Table');
+    $('game-leave').textContent = t('Concede');
     gamePlayerCard(room.host_id === userId ? room.guest_id : room.host_id,
       room.host_id === userId ? room.guest_deck_id : room.host_deck_id, false);
     gamePlayerCard(userId, ownDeckId(), true);
@@ -4585,7 +4587,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
             ? previous.querySelector('canvas:not([hidden])') : null;
           const canvas = previousCanvas || document.createElement('canvas');
           const fallback = document.createElement('span');
-          fallback.textContent = entityCard.title || 'Entity';
+          fallback.textContent = entityCard.title || t('Entity');
           canvas.hidden = !previousCanvas;
           fallback.hidden = Boolean(previousCanvas);
           entity.append(canvas, fallback);
@@ -4662,7 +4664,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     opponentBadge.hidden = !gameState;
     if (gameState) {
       opponentBadge.innerHTML = handCountIcon + String(opponentHandCount);
-      opponentBadge.setAttribute('aria-label', `${opponentHandCount} cards in the opponent's hand`);
+      opponentBadge.setAttribute('aria-label', t`${opponentHandCount} cards in the opponent's hand`);
     }
     const horizon = Array.isArray(gameState?.horizon) ? gameState.horizon : [];
     const archive = Array.isArray(gameState?.archive) ? gameState.archive : [];
@@ -4672,9 +4674,9 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     handBadge.hidden = handCount === null;
     if (handCount !== null) {
       handBadge.innerHTML = handCountIcon + String(handCount);
-      handBadge.setAttribute('aria-label', `${handCount} cards in your hand`);
+      handBadge.setAttribute('aria-label', t`${handCount} cards in your hand`);
     }
-    $('game-self-horizon').setAttribute('aria-label', gameState ? `Your Horizon, ${horizon.length} cards` : 'Your Horizon, draw deck');
+    $('game-self-horizon').setAttribute('aria-label', gameState ? t`Your Horizon, ${horizon.length} cards` : t('Your Horizon, draw deck'));
     $('game-self-horizon').dataset.count = gameState ? String(horizon.length) : '';
     const selfSeat = room.host_id === userId ? 'host' : 'guest';
     // Let our own pending hand animation reach the Archive before showing its update.
@@ -4684,7 +4686,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const archiveCount = reportedArchiveCount ?? archive.length;
     const cachedTop = archive.at(-1);
     const archiveTop = reportedArchiveTop && !sameArchiveEntry(reportedArchiveTop, cachedTop) ? reportedArchiveTop : cachedTop;
-    $('game-self-archive').setAttribute('aria-label', `Your Archive, ${archiveCount} cards`);
+    $('game-self-archive').setAttribute('aria-label', t`Your Archive, ${archiveCount} cards`);
     $('game-self-archive').dataset.count = String(archiveCount);
     $('game-self-archive').classList.toggle('is-empty', archiveCount === 0);
     $('game-self-archive').classList.toggle('has-stack', archiveCount > 1);
@@ -4692,7 +4694,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const opponentSeat = selfSeat === 'host' ? 'guest' : 'host';
     const opponentHorizonCount = zoneCounts?.[opponentSeat]?.horizon_count;
     $('game-opponent-horizon').dataset.count = Number.isInteger(opponentHorizonCount) ? String(opponentHorizonCount) : '';
-    $('game-opponent-horizon').setAttribute('aria-label', Number.isInteger(opponentHorizonCount) ? `Opponent's Horizon, ${opponentHorizonCount} cards` : "Opponent's Horizon, draw deck");
+    $('game-opponent-horizon').setAttribute('aria-label', Number.isInteger(opponentHorizonCount) ? t`Opponent's Horizon, ${opponentHorizonCount} cards` : t("Opponent's Horizon, draw deck"));
     renderOpponentArchive();
     updateAwayDisplays();
     renderGameHand();
@@ -4716,7 +4718,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       const count = zoneCounts[opponentSeat]?.horizon_count;
       if (Number.isInteger(count)) {
         $('game-opponent-horizon').dataset.count = String(count);
-        $('game-opponent-horizon').setAttribute('aria-label', `Opponent's Horizon, ${count} cards`);
+        $('game-opponent-horizon').setAttribute('aria-label', t`Opponent's Horizon, ${count} cards`);
       }
     } catch { /* The room and archive counters remain available during rollout. */ }
     finally { if (zoneCountsRequest === `${roomId}:${revision}`) zoneCountsRequest = null; }
@@ -4797,9 +4799,9 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const expected = epoch, serial = ++listSerial;
     const { data, error } = await client.rpc('play_list_tables_with_hosts');
     if (expected !== epoch || serial !== listSerial || (room && !inLobby)) return;
-    if (error) { $('no-rooms').textContent = 'Tables could not be loaded. Retrying automatically…'; $('no-rooms').hidden = false; message(friendly(error), true); return; }
+    if (error) { $('no-rooms').textContent = t('Tables could not be loaded. Retrying automatically…'); $('no-rooms').hidden = false; message(friendly(error), true); return; }
     $('no-rooms').hidden = Boolean(data.length);
-    $('no-rooms').textContent = 'People are doing things right now. Nobody is playing cards.';
+    $('no-rooms').textContent = t('People are doing things right now. Nobody is playing cards.');
     const signature = JSON.stringify([data, getProfiles().map(profile => [profile.id, profile.avatar_id])]);
     if (signature === tableListSignature) return;
     tableListSignature = signature;
@@ -4820,11 +4822,11 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       scene.append(artwork, hostAvatar);
       const details = document.createElement('div'); details.className = 'play-table-details';
       const title = document.createElement('strong'); title.textContent = entry.name || defaultTableName(entry.host_name);
-      const summary = document.createElement('span'); summary.textContent = `${entry.host_name} · ${entry.player_count} / 2 players`;
+      const summary = document.createElement('span'); summary.textContent = t`${entry.host_name} · ${entry.player_count} / 2 players`;
       details.append(title, summary);
       const b = document.createElement('button'); b.type = 'button';
       const full = !entry.is_participant && entry.player_count >= 2;
-      b.textContent = entry.is_participant ? 'Sit down' : full ? 'Full' : 'Sit at the table';
+      b.textContent = entry.is_participant ? t('Sit down') : full ? t('Full') : t('Sit at the table');
       if (!full) b.classList.add('action-add-save');
       b.dataset.full = String(full); b.disabled = busy || full;
       if (!entry.is_participant && !full) b.dataset.customClickSound = '';
@@ -4840,7 +4842,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         const action = document.createElement('div'); action.className = 'play-table-action';
         if (inLobby && room?.id === entry.table_id && awayDeadline(true)) {
           const hint = document.createElement('span'); hint.className = 'play-chair-note'; hint.id = 'play-away-note';
-          hint.textContent = `Away · ${awayTime(awayDeadline(true))}`;
+          hint.textContent = t`Away · ${awayTime(awayDeadline(true))}`;
           action.append(hint);
         }
         action.append(b);
@@ -5011,11 +5013,11 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (expected !== epoch) return;
     if (error) throw error;
     if (!data || (data.status === 'closed' && !data.conceded_by && !data.victory_winner_id && !data.victory_shared)) {
-      remember(null); throw new Error('Table not found or closed.');
+      remember(null); throw new Error(t('Table not found or closed.'));
     }
     const seatId = await seatedUserId(data);
     if (expected !== epoch) return;
-    if (!seatId) { remember(null); throw new Error('This table belongs to another account. Sign in with the account that joined it.'); }
+    if (!seatId) { remember(null); throw new Error(t('This table belongs to another account. Sign in with the account that joined it.')); }
     userId = seatId;
     const seat = data.host_id === userId ? 'host' : 'guest';
     const ownDeadline = data[`${seat}_away_until`];
@@ -5026,12 +5028,12 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         ({ data, error } = await client.from('play_rooms').select('*').eq('id', id).maybeSingle());
         if (error) throw error;
         if (!data || data.status !== 'closed' || (!data.conceded_by && !data.victory_winner_id && !data.victory_shared)) {
-          remember(null); throw new Error('The away timer expired. The table closed.');
+          remember(null); throw new Error(t('The away timer expired. The table closed.'));
         }
       } else {
       ({ data, error } = await client.from('play_rooms').select('*').eq('id', id).maybeSingle());
       if (error) throw error;
-      if (!data || data.status !== 'active') { remember(null); throw new Error('This table is no longer active.'); }
+      if (!data || data.status !== 'active') { remember(null); throw new Error(t('This table is no longer active.')); }
       }
     }
     if (!stayInLobby) rememberAwayLobby(null);
@@ -5170,7 +5172,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const deck = getDecks().find(item => String(item.id) === $('deck').value);
     const patron = $('deck-patron');
     patron.hidden = !deck;
-    patron.textContent = deck ? patronDisplayName(deck.patron_name) || 'Patron unavailable' : '';
+    patron.textContent = deck ? patronDisplayName(deck.patron_name) || t('Patron unavailable') : '';
     $('deck-trigger').replaceChildren(
       makeDeckFactionLabel(deck?.name || 'No decks available', getPatronFactionIcon(deck?.patron_name))
     );
@@ -5207,18 +5209,18 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       const winnerId = room.victory_winner_id || (room.conceded_by === room.host_id ? room.guest_id : room.host_id);
       const loserId = winnerId === room.host_id ? room.guest_id : room.host_id;
       const playerName = id => getProfiles().find(profile => profile.id === id)?.display_name || 'Player';
-      $('game-result-title').textContent = room.victory_shared ? 'Shared Victory'
-        : winnerId === userId ? 'You Won' : 'You Lost';
+      $('game-result-title').textContent = room.victory_shared ? t('Shared Victory')
+        : winnerId === userId ? t('You Won') : t('You Lost');
       $('game-result-detail').textContent = room.victory_shared
-        ? `${playerName(room.host_id)} and ${playerName(room.guest_id)} fulfilled their Patron visions together.`
-        : `${playerName(winnerId)} won. ${playerName(loserId)} lost.${room.victory_winner_id ? ' A Patron vision was fulfilled.' : ''}`;
+        ? t`${playerName(room.host_id)} and ${playerName(room.guest_id)} fulfilled their Patron visions together.`
+        : t`${playerName(winnerId)} won. ${playerName(loserId)} lost.${room.victory_winner_id ? t(' A Patron vision was fulfilled.') : ''}`;
     }
     if (!room) { controls(); return; }
     if (inLobby) { updateAwayDisplays(); controls(); return; }
     $('room-code').textContent = room.code;
     $('room-name').textContent = room.name || defaultTableName(getProfiles().find(p => p.id === room.host_id)?.display_name);
     $('edit-name').hidden = room.host_id !== userId || room.status === 'closed';
-    $('leave').textContent = room.host_id === userId ? 'Smash Table' : 'Leave Table';
+    $('leave').textContent = room.host_id === userId ? t('Smash Table') : t('Leave Table');
     let hasSeat = false;
     const playerRows = $('players');
     const rows = ['host', 'guest'].map(seat => {
@@ -5243,7 +5245,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         row.append(avatar, details);
       }
       row.querySelector('.play-player-details > strong').textContent = id
-        ? `${profile?.display_name || 'Player'}${own ? ' · You' : ''}` : 'Waiting for someone to bring a chair.';
+        ? `${profile?.display_name || t('Player')}${own ? t(' · You') : ''}` : t('Waiting for someone to bring a chair.');
       if (own) hasSeat = true;
       else {
         const patronName = room[`${seat}_deck_id`] ? room[`${seat}_patron_name`] || deck?.patron_name : '';
@@ -5274,12 +5276,12 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       ? selectedDeckId : (getDecks()[0]?.id || '');
     updateDeckCover();
     const isReady = room[`${mine}_ready`];
-    $('ready').textContent = isReady ? 'Not Ready' : 'Ready';
+    $('ready').textContent = isReady ? t('Not Ready') : t('Ready');
     $('ready').classList.toggle('action-add-save', !isReady);
     $('ready').classList.toggle('action-delete', isReady);
     $('ready').setAttribute('aria-pressed', String(isReady));
     if (room.status !== 'waiting') {
-      $('room-status').textContent = room.status === 'closed' ? 'Table closed' : 'Both players are ready for a duel to the death.';
+      $('room-status').textContent = room.status === 'closed' ? t('Table closed') : t('Both players are ready for a duel to the death.');
     }
     controls();
     if (room.status === 'closed') $('leave').disabled = false;
@@ -5295,7 +5297,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     void playBuildTableSound();
     void run(async () => {
       await refreshIdentity();
-      if (!userId) throw new Error('Sign in to create a table.');
+      if (!userId) throw new Error(t('Sign in to create a table.'));
       const id = await rpc('play_create_room');
       await enter(id, true);
     });

@@ -1,5 +1,6 @@
+import { t } from './i18n.mjs?v=1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
-import { normalizeCardTags, seedTagsForCard } from './card-tags.mjs?v=flow-and-vestige';
+import { normalizeCardTags, seedTagsForCard } from './card-tags.mjs?v=locales-1';
 
 const TERRAINS = new Set(['Symbiosis', 'Flow', 'Verdant', 'Radiance']);
 const CARD_TYPES = new Set(['Entity', 'Event', 'Patron']);
@@ -7,7 +8,7 @@ const TESTING_STATUSES = new Set(['draft', 'ready']);
 const PREVIOUS_VERDANT_NAME = ['Ever', 'green'].join('');
 
 function result(response) {
-  if (response.error) throw new Error(response.error.message || 'The request failed.');
+  if (response.error) throw new Error(response.error.message || t('The request failed.'));
   return response.data;
 }
 
@@ -100,13 +101,13 @@ export function cardInput(form) {
   const card_type = text(form.card_type, 20);
   const terrain = text(form.terrain, 20) || null;
   const testing_status = text(form.testing_status || 'draft', 20);
-  if (!title) throw new Error('Card title is required.');
-  if (!CARD_TYPES.has(card_type)) throw new Error('Choose Entity, Event, or Patron.');
-  if ((card_type === 'Entity' || card_type === 'Patron') && !terrain) throw new Error(`Choose a Faction for the ${card_type}.`);
-  if (terrain && !TERRAINS.has(terrain)) throw new Error('Unknown Faction.');
-  if (!TESTING_STATUSES.has(testing_status)) throw new Error('Choose New or Balanced.');
+  if (!title) throw new Error(t('Card title is required.'));
+  if (!CARD_TYPES.has(card_type)) throw new Error(t('Choose Entity, Event, or Patron.'));
+  if ((card_type === 'Entity' || card_type === 'Patron') && !terrain) throw new Error(t`Choose a Faction for the ${card_type}.`);
+  if (terrain && !TERRAINS.has(terrain)) throw new Error(t('Unknown Faction.'));
+  if (!TESTING_STATUSES.has(testing_status)) throw new Error(t('Choose New or Balanced.'));
   const onlineStatus = form.online_status;
-  if (onlineStatus !== undefined && onlineStatus !== 'todo' && onlineStatus !== 'done') throw new Error('Choose To Do or Done.');
+  if (onlineStatus !== undefined && onlineStatus !== 'todo' && onlineStatus !== 'done') throw new Error(t('Choose To Do or Done.'));
   const tags = normalizeCardTags(form.tags);
   return {
     title, card_type, terrain, testing_status, tags,
@@ -121,7 +122,7 @@ export function cardInput(form) {
 
 export function deckInput(form) {
   const name = text(form.name, 100);
-  if (!name) throw new Error('Deck name is required.');
+  if (!name) throw new Error(t('Deck name is required.'));
   return { name, patron_name: text(form.patron_name, 200), is_public: true, author_ids: Array.isArray(form.author_ids) ? form.author_ids : [], cover_artwork_id: text(form.cover_artwork_id, 36) || null };
 }
 
@@ -134,7 +135,7 @@ export function createCommunityApi(client) {
     },
 
     async ensureProfile(user) {
-      if (!user?.id) throw new Error('Sign in first.');
+      if (!user?.id) throw new Error(t('Sign in first.'));
       let existing;
       try {
         existing = result(await client.from('profiles').select('id,display_name,bio,favorite_card_id,avatar_id').eq('id', user.id).maybeSingle());
@@ -158,7 +159,7 @@ export function createCommunityApi(client) {
     },
 
     async publishOwnedDecks(userId) {
-      if (!userId) throw new Error('Sign in first.');
+      if (!userId) throw new Error(t('Sign in first.'));
       return result(await client.from('decks').update({ is_public: true }).eq('owner_id', userId).eq('is_public', false).select('id'));
     },
 
@@ -181,18 +182,18 @@ export function createCommunityApi(client) {
     },
 
     async createIdea(userId, values) {
-      if (!userId) throw new Error('Sign in to post an idea.');
+      if (!userId) throw new Error(t('Sign in to post an idea.'));
       const title = text(values.title, 120);
       const body = text(values.body, 1500);
-      if (title.length < 3 || body.length < 3) throw new Error('Add a title and a short description.');
+      if (title.length < 3 || body.length < 3) throw new Error(t('Add a title and a short description.'));
       const author_name = text(values.author_name, 60) || 'Player';
       return result(await client.from('ideas').insert({ author_id: userId, author_name, title, body }).select('id,author_id,author_name,title,body,created_at').single());
     },
 
     async saveProfile(userId, values) {
-      if (!userId) throw new Error('Sign in first.');
+      if (!userId) throw new Error(t('Sign in first.'));
       const displayName = text(values.display_name, 60);
-      if (displayName.length < 2) throw new Error('Display name must contain at least 2 characters.');
+      if (displayName.length < 2) throw new Error(t('Display name must contain at least 2 characters.'));
       const patch = { display_name: displayName, bio: text(values.bio, 500), favorite_card_id: text(values.favorite_card_id, 36) || null, avatar_id: text(values.avatar_id, 36) || null, updated_at: new Date().toISOString() };
       return result(await client.from('profiles').update(patch).eq('id', userId).select('id,display_name,bio,favorite_card_id,avatar_id').single());
     },
@@ -208,10 +209,10 @@ export function createCommunityApi(client) {
           legacy_tags: !columns.includes('tags'),
         }));
         const missing = ['tags', 'testing_status', 'online_status', 'author_ids', 'card_set', 'collector_number'].find(column => columns.includes(column) && new RegExp(`\\b${column}\\b`, 'i').test(response.error.message || ''));
-        if (!missing) throw new Error(response.error.message || 'Could not load cards.');
+        if (!missing) throw new Error(response.error.message || t('Could not load cards.'));
         columns.splice(columns.indexOf(missing), 1);
       }
-      throw new Error('Could not load cards.');
+      throw new Error(t('Could not load cards.'));
     },
 
     async listPatronOverrides() {
@@ -228,7 +229,7 @@ export function createCommunityApi(client) {
       if (inserted.error?.code === '23505') {
         const concurrent = result(await update());
         if (concurrent) return concurrent;
-        throw new Error('Only a Patron author or designated administrator can edit this card.');
+        throw new Error(t('Only a Patron author or designated administrator can edit this card.'));
       }
       return result(inserted);
     },
@@ -239,7 +240,7 @@ export function createCommunityApi(client) {
     },
 
     async createCard(userId, values) {
-      if (!userId) throw new Error('Sign in first.');
+      if (!userId) throw new Error(t('Sign in first.'));
       const row = { ...cardInput(values), owner_id: userId };
       const response = await writeCardWithLegacyFallback(
         candidate => client.from('cards').insert(candidate).select().single(), row,
@@ -248,52 +249,52 @@ export function createCommunityApi(client) {
     },
 
     async saveCard(userId, cardId, values) {
-      if (!userId || !cardId) throw new Error('Select your own card.');
+      if (!userId || !cardId) throw new Error(t('Select your own card.'));
       const patch = { ...cardInput(values), updated_at: new Date().toISOString() };
       if (values.artwork_id !== undefined) patch.artwork_id = values.artwork_id || null;
       const update = valuesToSave => client.from('cards').update(valuesToSave).eq('id', cardId).select();
       const response = await writeCardWithLegacyFallback(update, patch);
       const rows = result(response);
-      if (!rows?.length) throw new Error('Only a card author or designated administrator can edit this card.');
+      if (!rows?.length) throw new Error(t('Only a card author or designated administrator can edit this card.'));
       return normalizeCardTerrain(rows[0]);
     },
 
     async saveCardStatus(userId, cardId, testingStatus) {
-      if (!userId || !cardId) throw new Error('Select your own card.');
-      if (!TESTING_STATUSES.has(testingStatus)) throw new Error('Choose New or Balanced.');
+      if (!userId || !cardId) throw new Error(t('Select your own card.'));
+      if (!TESTING_STATUSES.has(testingStatus)) throw new Error(t('Choose New or Balanced.'));
       const response = await client.from('cards').update({ testing_status: testingStatus, updated_at: new Date().toISOString() }).eq('id', cardId).select();
       const rows = result(response);
-      if (!rows?.length) throw new Error('Only a card author or designated administrator can edit this card.');
+      if (!rows?.length) throw new Error(t('Only a card author or designated administrator can edit this card.'));
       return normalizeCardTerrain(rows[0]);
     },
 
     async saveCardOnlineStatus(userId, cardId, onlineStatus) {
-      if (!userId || !cardId) throw new Error('Select your own card.');
-      if (onlineStatus !== 'todo' && onlineStatus !== 'done') throw new Error('Choose To Do or Done.');
+      if (!userId || !cardId) throw new Error(t('Select your own card.'));
+      if (onlineStatus !== 'todo' && onlineStatus !== 'done') throw new Error(t('Choose To Do or Done.'));
       const rows = result(await client.from('cards')
         .update({ online_status: onlineStatus, updated_at: new Date().toISOString() })
         .eq('id', cardId).select());
-      if (!rows?.length) throw new Error('Only a card author or designated administrator can edit this card.');
+      if (!rows?.length) throw new Error(t('Only a card author or designated administrator can edit this card.'));
       return normalizeCardTerrain(rows[0]);
     },
 
     async saveCardSet(userId, cardId, cardSet) {
-      if (!userId || !cardId) throw new Error('Select your own card.');
+      if (!userId || !cardId) throw new Error(t('Select your own card.'));
       const { data, error } = await client.from('cards')
         .update({ card_set: cardSet || null, updated_at: new Date().toISOString() })
         .eq('id', cardId).select();
       if (error) throw new Error(error.message);
-      if (!data?.length) throw new Error('Only a card author or designated administrator can edit this card.');
+      if (!data?.length) throw new Error(t('Only a card author or designated administrator can edit this card.'));
       return normalizeCardTerrain(data[0]);
     },
 
     async deleteCard(userId, cardId, isAdmin = false) {
-      if (!userId || !cardId) throw new Error('Select a card first.');
+      if (!userId || !cardId) throw new Error(t('Select a card first.'));
       let query = client.from('cards').delete().eq('id', cardId);
       if (!isAdmin) query = query.eq('owner_id', userId);
       const response = await query.select('id');
       const rows = result(response);
-      if (!rows?.length) throw new Error('Only the card creator or designated administrator can delete this card.');
+      if (!rows?.length) throw new Error(t('Only the card creator or designated administrator can delete this card.'));
       return rows[0];
     },
 
@@ -322,7 +323,7 @@ export function createCommunityApi(client) {
     },
 
     async createDeck(userId, values) {
-      if (!userId) throw new Error('Sign in first.');
+      if (!userId) throw new Error(t('Sign in first.'));
       const row = { ...deckInput(values), owner_id: userId, is_public: true };
       return result(await writeDeckWithLegacyFallback(
         candidate => client.from('decks').insert(candidate).select().single(), row,
@@ -330,7 +331,7 @@ export function createCommunityApi(client) {
     },
 
     async saveDeck(userId, deckId, values, isAdmin = false) {
-      if (!userId || !deckId) throw new Error('Select a deck first.');
+      if (!userId || !deckId) throw new Error(t('Select a deck first.'));
       const patch = { ...deckInput(values), updated_at: new Date().toISOString() };
       const rows = result(await writeDeckWithLegacyFallback(
         valuesToSave => {
@@ -339,21 +340,21 @@ export function createCommunityApi(client) {
           return query.select();
         }, patch,
       ));
-      if (!rows?.length) throw new Error('Only the deck owner or designated administrator can edit this deck.');
+      if (!rows?.length) throw new Error(t('Only the deck owner or designated administrator can edit this deck.'));
       return rows[0];
     },
 
     async saveDeckAuthors(userId, deckId, authorIds, isAdmin = false) {
-      if (!userId || !deckId) throw new Error('Select a deck first.');
+      if (!userId || !deckId) throw new Error(t('Select a deck first.'));
       let query = client.from('decks').update({ author_ids: authorIds, updated_at: new Date().toISOString() }).eq('id', deckId);
       if (!isAdmin) query = query.eq('owner_id', userId);
       const rows = result(await query.select());
-      if (!rows?.length) throw new Error('Only the deck owner or designated administrator can change the author.');
+      if (!rows?.length) throw new Error(t('Only the deck owner or designated administrator can change the author.'));
       return rows[0];
     },
 
     async duplicateDeck(userId, deck, cards, name = `${deck.name} 2`) {
-      if (!userId || !deck?.id) throw new Error('Select a deck to duplicate.');
+      if (!userId || !deck?.id) throw new Error(t('Select a deck to duplicate.'));
       const copy = await this.createDeck(userId, {
         name: String(name).slice(0, 100),
         patron_name: deck.patron_name,
@@ -371,7 +372,7 @@ export function createCommunityApi(client) {
     },
 
     async deleteDeck(userId, deckId, isAdmin = false) {
-      if (!userId || !deckId) throw new Error('Select your own deck.');
+      if (!userId || !deckId) throw new Error(t('Select your own deck.'));
       let query = client.from('decks').delete().eq('id', deckId);
       if (!isAdmin) query = query.eq('owner_id', userId);
       result(await query);
@@ -383,38 +384,38 @@ export function createCommunityApi(client) {
     },
 
     async setDeckCard(userId, deck, cardId, copies, isAdmin = false) {
-      if (!userId || (deck?.owner_id !== userId && !isAdmin)) throw new Error('Only the deck owner or designated administrator can change its cards.');
-      if (!cardId || !Number.isInteger(copies) || copies < 0 || copies > 3) throw new Error('Copies must be between 0 and 3.');
+      if (!userId || (deck?.owner_id !== userId && !isAdmin)) throw new Error(t('Only the deck owner or designated administrator can change its cards.'));
+      if (!cardId || !Number.isInteger(copies) || copies < 0 || copies > 3) throw new Error(t('Copies must be between 0 and 3.'));
       if (copies === 0) return result(await client.from('deck_cards').delete().eq('deck_id', deck.id).eq('card_id', cardId).select());
       return result(await client.from('deck_cards').upsert({ deck_id: deck.id, card_id: cardId, copies }, { onConflict: 'deck_id,card_id' }).select());
     },
 
     async uploadArtwork(file) {
-      if (!file || file.size > 5 * 1024 * 1024) throw new Error('Artwork must be 5 MB or smaller.');
+      if (!file || file.size > 5 * 1024 * 1024) throw new Error(t('Artwork must be 5 MB or smaller.'));
       const { data: { session }, error } = await client.auth.getSession();
-      if (error || !session) throw new Error('Sign in to upload artwork.');
+      if (error || !session) throw new Error(t('Sign in to upload artwork.'));
       const response = await fetch(`${SUPABASE_URL}/functions/v1/card-art`, {
         method: 'POST',
         headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${session.access_token}`, 'Content-Type': file.type || 'application/octet-stream' },
         body: file,
       });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || `Artwork upload failed (HTTP ${response.status}).`);
-      if (!payload.artwork?.id) throw new Error('Artwork upload returned no image ID.');
+      if (!response.ok) throw new Error(payload.error || t`Artwork upload failed (HTTP ${response.status}).`);
+      if (!payload.artwork?.id) throw new Error(t('Artwork upload returned no image ID.'));
       return payload.artwork;
     },
 
     async deleteArtwork(artworkId) {
       if (!artworkId) return;
       const { data: { session }, error } = await client.auth.getSession();
-      if (error || !session) throw new Error('Sign in to delete artwork.');
+      if (error || !session) throw new Error(t('Sign in to delete artwork.'));
       const response = await fetch(`${SUPABASE_URL}/functions/v1/card-art?id=${encodeURIComponent(artworkId)}`, {
         method: 'DELETE',
         headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${session.access_token}` },
       });
       if (!response.ok) {
         const payload = await response.json().catch(() => ({}));
-        throw new Error(payload.error || 'Old artwork cleanup failed.');
+        throw new Error(payload.error || t('Old artwork cleanup failed.'));
       }
     },
 
@@ -425,7 +426,7 @@ export function createCommunityApi(client) {
       const url = `${SUPABASE_URL}/functions/v1/card-art?id=${encodeURIComponent(artworkId)}`;
       const token = session?.access_token || SUPABASE_PUBLISHABLE_KEY;
       const response = await fetch(url, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}` } });
-      if (!response.ok) throw new Error('Artwork request failed.');
+      if (!response.ok) throw new Error(t('Artwork request failed.'));
       return response.blob();
     },
 

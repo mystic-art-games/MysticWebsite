@@ -1,7 +1,8 @@
+import { t } from './i18n.mjs?v=1';
 import { canEntangle, flowGroup, nodesShareSide as adjacent } from './play-flow-network.mjs';
 import { terrainLabel } from './terrain-labels.mjs';
 import { entityEffectsSuppressed, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
-import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=flow-and-vestige';
+import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=locales-1';
 
 // These are the Event texts currently present in the online card catalog.
 // Match the dealt card's text, not just its title, so edited cards cannot
@@ -45,7 +46,7 @@ const visibleCells = board => {
   for (let y = 0; y < 4; y++) for (let x = 0; x < 5; x++) {
     const key = `${x},${y}`;
     const node = board?.[key] || {};
-    cells.push({ key, node, label: `${'ABCD'[y]}${x + 1} · ${terrainLabel(node.terrain) || 'Empty'}${node.entity ? ` · ${node.entity.title || 'Entity'}` : ''}` });
+    cells.push({ key, node, label: `${'ABCD'[y]}${x + 1} · ${terrainLabel(node.terrain) || t('Empty')}${node.entity ? ` · ${node.entity.title || 'Entity'}` : ''}` });
   }
   return cells;
 };
@@ -62,8 +63,8 @@ function archiveStep(label, archive, type) {
 }
 
 function discardStep(hand, eventIndex) {
-  return { label: 'Choose a card to discard', options: (hand || []).flatMap((card, index) => index === eventIndex
-    ? [] : [{ label: card.title || 'Card', handIndex: index,
+  return { label: t('Choose a card to discard'), options: (hand || []).flatMap((card, index) => index === eventIndex
+    ? [] : [{ label: card.title || t('Card'), handIndex: index,
       value: { type: 'discard', index: index > eventIndex ? index - 1 : index, id: card.card_id || card.id } }]) };
 }
 
@@ -105,27 +106,27 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
   const source = cells[0];
   switch (kind) {
     case 'restoration_nursery':
-      if (count === 0) return boardStep('Choose protected Terrain', board, node => terrain(node) && node.protected);
-      if (count === 1) return boardStep('Choose another Terrain to receive Protection', board,
+      if (count === 0) return boardStep(t('Choose protected Terrain'), board, node => terrain(node) && node.protected);
+      if (count === 1) return boardStep(t('Choose another Terrain to receive Protection'), board,
         (node, key) => canReceiveProtection(node) && key !== source);
       return null;
     case 'swap_entities':
-      if (count === 0) return boardStep('Choose the first Entity', board, entity);
-      if (count === 1) return boardStep('Choose the second Entity', board, (node, key) => entity(node) && key !== source);
+      if (count === 0) return boardStep(t('Choose the first Entity'), board, entity);
+      if (count === 1) return boardStep(t('Choose the second Entity'), board, (node, key) => entity(node) && key !== source);
       return null;
     case 'bubble_switch':
-      if (count === 0) return boardStep('Choose a Flow Entity on Flow Terrain', board, node => node.terrain === 'Flow' && node.entity?.terrain === 'Flow');
-      if (count === 1) return boardStep('Choose adjacent Terrain without an Entity', board, (node, key) => terrain(node) && !entity(node) && adjacent(source, key));
+      if (count === 0) return boardStep(t('Choose a Flow Entity on Flow Terrain'), board, node => node.terrain === 'Flow' && node.entity?.terrain === 'Flow');
+      if (count === 1) return boardStep(t('Choose adjacent Terrain without an Entity'), board, (node, key) => terrain(node) && !entity(node) && adjacent(source, key));
       return null;
     case 'compost_front':
     case 'reclamation_pulse':
-      if (count === 0) return boardStep('Choose empty Verdant Terrain to Dissolve', board, node => node.terrain === 'Verdant' && isEmptyTerrain(node));
+      if (count === 0) return boardStep(t('Choose empty Verdant Terrain to Dissolve'), board, node => node.terrain === 'Verdant' && isEmptyTerrain(node));
       if (first.protected) return null;
-      if (count === 1) return boardStep(kind === 'compost_front' ? 'Choose an Entity to Dissolve' : 'Choose Verdant Terrain to Protect', board,
+      if (count === 1) return boardStep(kind === 'compost_front' ? t('Choose an Entity to Dissolve') : t('Choose Verdant Terrain to Protect'), board,
         (node, key) => key !== source && (kind === 'compost_front' ? entity(node) : node.terrain === 'Verdant' && canReceiveProtection(node)));
       return null;
     case 'dematerialize':
-      if (count === 0) return boardStep('Choose an unprotected Entity', board, node => entity(node) && !node.protected);
+      if (count === 0) return boardStep(t('Choose an unprotected Entity'), board, node => entity(node) && !node.protected);
       if (count === 1 && first.entity && !first.protected && !entityEffectsSuppressed(board, source)
         && entityEffectKind(first.entity, 'place') === 'reclaim') {
         const transform = entityEffectStep('reclaim', board, source, {});
@@ -133,80 +134,80 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
       }
       if (count === 1 && !entityEffectsSuppressed(board, source)
         && ['Equatorial Forests', 'Garden of Shared Roots'].includes(first.entity?.title))
-        return boardStep('Choose an empty Node for its When Placed effect', board,
+        return boardStep(t('Choose an empty Node for its When Placed effect'), board,
           (node, key) => empty(node) && !vigilBlocksCreation(board, key) && (first.entity?.title === 'Garden of Shared Roots'
             ? adjacent(source, key) : visibleCells(board).some(other => terrain(other.node) && adjacent(key, other.key))));
-      if (count === 2 && first.entity?.title === 'Garden of Shared Roots') return terrainStep('Choose the created Terrain', null);
+      if (count === 2 && first.entity?.title === 'Garden of Shared Roots') return terrainStep(t('Choose the created Terrain'), null);
       return null;
     case 'fertile_rain_any':
-      if (count === 0) return boardStep('Choose Verdant Terrain with an Entity', board, node => node.terrain === 'Verdant' && entity(node));
+      if (count === 0) return boardStep(t('Choose Verdant Terrain with an Entity'), board, node => node.terrain === 'Verdant' && entity(node));
       if (first.protected) return null;
-      if (count < 3) return boardStep('Choose an adjacent empty Node to Fertilize', board, (node, key) =>
+      if (count < 3) return boardStep(t('Choose an adjacent empty Node to Fertilize'), board, (node, key) =>
         empty(node) && !vigilBlocksFertilize(board, key) && adjacent(source, key)
           && !(count === 2 && key === cells[1] && (node.fertilize || vigilBlocksPlacement(board, key))));
       return null;
     case 'fungal_rainwood':
-      return count ? null : boardStep('Choose an Entity on entangled Terrain', board, node => entity(node) && entangled(node));
+      return count ? null : boardStep(t('Choose an Entity on entangled Terrain'), board, node => entity(node) && entangled(node));
     case 'glade_surveyor':
-      if (count === 0) return boardStep('Choose Verdant Terrain to Dissolve', board, node => node.terrain === 'Verdant');
+      if (count === 0) return boardStep(t('Choose Verdant Terrain to Dissolve'), board, node => node.terrain === 'Verdant');
       if (first.protected) return null;
-      if (count === 1) return boardStep('Choose protected Terrain', board, (node, key) => terrain(node) && node.protected && key !== source
+      if (count === 1) return boardStep(t('Choose protected Terrain'), board, (node, key) => terrain(node) && node.protected && key !== source
         && visibleCells(board).some(other => other.key !== source && canReceiveProtection(other.node) && adjacent(key, other.key)));
-      if (count === 2) return boardStep('Choose adjacent destination Terrain', board, (node, key) => canReceiveProtection(node) && adjacent(cells[1], key) && key !== source);
+      if (count === 2) return boardStep(t('Choose adjacent destination Terrain'), board, (node, key) => canReceiveProtection(node) && adjacent(cells[1], key) && key !== source);
       return null;
     case 'relocate_terrain':
-      if (count === 0) return boardStep('Choose Terrain to relocate', board, terrain);
-      if (count === 1) return boardStep('Choose adjacent empty Node', board, (node, key) => empty(node) && adjacent(source, key));
+      if (count === 0) return boardStep(t('Choose Terrain to relocate'), board, terrain);
+      if (count === 1) return boardStep(t('Choose adjacent empty Node'), board, (node, key) => empty(node) && adjacent(source, key));
       return null;
     case 'return_entity':
-      return count ? null : boardStep('Choose an Entity to return to its owner’s hand', board, entity);
+      return count ? null : boardStep(t('Choose an Entity to return to its owner’s hand'), board, entity);
     case 'hyphae':
     case 'shared_canal_gathering':
-      if (count === 0) return boardStep('Choose Flow Terrain to Entangle', board,
+      if (count === 0) return boardStep(t('Choose Flow Terrain to Entangle'), board,
         (node, key) => node.terrain === 'Flow' && (kind === 'hyphae' ? entity(node) : !entity(node))
           && visibleCells(board).some(other =>
             canEntangle(board, key, other.key)));
-      if (count === 1) return boardStep('Choose adjacent non-Flow Terrain', board,
+      if (count === 1) return boardStep(t('Choose adjacent non-Flow Terrain'), board,
         (node, key) => first.terrain === 'Flow' && (kind === 'hyphae' ? entity(first) : !entity(first))
           && canEntangle(board, source, key));
       return null;
     case 'land_gift':
-      if (count === 0) return boardStep('Choose empty Node adjacent to Verdant', board,
+      if (count === 0) return boardStep(t('Choose empty Node adjacent to Verdant'), board,
         (node, key) => empty(node) && !vigilBlocksCreation(board, key) && verdantNeighbors(board, key) > 0);
       if (count === 1 && visibleCells(board).filter(cell => cell.node.terrain === 'Verdant').length >= 8)
-        return boardStep('Choose an empty Node to Fertilize', board, (node, key) => empty(node) && !vigilBlocksFertilize(board, key) && key !== source);
+        return boardStep(t('Choose an empty Node to Fertilize'), board, (node, key) => empty(node) && !vigilBlocksFertilize(board, key) && key !== source);
       return null;
     case 'landshift':
-      if (count === 0) return boardStep('Choose a Verdant Entity', board, node => node.entity?.terrain === 'Verdant');
-      if (count === 1) return boardStep('Choose empty Verdant Terrain', board, node => node.terrain === 'Verdant' && isEmptyTerrain(node));
+      if (count === 0) return boardStep(t('Choose a Verdant Entity'), board, node => node.entity?.terrain === 'Verdant');
+      if (count === 1) return boardStep(t('Choose empty Verdant Terrain'), board, node => node.terrain === 'Verdant' && isEmptyTerrain(node));
       return null;
     case 'lilac_overgrowth':
-      return count ? null : boardStep('Choose an Entity next to two Verdant Terrain cards', board,
+      return count ? null : boardStep(t('Choose an Entity next to two Verdant Terrain cards'), board,
         (node, key) => terrain(node) && entity(node) && verdantNeighbors(board, key) >= 2);
     case 'liquid_protection': {
       const eligible = node => node.entity?.terrain === 'Flow' && canReceiveProtection(node);
-      if (count === 0) return boardStep('Choose a Flow Entity', board, eligible);
-      if (count === 1) return boardStep('Choose an adjacent Flow Entity', board,
+      if (count === 0) return boardStep(t('Choose a Flow Entity'), board, eligible);
+      if (count === 1) return boardStep(t('Choose an adjacent Flow Entity'), board,
         (node, key) => eligible(node) && adjacent(source, key));
       return null;
     }
     case 'migration_wind_sails':
-      if (count === 0) return boardStep('Choose a Flow Entity', board, node => node.entity?.terrain === 'Flow');
-      if (count === 1) return boardStep('Choose empty Terrain', board, isEmptyTerrain);
+      if (count === 0) return boardStep(t('Choose a Flow Entity'), board, node => node.entity?.terrain === 'Flow');
+      if (count === 1) return boardStep(t('Choose empty Terrain'), board, isEmptyTerrain);
       return null;
     case 'natural_habitat':
-      return count ? null : boardStep('Choose Verdant Terrain with an Entity', board, node => node.terrain === 'Verdant' && entity(node));
+      return count ? null : boardStep(t('Choose Verdant Terrain with an Entity'), board, node => node.terrain === 'Verdant' && entity(node));
     case 'poseidons_chosen_one':
       return count ? null : (archive || []).filter(card => card.card_type === 'Entity').length >= 3
-        ? { label: 'Choose an Entity to Recall', options: [
-          ...archiveStep('Choose an Entity to Recall', archive, 'Entity').options,
-          { label: 'Do not Recall', value: { type: 'skip' } },
+        ? { label: t('Choose an Entity to Recall'), options: [
+          ...archiveStep(t('Choose an Entity to Recall'), archive, 'Entity').options,
+          { label: t('Do not Recall'), value: { type: 'skip' } },
         ] } : null;
     case 'regrow':
-      if (count === 0) return boardStep('Choose Verdant Terrain to Dissolve', board, node => node.terrain === 'Verdant');
+      if (count === 0) return boardStep(t('Choose Verdant Terrain to Dissolve'), board, node => node.terrain === 'Verdant');
       if (first.protected) return null;
       if (count === 1) {
-        const step = archiveStep('Choose an Entity to Recall', archive, 'Entity');
+        const step = archiveStep(t('Choose an Entity to Recall'), archive, 'Entity');
         const id = first.entity?.card_id || first.entity?.id;
         if (id && playerId && first.entity.owner_id === playerId) {
           step.options.unshift({ label: first.entity.title, value: { type: 'archive', id, dissolvedAt: source } });
@@ -215,26 +216,26 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
       }
       return null;
     case 'skyfire_pair':
-      if (count === 0) return boardStep('Choose an Entity adjacent to an opposing Entity', board,
+      if (count === 0) return boardStep(t('Choose an Entity adjacent to an opposing Entity'), board,
         (node, key) => entity(node) && visibleCells(board).some(other => adjacent(key, other.key)
           && other.node.entity && other.node.entity.owner_id !== node.entity.owner_id));
-      if (count === 1) return boardStep('Choose the adjacent opposing Entity', board,
+      if (count === 1) return boardStep(t('Choose the adjacent opposing Entity'), board,
         (node, key) => entity(node) && adjacent(source, key) && node.entity.owner_id !== first.entity?.owner_id);
       return null;
     case 'solar_bombardment':
-      return count ? null : boardStep('Choose Terrain for Crisis', board, terrain);
+      return count ? null : boardStep(t('Choose Terrain for Crisis'), board, terrain);
     case 'spark_discard_recall':
     case 'sunken_archive':
       if (count === 0) return (archive || []).some(card => card.card_type ===
         (kind === 'spark_discard_recall' ? 'Event' : 'Entity')) ? discardStep(hand, eventIndex) : null;
-      if (count === 1) return archiveStep('Choose a card to Recall', archive,
+      if (count === 1) return archiveStep(t('Choose a card to Recall'), archive,
         kind === 'spark_discard_recall' ? 'Event' : 'Entity');
       return null;
     case 'symbiotic_accord':
-      if (count === 0) return boardStep('Choose Terrain adjacent to Vestige', board,
+      if (count === 0) return boardStep(t('Choose Terrain adjacent to Vestige'), board,
         (node, key) => terrain(node) && visibleCells(board).some(other =>
           adjacent(key, other.key) && other.node.terrain === 'Symbiosis'));
-      if (count === 1) return terrainStep('Choose the replacement Terrain', first.terrain);
+      if (count === 1) return terrainStep(t('Choose the replacement Terrain'), first.terrain);
       return null;
     case 'terrestrial_reorientation': {
       const neighbors = visibleCells(board);
@@ -250,24 +251,24 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
           if (!linked.length || !destinations(key).length) return [];
           return linked.map(other => ({ value: { type: 'entanglement', source: key, neighbor: other.key } }));
         });
-        return { label: 'Choose a highlighted Entanglement token to move', options };
+        return { label: t('Choose a highlighted Entanglement token to move'), options };
       }
       const link = selected[0];
       if (link.type !== 'entanglement'
         || !neighbors.some(other => other.key === link.neighbor && existingLink(link.source, board[link.source] || {}, other))) return null;
       const eligible = destinations(link.source);
-      if (count === 1) return boardStep('Choose Flow Terrain in the same group', board, (_, key) => eligible.includes(key));
+      if (count === 1) return boardStep(t('Choose Flow Terrain in the same group'), board, (_, key) => eligible.includes(key));
       if (count === 2 && eligible.includes(cells[0])) {
         const targets = new Set(newNeighbors(cells[0]).map(({ key }) => key));
-        return boardStep('Choose an adjacent non-Flow Terrain to Entangle', board, (_, key) => targets.has(key));
+        return boardStep(t('Choose an adjacent non-Flow Terrain to Entangle'), board, (_, key) => targets.has(key));
       }
       return null;
     }
     case 'waterish_doppelganger':
-      return count ? null : boardStep('Choose an Entity to transform to Flow', board, entity);
+      return count ? null : boardStep(t('Choose an Entity to transform to Flow'), board, entity);
     case 'wave_of_change':
-      if (count === 0) return boardStep('Choose the first Terrain', board, terrain);
-      if (count === 1) return boardStep('Choose the second Terrain', board, (node, key) => terrain(node) && key !== source);
+      if (count === 0) return boardStep(t('Choose the first Terrain'), board, terrain);
+      if (count === 1) return boardStep(t('Choose the second Terrain'), board, (node, key) => terrain(node) && key !== source);
       return null;
     default:
       return null;

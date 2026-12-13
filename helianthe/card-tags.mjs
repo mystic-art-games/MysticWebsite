@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs?v=1';
 // Strategy tags are editorial labels. They do not change card rules.
 export const CARD_TAGS = [
   ['cantrip', 'Cantrip', 'Draw exactly one card alongside another effect.'],
@@ -20,13 +21,13 @@ export const CARD_TAGS = [
 ];
 
 const TAG_IDS = new Set(CARD_TAGS.map(([id]) => id));
-export const tagLabel = id => CARD_TAGS.find(([tag]) => tag === id)?.[1] || id;
+export const tagLabel = id => t(CARD_TAGS.find(([tag]) => tag === id)?.[1]) || id;
 
 export function normalizeCardTags(input) {
   const tags = [...new Set((Array.isArray(input) ? input : String(input || '').split(','))
     .map(tag => String(tag).trim().toLocaleLowerCase()).filter(Boolean))];
-  if (tags.length > 12) throw new Error('Choose up to 12 tags.');
-  if (tags.some(tag => !TAG_IDS.has(tag))) throw new Error('Choose tags from the list.');
+  if (tags.length > 12) throw new Error(t('Choose up to 12 tags.'));
+  if (tags.some(tag => !TAG_IDS.has(tag))) throw new Error(t('Choose tags from the list.'));
   return tags;
 }
 

@@ -1,3 +1,4 @@
+import { t } from './i18n.mjs?v=1';
 import { canEntangle } from './play-flow-network.mjs';
 import { normalizedPlayEffect, terrainLabel } from './terrain-labels.mjs';
 import { vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
@@ -69,7 +70,7 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
         key => canCreate(key) && boardKeys.some(other => present(other) && adjacent(key, other)));
     case 'garden':
       if (!choices.target) return cell('Choose an adjacent empty Node', 'target', key => nearby(key) && canCreate(key));
-      return choices.terrain ? null : { label: 'Choose Terrain to create', field: 'terrain',
+      return choices.terrain ? null : { label: t('Choose Terrain to create'), field: 'terrain',
         options: terrainTypes.map(terrain => ({ label: terrainLabel(terrain), value: { terrain } })) };
     case 'reclaim':
       return choices.target ? null : cell('Choose an adjacent Terrain without an Entity to transform to Verdant', 'target',
@@ -98,9 +99,9 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
       if ('amount' in choices) return null;
       const first = lumens(node(choices.target));
       const second = lumens(node(choices.second));
-      return { label: 'Choose the final Lumen distribution', field: 'amount',
+      return { label: t('Choose the final Lumen distribution'), field: 'amount',
         options: Array.from({ length: first + second + 1 }, (_, amount) => ({
-          label: `First Terrain: ${amount} · Second Terrain: ${first + second - amount}`, value: amount,
+          label: t`First Terrain: ${amount} · Second Terrain: ${first + second - amount}`, value: amount,
         })) };
     }
     case 'unprotect':
@@ -117,7 +118,7 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
       if (!options.length) return null;
       if (!choices.target) return cell('Choose a Flow Entity to Dissolve', 'target', key => key === source || node(key).entity?.terrain === 'Flow');
       if (choices.recall || node(choices.target).protected) return null;
-      return { label: 'Choose an Entity to Recall from your Archive', field: 'recall', options };
+      return { label: t('Choose an Entity to Recall from your Archive'), field: 'recall', options };
     }
     case 'relocate_protection':
       if (!choices.target) return cell('Choose an adjacent Terrain', 'target', key => nearby(key) && present(key));

@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-ui-344">
+  <link rel="stylesheet" href="./style.css?v=helianthe-locales-1">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=helianthe-faction-visions-1').catch(error => {
+    import('./app.mjs?v=helianthe-locales-1').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -52,12 +52,21 @@
           <button type="button" data-tab="decks">Decks</button>
           <button type="button" data-tab="profiles">Profiles</button>
         </nav>
-        <div class="theme-control">
-          <span class="theme-label">Dark mode</span>
-          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
-            <span class="theme-state" aria-hidden="true">Off</span>
-            <span class="theme-knob" aria-hidden="true"></span>
-          </button>
+        <div class="header-preferences">
+          <div class="theme-control">
+            <span class="theme-label">Dark mode</span>
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
+              <span class="theme-state" aria-hidden="true">Off</span>
+              <span class="theme-knob" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="language-control">
+            <label class="theme-label" for="site-language">Language</label>
+            <select id="site-language" class="language-select" translate="no">
+              <option value="en" lang="en">English</option>
+              <option value="pl" lang="pl">Polski</option>
+            </select>
+          </div>
         </div>
         <div class="account-controls">
           <button id="account-name" type="button" hidden></button>
