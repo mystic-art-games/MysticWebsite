@@ -43,7 +43,7 @@ export const polish = {
   "Affect a Node with Crisis to give it one Crisis marker. Affecting a Node already in Crisis changes nothing. If it is Protected, remove its protection instead; the Node ends with neither marker. Free a Node from Crisis to remove that Condition. Some Patron goals require Nodes without Crisis.": "Nałożenie kryzysu daje węzłowi jeden znacznik kryzysu. Jeśli węzeł już jest w kryzysie, nic się nie zmienia. Jeśli jest chroniony, zamiast tego usuń ochronę. Węzeł zostaje bez obu znaczników. Uwolnienie węzła od kryzysu usuwa ten stan. Niektóre cele Patronów wymagają węzłów bez kryzysu.",
   "Affect with Crisis": "Nałóż kryzys",
   "After creating an account, confirm your email address. The link opens the site with your new session.": "Po utworzeniu konta potwierdź adres e-mail. Link otworzy stronę z nową sesją.",
-  "All Cards": "Wszystkie karty",
+  "All Cards": "Wszystkie",
   "All cards summary": "Podsumowanie kart",
   "All Decks": "Wszystkie talie",
   "All tables": "Wszystkie stoły",
