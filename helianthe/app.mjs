@@ -1,7 +1,7 @@
 import { initLanguage, language, t } from './i18n.mjs?v=add-card-label-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=polish-card-fields-1';
-import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=polish-card-fields-1';
+import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=editor-switch-1';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=polish-card-fields-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=locales-1';
@@ -1819,7 +1819,25 @@ function renderPreview() {
 let editCardRenderSerial = 0;
 let editCardArtworkUrl = '';
 
+let cardEditorLanguage = language;
 const editedPolishFields = new Set();
+
+function showCardEditorLanguage(next) {
+  cardEditorLanguage = next;
+  for (const field of $('#card-form').querySelectorAll('[data-card-language]')) {
+    field.hidden = field.dataset.cardLanguage !== next;
+  }
+  for (const button of $('#card-editor-language').querySelectorAll('[data-editor-language]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.editorLanguage === next));
+  }
+}
+
+$('#card-editor-language').addEventListener('click', event => {
+  const button = event.target.closest('[data-editor-language]');
+  if (!button || savingCard) return;
+  showCardEditorLanguage(button.dataset.editorLanguage);
+  renderEditCardPreview();
+});
 
 function polishTranslationPatch(fields) {
   const patch = {};
@@ -1858,7 +1876,10 @@ function renderEditCardPreview() {
       : cardAuthorText(state.card),
   };
   const stillCurrent = () => serial === editCardRenderSerial && $('#card-field-modal').open;
-  void renderCard(canvas, card, editCardArtworkUrl || state.artworkUrl || '', stillCurrent)
+  void renderCard(canvas, card, editCardArtworkUrl || state.artworkUrl || '', stillCurrent, {
+    title: cardEditorLanguage === 'pl' ? polishCardTitle(card) || card.title : card.title,
+    effect: cardEditorLanguage === 'pl' ? polishCardEffect(card) || card.effect : card.effect,
+  })
     .then(result => {
       if (!stillCurrent() || result.cancelled) return;
       canvas.style.visibility = '';
@@ -1924,9 +1945,7 @@ function openCardEditor(card = state.card) {
   state.cardAuthorEdited = false;
   const form = $('#card-form');
   form.reset();
-  for (const field of form.querySelectorAll('[data-card-language]')) {
-    field.hidden = field.dataset.cardLanguage !== language;
-  }
+  showCardEditorLanguage(language);
   form.elements.title.value = card.title;
   editedPolishFields.clear();
   form.elements.polish_name.value = polishCardTitle(card);
@@ -3505,6 +3524,10 @@ async function saveCardForm() {
   const form = $('#card-form');
   const modalStatus = $('#card-field-status');
   modalStatus.hidden = true;
+  if (!form.elements.title.validity.valid) {
+    showCardEditorLanguage('en');
+    renderEditCardPreview();
+  }
   if (!form.reportValidity()) return;
   const submitted = new FormData(form);
   if (submitted.getAll('card-tag').length > 12) {

@@ -2540,3 +2540,7 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 }
 #cards-view #card-list .card-list-item > :is(.card-list-title, .card-list-owner, .card-list-set) { white-space: nowrap; overflow-wrap: normal; }
 #cards-view #card-list .card-list-owner .author-display { flex-wrap: nowrap; }
+
+.card-editor-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+#card-editor-language { display: flex; gap: .25rem; }
+#card-editor-language button[aria-pressed="true"] { background: #34755a; color: #fff; }

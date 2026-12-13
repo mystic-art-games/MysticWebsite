@@ -253,7 +253,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
 
   if (art) drawArtwork(ctx, frame, art);
 
-  const title = (localizedCardTitle(card) || 'New card').replace(/\s+/g, ' ').trim() || 'New card';
+  const title = ((options.title ?? localizedCardTitle(card)) || 'New card').replace(/\s+/g, ' ').trim() || 'New card';
   canvas.setAttribute('aria-label', `${title}, ${type} card preview`);
   const titleWidth = options.largerText ? 425 : 410;
   let titleSize = 12;
@@ -322,7 +322,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
     return { lines: wrapText(value, effectWidth).slice(0, 8), size: 18, clipped: true };
   }
 
-  const effect = localizedCardEffect(card).trim() || 'Card effect text…';
+  const effect = (options.effect ?? localizedCardEffect(card)).trim() || 'Card effect text…';
   const fitted = fitText(effect);
   const effectLeft = (750 - effectWidth) / 2;
   ctx.fillStyle = options.largerText ? '#182323' : card.effect?.trim() ? '#112f40' : '#817586';
