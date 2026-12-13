@@ -26,7 +26,7 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=helianthe-aligned-pickers-1">
+  <link rel="stylesheet" href="./style.css?v=helianthe-picker-icons-1">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
@@ -189,7 +189,7 @@
         <input id="card-search" type="search" placeholder="Search by card name…" aria-label="Search by card name" autocomplete="off">
       </div>
       <div class="card-filters" aria-label="Filter cards">
-        <button id="card-filter-trigger" class="filter-trigger" type="button" popovertarget="card-filter-menu" aria-expanded="false" aria-controls="card-filter-menu">Filters</button>
+        <button id="card-filter-trigger" class="filter-trigger" type="button" popovertarget="card-filter-menu" aria-expanded="false" aria-controls="card-filter-menu" aria-label="Filters" title="Filters"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7v5l-4 2v-7z"/></svg></button>
         <div id="card-active-filters" class="active-card-filters" role="group" aria-label="Active filters"></div>
         <button id="card-clear-filters" class="clear-card-filters" type="button" aria-controls="card-list">Clear filters</button>
         <div id="card-filter-menu" class="filter-menu" popover="auto">
@@ -207,7 +207,7 @@
       <p id="card-table-edit-error" class="card-field-status" role="alert" hidden></p>
       <div class="card-table-shell">
         <div class="list-table-head card-list-head">
-          <button type="button" id="card-column-trigger" class="filter-trigger" popovertarget="card-column-menu" aria-controls="card-column-menu" aria-expanded="false" aria-label="Choose visible columns">Columns</button>
+          <button type="button" id="card-column-trigger" class="filter-trigger" popovertarget="card-column-menu" aria-controls="card-column-menu" aria-expanded="false" aria-label="Choose visible columns" title="Columns"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14m6-14v14"/></svg></button>
           <span>Card name</span><span data-card-column="status">Status</span><span data-card-column="online">Online</span><span data-card-column="set">Set</span><span data-card-column="author">Author</span>
         </div>
         <div id="card-column-menu" class="filter-menu author-content-menu card-column-menu" popover="auto" role="group" aria-label="Choose visible columns">
