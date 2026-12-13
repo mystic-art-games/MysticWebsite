@@ -2517,7 +2517,8 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 #cards-view .hide-card-column-set :is([data-card-column="set"], #card-list .card-list-set),
 #cards-view .hide-card-column-author :is([data-card-column="author"], #card-list .card-list-owner) { display: none; }
 #cards-view .card-list-head > span:nth-child(2), #cards-view #card-list .card-list-title { grid-column: name; grid-row: 1; }
-#cards-view { --card-picker-width: 6rem; }
+#cards-view { --card-picker-width: 6rem; --card-table-inset: .3rem; }
+#cards-view > .sidebar > .card-filters { padding-inline-start: var(--card-table-inset); }
 #card-filter-trigger, #card-column-trigger { width: var(--card-picker-width); white-space: nowrap; }
 #card-column-trigger { grid-column: icons; grid-row: 1; justify-self: start; }
 .card-column-menu.filter-menu { width: max-content; min-width: 9rem !important; padding: .45rem .7rem; }
@@ -2534,7 +2535,7 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 #cards-view .card-list-head, #cards-view #card-list .card-list-item { min-width: max-content; }
 #cards-view .card-table-shell > .card-list-head {
   width: var(--card-list-width, 100%);
-  padding-inline: .3rem;
+  padding-inline: var(--card-table-inset);
   margin-inline: 0;
 }
 #cards-view #card-list .card-list-item > :is(.card-list-title, .card-list-owner, .card-list-set) { white-space: nowrap; overflow-wrap: normal; }
