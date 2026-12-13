@@ -752,12 +752,8 @@ body.dark-mode :is(.filter-option[aria-pressed="mixed"], .active-filter-chip.is-
 .filter-terrain-option.terrain-verdant { --filter-terrain-color: #356944; --filter-terrain-dark: #a4d5ad; }
 .filter-terrain-option.terrain-radiance { --filter-terrain-color: #805811; --filter-terrain-dark: #efc675; }
 .filter-terrain-option.terrain-event { --filter-terrain-color: #4c6257; --filter-terrain-dark: #c1d3c7; }
-.filter-option.filter-terrain-option { color: var(--filter-terrain-color); }
-.filter-option.filter-terrain-option[aria-pressed="true"] { border-color: currentColor; background: #e0ebda; }
-.filter-option.filter-terrain-option[aria-pressed="true"]:hover:not(:disabled) { background: #d3e2ce; color: var(--filter-terrain-color); }
-body.dark-mode .filter-option.filter-terrain-option { color: var(--filter-terrain-dark); }
-body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"] { border-color: currentColor; background: #234b3c; }
-body.dark-mode .filter-option.filter-terrain-option[aria-pressed="true"]:hover:not(:disabled) { background: #2f5b48; color: var(--filter-terrain-dark); }
+.filter-option.filter-terrain-option[aria-pressed="false"] { color: var(--filter-terrain-color); }
+body.dark-mode .filter-option.filter-terrain-option[aria-pressed="false"] { color: var(--filter-terrain-dark); }
 .cards-sidebar #card-search { height: 2.35rem; box-sizing: border-box; }
 @media (max-width: 429px) {
   .card-filters { grid-template-columns: auto minmax(0, 1fr); }
