@@ -152,24 +152,47 @@ function fontsReady() {
   ]);
 }
 
-function drawSetMark(ctx, card) {
-  const number = card.collector_number || '';
-  if (!card.card_set && !number) return;
+const setRingPatterns = {
+  Verdant: [46, 10],
+  Flow: [27, 8],
+  Radiance: [3, 8],
+  Symbiosis: [15, 5, 5, 10],
+};
 
+function drawSetMark(ctx, card, terrain) {
+  const x = 105;
+  const y = 948;
   ctx.save();
+  ctx.fillStyle = '#f6edda';
+  ctx.strokeStyle = '#44372b';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x, y, 20, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = terrainColors[terrain] || '#80735d';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.setLineDash(setRingPatterns[terrain] || []);
+  ctx.beginPath();
+  ctx.arc(x, y, 16, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
   ctx.fillStyle = '#141d19';
   ctx.strokeStyle = ctx.fillStyle;
   ctx.lineWidth = 2;
-  ctx.font = '700 17px Nunito,Arial,sans-serif';
-  ctx.textAlign = 'right';
-  ctx.textBaseline = 'middle';
-  const right = 659;
-  const y = 999;
-  if (number) ctx.fillText(number, right, y);
-  const x = right - (number ? ctx.measureText(number).width + 16 : 8);
   drawCardSetIcon(ctx, card.card_set, x, y);
+  if (card.collector_number) {
+    ctx.font = '700 17px Nunito,Arial,sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(card.collector_number, 659, 999);
+  }
   ctx.restore();
 }
+
 
 export function drawCardSetIcon(ctx, set, x, y) {
   ctx.save();
@@ -188,6 +211,12 @@ export function drawCardSetIcon(ctx, set, x, y) {
       ctx.lineTo(x + dx * 9, y + dy * 9);
     }
     ctx.stroke();
+  } else if (set === 'friend-patrons') {
+    for (const offset of [-3.5, 3.5]) {
+      ctx.beginPath();
+      ctx.arc(x + offset, y, 4.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
   } else if (set === 'deckbuilding-box') {
     ctx.translate(x, y);
     ctx.beginPath();
@@ -357,7 +386,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
     const authorBaseline = 973 + (authorMetrics.actualBoundingBoxAscent - authorMetrics.actualBoundingBoxDescent) / 2;
     ctx.fillText(card.author, 375, authorBaseline, terrain ? 470 : 340); ctx.restore();
   }
-  drawSetMark(ctx, card);
+  drawSetMark(ctx, card, terrain);
   ctx.restore();
   return { clipped: fitted.clipped };
 }
