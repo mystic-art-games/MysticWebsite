@@ -304,7 +304,7 @@ export const polish = {
   "Entanglements between Flow and neighboring Terrain build networks of shared routes and resources.": "Połączenia między terenem Flow a sąsiednimi terenami tworzą sieci wspólnych szlaków i zasobów.",
   "Enter and confirm your new password.": "Wpisz i potwierdź nowe hasło.",
   "Enter your email address and we will send you a recovery link.": "Podaj adres e-mail, a wyślemy Ci link do odzyskiwania konta.",
-  "Entities": "Karty Entity",
+  "Entities": "Entity",
   "Entities are a resource to spend, exchange, move, and repurpose.": "Karty Entity można wykorzystywać jako zasób, wymieniać, przemieszczać i używać w innej roli.",
   "Entity": "Entity",
   "Event": "Wydarzenie",
