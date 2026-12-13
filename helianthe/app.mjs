@@ -1,4 +1,4 @@
-import { initLanguage, t } from './i18n.mjs?v=language-flags-1';
+import { initLanguage, t } from './i18n.mjs?v=card-feedback-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=locales-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=flow-and-vestige';
@@ -1306,8 +1306,8 @@ async function saveCardTableField(card, select, field) {
   const row = select.closest('.card-list-item');
   pendingCardTableEdits.add(card.id);
   for (const control of row.querySelectorAll('select')) control.disabled = true;
+  let saved;
   try {
-    let saved;
     if (card.fullArtTerrain) {
       if (!sharedPatronOverrides) throw new Error(t('Shared card storage is unavailable.'));
       const override = await api.savePatronOverride(card.id, { card_set: value || null });
@@ -1333,7 +1333,7 @@ async function saveCardTableField(card, select, field) {
   } catch (cause) {
     const message = cause.message || 'Card could not be saved.';
     const needsSetMigration = field === 'card_set' && value === 'friend-patrons' && /card_set_check/i.test(message);
-    notice.textContent = needsSetMigration ? t('Friend Patrons cannot be saved until the database migration is applied.') : message;
+    notice.textContent = needsSetMigration ? t('Friend Patrons cannot be saved until the database migration is applied.') : saved ? t('The card was saved, but its preview could not be refreshed.') : t('Card could not be saved. Try again.');
     notice.hidden = false;
     status(message, true);
   } finally {
@@ -2700,8 +2700,8 @@ function showProfileSaveStatus(message = 'Saved ✓', error = false) {
 }
 
 function refreshCardNameDisplays() {
-  if (!$('#card-search-suggestions').hidden) renderCardSearchSuggestions();
-  if (!$('#deck-card-search-suggestions').hidden) renderDeckCardSuggestions();
+  if ($('#card-search-suggestions')?.hidden === false) renderCardSearchSuggestions();
+  if ($('#deck-card-search-suggestions')?.hidden === false) renderDeckCardSuggestions();
   const editForm = $('#profile-form');
   const favoriteSelect = editForm.elements.favorite_card_id;
   if (editForm.closest('dialog').open) populateFavoriteCards(favoriteSelect, favoriteSelect.value);
@@ -3451,7 +3451,9 @@ async function saveCardForm() {
       publishSavedCard(persistedCard);
     }
     status(cause.message, true);
-    modalStatus.textContent = cause.message || t('Card could not be saved. Try again.');
+    modalStatus.textContent = persistedCard
+      ? t('Some changes were saved. Review the card before trying again.')
+      : t('Card could not be saved. Try again.');
     modalStatus.hidden = false;
   } finally {
     savingCard = false;
