@@ -1,4 +1,4 @@
-import { initLanguage, t } from './i18n.mjs?v=1';
+import { initLanguage, t } from './i18n.mjs?v=2';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=locales-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=flow-and-vestige';
