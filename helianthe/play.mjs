@@ -4,7 +4,7 @@ import { extendedEventRules, extendedKinds, extendedEventStep } from './play-ext
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=locales-1';
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
 
-import { patronDisplayName } from './patrons.mjs?v=flow-and-vestige';
+import { patronDisplayName } from './patrons.mjs?v=living-soil-1';
 import { showArtworkSpinner } from './card-renderer.mjs?v=faction-outline-2';
 
 const terrainFullArtUrl = terrain => new URL(`./assets/Terrain_${terrain}_Full_Art.png`, import.meta.url).href;

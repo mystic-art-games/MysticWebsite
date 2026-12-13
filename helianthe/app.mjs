@@ -3,10 +3,10 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=locales-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=flow-and-vestige';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
-import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=flow-and-vestige';
+import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=living-soil-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=locales-1';
 import { terrainLabel, cardEffectLabel } from './terrain-labels.mjs';
-import { createPlayView } from './play.mjs?v=locales-1';
+import { createPlayView } from './play.mjs?v=living-soil-1';
 
 initLanguage(document.querySelector('#site-language'));
 

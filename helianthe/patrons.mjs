@@ -19,14 +19,15 @@ export function updatePatronVision(effect, patron) {
 
 // Keep the stored name for decks and Play rules that reference it.
 const VERDANT_PATRON_NAME = 'Zhyr, Stitcher of the Wild';
-const VERDANT_PATRON_LABEL = 'Alder, Gardener of Ruins';
+const VERDANT_PATRON_LABEL = 'Alder, Steward of the Living Soil';
+const PREVIOUS_VERDANT_PATRON_LABEL = 'Alder, Gardener of Ruins';
 
 export function patronDisplayName(name) {
-  return name === VERDANT_PATRON_NAME ? VERDANT_PATRON_LABEL : name;
+  return patronStorageName(name) === VERDANT_PATRON_NAME ? VERDANT_PATRON_LABEL : name;
 }
 
 export function patronStorageName(name) {
-  return name === VERDANT_PATRON_LABEL ? VERDANT_PATRON_NAME : name;
+  return name === VERDANT_PATRON_LABEL || name === PREVIOUS_VERDANT_PATRON_LABEL ? VERDANT_PATRON_NAME : name;
 }
 
 export const PATRONS = [
