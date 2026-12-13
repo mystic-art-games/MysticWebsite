@@ -65,7 +65,7 @@ export function polishCardEffect(card) {
   const original = cardEffectLabel(card?.effect);
   const manual = storedTranslationField(card, 'polish_effect')?.trim();
   const manualSource = storedTranslationField(card, 'polish_effect_source');
-  if (manual && typeof manualSource === 'string' && normalizeEffect(manualSource) === normalizeEffect(original)) return manual;
+  if (manual && typeof manualSource === 'string' && normalizeEffect(manualSource) === normalizeEffect(original)) return manual.replace(/\bwęzłów Świata\b/gu, 'stref Regionu');
   if (!original.trim()) return '';
   if (card.card_type === 'Patron') {
     const translated = original.split(/(\r?\n\s*\r?\n)/).map(localizePatronParagraph).join('');

@@ -57,7 +57,7 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
       const fields = choices.sacrifice ? ['target', 'second', 'third'] : ['target'];
       const field = fields.find(name => !choices[name]);
       if (!field) return null;
-      return cell('Choose a Node to Fertilize', field, key => {
+      return cell('Choose a Zone to Fertilize', field, key => {
         const sacrificed = key === choices.sacrifice;
         if (!sacrificed && !empty(key)) return false;
         const tokens = fields.filter(name => choices[name] === key).length;
@@ -66,10 +66,10 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
       });
     }
     case 'equatorial_forests':
-      return choices.target ? null : cell('Choose an empty Node for Verdant Terrain', 'target',
+      return choices.target ? null : cell('Choose an empty Zone for Verdant Terrain', 'target',
         key => canCreate(key) && boardKeys.some(other => present(other) && adjacent(key, other)));
     case 'garden':
-      if (!choices.target) return cell('Choose an adjacent empty Node', 'target', key => nearby(key) && canCreate(key));
+      if (!choices.target) return cell('Choose an adjacent empty Zone', 'target', key => nearby(key) && canCreate(key));
       return choices.terrain ? null : { label: t('Choose Terrain to create'), field: 'terrain',
         options: terrainTypes.map(terrain => ({ label: terrainLabel(terrain), value: { terrain } })) };
     case 'reclaim':
@@ -77,8 +77,8 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
         key => nearby(key) && isEmptyTerrain(node(key)));
     case 'fertilize':
       if (boardKeys.filter(key => nearby(key) && node(key).terrain === 'Verdant').length < 2) return null;
-      if (!choices.target) return cell('Choose a Node for the first Fertilize token', 'target', key => nearby(key) && canCreate(key));
-      return choices.second ? null : cell('Choose a Node for the second Fertilize token', 'second',
+      if (!choices.target) return cell('Choose a Zone for the first Fertilize token', 'target', key => nearby(key) && canCreate(key));
+      return choices.second ? null : cell('Choose a Zone for the second Fertilize token', 'second',
         key => nearby(key) && empty(key) && !vigilBlocksFertilize(board, key) && (key !== choices.target || (!node(key).fertilize && !vigilBlocksPlacement(board, key))));
     case 'entangle':
       if (choices.target || !node(source).terrain) return null;
@@ -127,7 +127,7 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
     case 'relocate':
       if (!choices.target) return cell('Choose Terrain to relocate', 'target',
         key => present(key) && boardKeys.some(destination => empty(destination) && adjacent(key, destination)));
-      return choices.second ? null : cell('Choose an adjacent empty Node', 'second', key => adjacent(choices.target, key) && empty(key));
+      return choices.second ? null : cell('Choose an adjacent empty Zone', 'second', key => adjacent(choices.target, key) && empty(key));
     default:
       return null;
   }

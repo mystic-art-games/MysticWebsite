@@ -378,7 +378,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     'Grid Reconfiguration': [["transform terrain to different type if there's no entity.", 'reconfigure', 'unoccupied Terrain']],
     'Greenway Advance': [['create verdant terrain on a legal blank node. then create verdant terrain on a legal blank node adjacent to it.', 'greenway', 'empty space adjacent to Terrain']],
     'Greenway Accord': [['choose one connected group of symbiosis terrain. remove crisis from one node in that group. if the group contains at least 3 nodes, draw 1 card.', 'accord', 'Vestige Terrain']],
-    'Tangle': [['choose a node with 2 adjacent verdant terrains. remove all counters from that node, then dissolve the terrain and the entity on that node.', 'tangle', 'Node next to at least two Verdant Terrain cards']],
+    'Tangle': [['choose a node with 2 adjacent verdant terrains. remove all counters from that node, then dissolve the terrain and the entity on that node.', 'tangle', 'Zone next to at least two Verdant Terrain cards']],
     'Fertile Rain': [['dissolve entity from verdant terrain to fertilize 2 on adjacent nodes.', 'fertile_rain', 'Verdant Terrain with an Entity']],
     'Seed Caravan': [['create verdant terrain on a legal blank node adjacent to a verdant node. draw 2 cards, then discard 1 card.', 'seed_caravan', 'empty space adjacent to Verdant Terrain']],
     'Static Insulation': [['create 1 shield token on any terrain.', 'protect', 'Terrain']],
@@ -1003,7 +1003,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       const meetsDrawCondition = kind === 'expansive_ivy' && neighbors.filter(key => terrain.get(key) === 'Verdant').length >= 2;
       const draws = reserveDraws(Number(meetsDrawCondition));
       const skipReason = options.length || draws ? '' : meetsDrawCondition
-        ? 'No adjacent empty Node. The Horizon and Archive are empty.' : 'No adjacent empty Node';
+        ? 'No adjacent empty Zone. The Horizon and Archive are empty.' : 'No adjacent empty Zone';
       const valid = kind === 'expansive_ivy' || options.length === 0 || targetValid;
       plan.set(source, { options, target, valid, skipReason, draws });
     }
@@ -1718,7 +1718,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         march_of_marshrooms: symbiosisOnly ? 'Choose an adjacent empty Vestige Terrain' : 'Choose an adjacent empty Terrain',
         efficient_grid: 'Choose a Radiance Terrain',
         solar_converter: 'Choose an adjacent Terrain',
-      }[effect.kind] || 'Choose an adjacent empty Node';
+      }[effect.kind] || 'Choose an adjacent empty Zone';
       let hoverMessage;
       const showUnavailable = label => {
         hoverMessage = label;
@@ -2309,7 +2309,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     renderTurnPhase();
     try {
       const target = targets.length
-        ? await chooseEffectBoardTarget('Choose an empty Node for Equatorial Forests', targets)
+        ? await chooseEffectBoardTarget('Choose an empty Zone for Equatorial Forests', targets)
         : null;
       if (target === undefined || expected !== epoch || room?.id !== roomId) return;
       await rpc('play_resolve_forest_reaction', { p_room_id: roomId, p_source: source, p_target: target });
@@ -2828,7 +2828,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         selectHandCard(card, source, true);
         syncEventTargets();
         eventNotice(entityEffectKind(card, 'place') === 'reclaim'
-          ? t('Place Green Reclamation on unoccupied Verdant Terrain to transform an adjacent Terrain without an Entity. Choose a blank Node to Shape.')
+          ? t('Place Green Reclamation on unoccupied Verdant Terrain to transform an adjacent Terrain without an Entity. Choose a blank Zone to Shape.')
           : t('Choose compatible Terrain to Place, or an empty space to Shape.'));
         playTableSound(selectCardSound);
       } else if (card.card_type === 'Event') {
@@ -3720,8 +3720,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         if (nextKeys.length) {
           pendingEvent = { card, handIndex, rule, origin: [targetX, targetY], nextKeys, targets: [] };
           syncEventTargets();
-          eventNotice(rule[1] === 'greenway' ? t('Choose an adjacent empty Node for the second Verdant Terrain.')
-            : t('Choose an adjacent empty Node for the first Fertilize token.'));
+          eventNotice(rule[1] === 'greenway' ? t('Choose an adjacent empty Zone for the second Verdant Terrain.')
+            : t('Choose an adjacent empty Zone for the first Fertilize token.'));
           return;
         }
         targetCells = [];
@@ -4008,7 +4008,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         if (room.board?.[key]?.fertilize || vigilBlocksPlacement(room.board, key)) event.nextKeys = event.nextKeys.filter(k => k !== key);
         if (event.nextKeys.length) {
           syncEventTargets();
-          eventNotice('Choose an adjacent empty Node for the second Fertilize token.');
+          eventNotice('Choose an adjacent empty Zone for the second Fertilize token.');
           return;
         }
       }

@@ -1,3 +1,4 @@
+import { normalizedPlayEffect } from './terrain-labels.mjs';
 import { flowGroup } from './play-flow-network.mjs';
 
 const passiveEffects = {
@@ -8,7 +9,7 @@ const passiveEffects = {
 
 export function passiveEntityKind(card) {
   const rule = passiveEffects[String(card?.title || '').replaceAll('’', "'")];
-  const text = String(card?.effect || '').replaceAll('’', "'").replace(/\s+/g, ' ').trim().toLowerCase();
+  const text = normalizedPlayEffect(card?.effect).replaceAll('’', "'");
   return rule?.slice(1).includes(text) ? rule[0] : null;
 }
 

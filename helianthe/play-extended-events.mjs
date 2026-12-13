@@ -19,7 +19,7 @@ export const extendedEventRules = {
   'Grid Reconfiguration': ['relocate any terrain to its adjacent node.', 'relocate_terrain', 'Terrain'],
   'Habitat Loom': ["back any entity from the world to it's patrons hand.", 'return_entity', 'an Entity'],
   'Hyphae': ['entangle any flow terrain with an entity.', 'hyphae', 'Flow Terrain with an Entity'],
-  'Land Gift': ['create a verdant terrain on a empty node adjacent to a verdant terrain. if there are at least 8 other verdant terrains, fertilize 1', 'land_gift', 'empty Node adjacent to Verdant Terrain'],
+  'Land Gift': ['create a verdant terrain on a empty node adjacent to a verdant terrain. if there are at least 8 other verdant terrains, fertilize 1', 'land_gift', 'empty Zone adjacent to Verdant Terrain'],
   'Landshift': ['move any verdant entity to another empty verdant terrain.', 'landshift', 'a Verdant Entity'],
   'Lilac Overgrowth': ['choose any terrain with 2 adjacent verdant terrains. dissolve its entity.', 'lilac_overgrowth', 'Terrain adjacent to two Verdant Terrain cards'],
   'Liquid Protection': ['choose a pair of adjacent flow entities. protect them.', 'liquid_protection', 'a Flow Entity'],
@@ -135,7 +135,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
       }
       if (count === 1 && !entityEffectsSuppressed(board, source)
         && ['Equatorial Forests', 'Garden of Shared Roots'].includes(first.entity?.title))
-        return boardStep(t('Choose an empty Node for its When Placed effect'), board,
+        return boardStep(t('Choose an empty Zone for its When Placed effect'), board,
           (node, key) => empty(node) && !vigilBlocksCreation(board, key) && (first.entity?.title === 'Garden of Shared Roots'
             ? adjacent(source, key) : visibleCells(board).some(other => terrain(other.node) && adjacent(key, other.key))));
       if (count === 2 && first.entity?.title === 'Garden of Shared Roots') return terrainStep(t('Choose the created Terrain'), null);
@@ -143,7 +143,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
     case 'fertile_rain_any':
       if (count === 0) return boardStep(t('Choose Verdant Terrain with an Entity'), board, node => node.terrain === 'Verdant' && entity(node));
       if (first.protected) return null;
-      if (count < 3) return boardStep(t('Choose an adjacent empty Node to Fertilize'), board, (node, key) =>
+      if (count < 3) return boardStep(t('Choose an adjacent empty Zone to Fertilize'), board, (node, key) =>
         empty(node) && !vigilBlocksFertilize(board, key) && adjacent(source, key)
           && !(count === 2 && key === cells[1] && (node.fertilize || vigilBlocksPlacement(board, key))));
       return null;
@@ -158,7 +158,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
       return null;
     case 'relocate_terrain':
       if (count === 0) return boardStep(t('Choose Terrain to relocate'), board, terrain);
-      if (count === 1) return boardStep(t('Choose adjacent empty Node'), board, (node, key) => empty(node) && adjacent(source, key));
+      if (count === 1) return boardStep(t('Choose adjacent empty Zone'), board, (node, key) => empty(node) && adjacent(source, key));
       return null;
     case 'return_entity':
       return count ? null : boardStep(t('Choose an Entity to return to its owner’s hand'), board, entity);
@@ -173,10 +173,10 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
           && canEntangle(board, source, key));
       return null;
     case 'land_gift':
-      if (count === 0) return boardStep(t('Choose empty Node adjacent to Verdant'), board,
+      if (count === 0) return boardStep(t('Choose empty Zone adjacent to Verdant'), board,
         (node, key) => empty(node) && !vigilBlocksCreation(board, key) && verdantNeighbors(board, key) > 0);
       if (count === 1 && visibleCells(board).filter(cell => cell.node.terrain === 'Verdant').length >= 8)
-        return boardStep(t('Choose an empty Node to Fertilize'), board, (node, key) => empty(node) && !vigilBlocksFertilize(board, key) && key !== source);
+        return boardStep(t('Choose an empty Zone to Fertilize'), board, (node, key) => empty(node) && !vigilBlocksFertilize(board, key) && key !== source);
       return null;
     case 'landshift':
       if (count === 0) return boardStep(t('Choose a Verdant Entity'), board, node => node.entity?.terrain === 'Verdant');

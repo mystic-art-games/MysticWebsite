@@ -1958,7 +1958,7 @@ function openCardEditor(card = state.card) {
   form.elements.online_status.value = card.online_status === 'done' ? 'done' : 'todo';
   form.elements.online_status.disabled = !onlineStatusAvailable;
   $('#card-online-status-note').hidden = onlineStatusAvailable;
-  form.elements.effect.value = language === 'pl' ? card.effect || '' : cardEffectLabel(card.effect);
+  form.elements.effect.value = cardEffectLabel(card.effect);
   form.elements.card_set.value = card.card_set || '';
   syncTerrain();
   renderAuthorOptions($('#card-author-options'), initialCardAuthorIds(card), card.author);
@@ -3543,6 +3543,7 @@ async function saveCardForm() {
   let cleanupWarning = '';
   try {
     const values = Object.fromEntries(submitted);
+    if (values.effect === cardEffectLabel(editingCard.effect)) values.effect = editingCard.effect ?? '';
     delete values['card-tag'];
     delete values.polish_name;
     delete values.polish_effect;
