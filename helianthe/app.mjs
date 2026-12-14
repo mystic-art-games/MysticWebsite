@@ -57,7 +57,7 @@ const defaultPatronCards = PATRONS.map(patron => ({
   card_type: 'Patron',
   terrain: PATRON_TERRAIN[patron.faction],
   testing_status: 'draft',
-  effect: [`Credo: “${patron.credo}”`, `Vision: ${patron.scoring}`, patron.ability ? `Ability: ${patron.ability}` : ''].filter(Boolean).join('\n\n'),
+  effect: [`Vision: ${patron.scoring}`, patron.ability ? `Ability: ${patron.ability}` : '', `Credo: “${patron.credo}”`].filter(Boolean).join('\n\n'),
   author: 'El Delfin',
   author_ids: [],
   tags: seedTagsForCard(patron.name),

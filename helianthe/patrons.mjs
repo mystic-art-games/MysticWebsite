@@ -1,8 +1,8 @@
 export const FACTION_VISIONS = {
-  Greenweave: 'Win immediately when all 20 spaces of the shared layout contain Terrain of any type and no Verdant Terrain is in Crisis.',
-  Brightworks: 'Win immediately when your Radiance Terrain free from Crisis holds at least 15 Lumens in total.',
-  Dreamwardens: 'Win immediately when you control at least 8 Vestige Entities in Zones without Crisis.',
-  Flowbound: 'Win immediately when one connected Flow group contains at least 5 Entanglements at Flow Terrain you own. Every Entangled Flow Zone in that group must be free from Crisis.',
+  Greenweave: "All 20 Zones in the Region contain Terrain of any type, and no Verdant Terrain is in Crisis.",
+  Brightworks: "Your Radiance Terrain free from Crisis holds at least 15 Lumens in total.",
+  Dreamwardens: "You control at least 8 Vestige Entities in Zones without Crisis.",
+  Flowbound: "One connected Flow group contains at least 5 Entanglements at Flow Terrain you own. Every Entangled Flow Zone in that group must be free from Crisis.",
 };
 
 export const PATRON_RULES_REVISION = 'flow-and-vestige';
