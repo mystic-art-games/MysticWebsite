@@ -98,13 +98,18 @@ terrainCards.push({
 });
 function renderFactionVisions() {
   const aureliaPatrons = patronCards.filter(card => FIRST_BOX_PATRON_IDS.includes(card.id));
-  for (const element of document.querySelectorAll('[data-faction-vision]')) {
+  for (const element of document.querySelectorAll('#factions-view [data-faction-vision]')) {
     const faction = element.dataset.factionVision;
     const card = aureliaPatrons.find(patron => patron.patron.faction === faction);
     const effect = card ? localizedCardEffect(card) : '';
     const vision = effect.match(/^(?:Vision|Wizja|Scoring):[^\S\r\n]*([\s\S]*?)(?=\r?\n\s*\r?\n|\r?\n(?:Ability|Zdolność|Credo|Coredo):|(?![\s\S]))/m)?.[1].trim();
-    element.textContent = vision || t(FACTION_VISIONS[faction]);
+    const fallback = language === 'pl' ? t('Aurelia faction vision: ' + faction) : FACTION_VISIONS[faction];
+    element.textContent = vision || fallback;
   }
+}
+
+for (const element of document.querySelectorAll('#rules-view [data-faction-vision]')) {
+  element.textContent = t(FACTION_VISIONS[element.dataset.factionVision]);
 }
 
 function readLegacyPatronData(key, fallback) {
