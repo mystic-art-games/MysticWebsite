@@ -5,7 +5,7 @@ import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawC
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=polish-card-fields-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=locales-1';
-import { localizedCardTitle, matchesCardTitle, polishCardTitle, polishCardEffect, setCardTranslationSources } from './card-localization.mjs?v=polish-card-fields-1';
+import { localizedCardEffect, localizedCardTitle, matchesCardTitle, polishCardTitle, polishCardEffect, setCardTranslationSources } from './card-localization.mjs?v=polish-card-fields-1';
 import { terrainLabel, cardEffectLabel } from './terrain-labels.mjs';
 import { createPlayView } from './play.mjs?v=polish-card-fields-1';
 
@@ -96,7 +96,16 @@ terrainCards.push({
   fullArtUrl: new URL('./assets/Center_Card.png', import.meta.url).href,
   tags: [],
 });
-for (const text of document.querySelectorAll('[data-faction-vision]')) text.textContent = t(FACTION_VISIONS[text.dataset.factionVision]);
+function renderFactionVisions() {
+  const aureliaPatrons = patronCards.filter(card => FIRST_BOX_PATRON_IDS.includes(card.id));
+  for (const element of document.querySelectorAll('[data-faction-vision]')) {
+    const faction = element.dataset.factionVision;
+    const card = aureliaPatrons.find(patron => patron.patron.faction === faction);
+    const effect = card ? localizedCardEffect(card) : '';
+    const vision = effect.match(/^(?:Vision|Wizja|Scoring):[^\S\r\n]*([\s\S]*?)(?=\r?\n\s*\r?\n|\r?\n(?:Ability|Zdolność|Credo|Coredo):|(?![\s\S]))/m)?.[1].trim();
+    element.textContent = vision || t(FACTION_VISIONS[faction]);
+  }
+}
 
 function readLegacyPatronData(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
@@ -124,6 +133,7 @@ function refreshPatronCards() {
     const deleted = readLegacyPatronData(DELETED_PATRON_CARDS_KEY, []);
     patronCards = applyPatronOverrides(defaultPatronCards, overrides, Array.isArray(deleted) ? deleted : []);
   }
+  renderFactionVisions();
   updatePatronImportButton();
 }
 
