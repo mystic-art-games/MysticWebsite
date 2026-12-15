@@ -326,7 +326,6 @@ export const polish = {
   "A card that stays in a Zone on matching Terrain. An Entity can represent a person, organism, facility, or institution that helps protect Aurelia.": "Karta umieszczana w Strefie na Terenie pasującego typu. Ogniwem może być człowiek, organizm, obiekt taki jak Kompostownia lub instytucja uczestnicząca w odbudowie Regionu.",
   "Event": "Wydarzenie",
   "Events": "Wydarzenia",
-  "Events are among the strongest Radiance cards.": "Wydarzenia należą do najsilniejszych kart Blasku.",
   "Events are usually weaker than Entity effects.": "Wydarzenia są zwykle słabsze od efektów kart Ogniwa.",
   "Everyone can browse cards and public decks. Sign in to create cards and build your own decks.": "Karty i publiczne talie może przeglądać każdy. Zaloguj się, aby tworzyć karty i budować własne talie.",
   "Evoke": "Wywołanie",
