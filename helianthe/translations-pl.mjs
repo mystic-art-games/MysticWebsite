@@ -339,7 +339,7 @@ export const polish = {
   "Factions and visions": "Frakcje i wizje",
   "Favorite Card": "Ulubiona karta",
   "Fertilize": "Użyźnienie",
-  "Fertilize lays the groundwork for future Verdant Terrain.": "Użyźnienie przygotowuje grunt pod przyszłe tereny Zieleni.",
+  "The special Fertilize ability lays the groundwork for future Verdant Terrain.": "Specjalna zdolność Użyźniania przygotowująca grunt pod przyszłe tereny Zieleni.",
   "Fertilize X": "Użyźnij X",
   "Filter cards": "Filtruj karty",
   "Filter cards in this deck": "Filtruj karty w tej talii",
