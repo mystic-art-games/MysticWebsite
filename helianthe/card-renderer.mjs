@@ -216,19 +216,16 @@ export function drawCardSetIcon(ctx, set, x, y) {
   } else if (set === 'deckbuilding-box') {
     ctx.translate(x, y);
     ctx.beginPath();
-    ctx.moveTo(0, 9);
-    ctx.lineTo(0, -9);
-    ctx.moveTo(-2.5, -6.5);
-    ctx.lineTo(0, -9);
-    ctx.lineTo(2.5, -6.5);
     for (const side of [-1, 1]) {
-      ctx.moveTo(0, 2.5);
-      ctx.quadraticCurveTo(side * 6.5, 2.5, side * 6.5, -2);
-      ctx.lineTo(side * 6.5, -6);
-      ctx.moveTo(side * 4.5, -4);
-      ctx.lineTo(side * 6.5, -6);
-      ctx.lineTo(side * 8.5, -4);
+      ctx.moveTo(0, 1);
+      ctx.quadraticCurveTo(side, -8, side * 9, -8);
+      ctx.quadraticCurveTo(side * 9, 0, 0, 1);
+      ctx.closePath();
     }
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 8);
     ctx.stroke();
   }
   ctx.restore();
