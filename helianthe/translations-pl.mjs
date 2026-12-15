@@ -636,8 +636,6 @@ export const polish = {
   "The shared Patron cards already exist.": "Udostępnione karty Patronów już istnieją.",
   "The shared 5 × 4 area of 20 Zones on the table, representing the region being restored. Cards in either Archive, hand, Horizon, or Terrain supply and the Patron cards are outside the Region. Blank Zones are land whose ecological identity has yet to be shaped.": "Wspólny obszar gry na stole. Obejmuje 20 stref w układzie 5 × 4 i przedstawia region odbudowywany w danej partii. Poza Regionem są karty Patronów oraz karty w Archiwum, na ręce, w Horyzoncie i w zapasie terenu. Puste strefy to części Regionu, których nie ukształtowano jeszcze w konkretny rodzaj terenu.",
   "The uploaded artwork for {} could not be found. Import stopped.": "Nie znaleziono przesłanej ilustracji karty {}. Import został przerwany.",
-  "These are card design goals; energy islands are an effect reward, not a placement rule.": "To założenia projektowe kart. Wyspy energetyczne są premiowane przez efekty, a teren można układać według zwykłych zasad.",
-  "These are card design goals.": "To założenia projektowe kart.",
   "This card will be permanently deleted.": "Ta karta zostanie trwale usunięta.",
   "This deck and its card assignments will be permanently deleted.": "Talia i powiązania z kartami zostaną trwale usunięte.",
   "This deck has no cards.": "W tej talii nie ma kart.",

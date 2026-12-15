@@ -2227,7 +2227,7 @@ body.dark-mode #card-field-modal .card-field-dialog {
 .guide-glossary div { padding-bottom: .55rem; border-bottom: 1px solid rgba(78, 112, 90, .2); }
 .guide-glossary dt { color: #265847; font-weight: 800; }
 .guide-glossary dd { margin: .15rem 0 0; }
-.faction-card { display: grid; grid-row: span 7; grid-template-rows: subgrid; row-gap: 0; min-width: 0; padding: 1.1rem 1.2rem; }
+.faction-card { display: grid; grid-row: span 6; grid-template-rows: subgrid; row-gap: 0; min-width: 0; padding: 1.1rem 1.2rem; }
 .faction-card > p:first-of-type { align-self: start; }
 .faction-card > :is(p:first-of-type, .faction-vision) { margin-bottom: .35rem; }
 .faction-card h3 { margin-top: .35rem; border-top: 1px solid rgba(78, 112, 90, .22); padding-top: .4rem; }
@@ -2235,7 +2235,6 @@ body.dark-mode #card-field-modal .card-field-dialog {
 body.dark-mode .faction-traits { color: inherit; }
 .faction-traits li + li { margin-top: .35rem; }
 .faction-terrain { color: #87612b; font-size: .76rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
-.faction-card .faction-note { margin-top: 1rem; font-size: .85rem; font-style: italic; }
 
 body.dark-mode .about-intro h1,
 body.dark-mode .guide-intro h1,
