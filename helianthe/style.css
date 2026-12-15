@@ -2243,6 +2243,7 @@ body.dark-mode .guide-section h3,
 body.dark-mode .guide-glossary dt,
 body.dark-mode .faction-card h2,
 body.dark-mode .faction-card h3 { color: #c8dfb8; }
+body.dark-mode .faction-card h3 { border-top-color: rgba(168, 201, 173, .55); }
 body.dark-mode .guide-pair > div,
 body.dark-mode .faction-card { border-color: rgba(168, 201, 173, .27); background: rgba(15, 53, 38, .32); }
 body.dark-mode .guide-index button,
