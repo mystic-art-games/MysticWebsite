@@ -321,7 +321,7 @@ export const polish = {
   "Enter and confirm your new password.": "Wpisz i potwierdź nowe hasło.",
   "Enter your email address and we will send you a recovery link.": "Podaj adres e-mail, a wyślemy Ci link do odzyskiwania konta.",
   "Entities": "Ogniwa",
-  "Entities are a resource to spend, exchange, move, and repurpose.": "Karty Ogniwa można wykorzystywać jako zasób, wymieniać, przemieszczać i używać w innej roli.",
+  "Entity cards dominate and can be used as a resource, exchanged, or moved.": "Dominują karty Ogniw, które można wykorzystywać jako zasób, wymieniać lub przemieszczać.",
   "Entity": "Ogniwo",
   "A card that stays in a Zone on matching Terrain. An Entity can represent a person, organism, facility, or institution that helps protect Aurelia.": "Karta umieszczana w Strefie na Terenie pasującego typu. Ogniwem może być człowiek, organizm, obiekt taki jak Kompostownia lub instytucja uczestnicząca w odbudowie Regionu.",
   "Event": "Wydarzenie",
