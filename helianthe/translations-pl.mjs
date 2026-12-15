@@ -425,7 +425,7 @@ export const polish = {
   "No bio yet.": "Brak opisu.",
   "No cards found.": "Nie znaleziono kart.",
   "No cards in this Archive.": "W tym Archiwum nie ma kart.",
-  "Flowbound connects communities and makes it easier to exchange resources between settlements. They develop land and water routes and reach agreements so food, water, and materials get where they are needed most.": "Przepływowi łączą społeczności i ułatwiają wymianę zasobów między osadami. Rozwijają szlaki lądowe i wodne oraz zawierają porozumienia, dzięki którym żywność, woda i materiały trafiają tam, gdzie są najbardziej potrzebne.",
+  "Flowbound connects communities and makes it easier to exchange resources between settlements. They develop water, air, and land routes and reach agreements so food, water, and materials get where they are needed most.": "Przepływowi łączą społeczności i ułatwiają wymianę zasobów między osadami. Rozwijają szlaki wodne, powietrzne i lądowe oraz zawierają porozumienia, dzięki którym żywność, woda i materiały trafiają tam, gdzie są najbardziej potrzebne.",
   "No decks available": "Brak dostępnych talii",
   "No decks yet.": "Brak talii.",
   "No other decks yet.": "Nie ma jeszcze innych talii.",
