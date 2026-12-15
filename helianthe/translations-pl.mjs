@@ -317,7 +317,6 @@ export const polish = {
   "No legal move or Route is available.": "Nie można wykonać ruchu ani wytyczyć Szlaku.",
   "Terrain has no Route.": "Z terenu nie prowadzi żaden Szlak.",
   "Choose adjacent Terrain for the Route": "Wybierz sąsiedni teren do wytyczenia Szlaku",
-  "Routes between Flow and neighboring Terrain form networks for sharing resources.": "Szlaki między terenem Przepływu a sąsiednimi terenami tworzą sieci wymiany zasobów.",
   "Enter and confirm your new password.": "Wpisz i potwierdź nowe hasło.",
   "Enter your email address and we will send you a recovery link.": "Podaj adres e-mail, a wyślemy Ci link do odzyskiwania konta.",
   "Entities": "Ogniwa",
