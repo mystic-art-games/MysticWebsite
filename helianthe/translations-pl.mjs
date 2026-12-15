@@ -201,7 +201,7 @@ export const polish = {
   "Choose Verdant Terrain to Dissolve": "Wybierz teren Zieleni do rozpuszczenia",
   "Choose Verdant Terrain to Protect": "Wybierz teren Zieleni do ochrony",
   "Choose Verdant Terrain with an Entity": "Wybierz teren Zieleni z kartą Ogniwa",
-  "Greenweave cares for the ecosystems of Aurelia. They protect wetlands, build healthy soils, and diversify crops so the region can keep feeding its people and sheltering other species through longer droughts.": "Siewcy dbają o ekosystemy krainy Aurelia. Chronią mokradła, wzmacniają gleby i różnicują uprawy, by mimo coraz dłuższych susz kraina mogła nadal żywić ludzi i dawać schronienie innym gatunkom.",
+  "Greenweave cares for ecosystems so they can sustain life through longer droughts. They protect wetlands, build healthy soils, and diversify crops to keep feeding people and sheltering other species.": "Siewcy dbają o ekosystemy, by mogły podtrzymywać życie mimo coraz dłuższych susz. Chronią mokradła, wzmacniają gleby i różnicują uprawy, by nadal żywić ludzi i dawać schronienie innym gatunkom.",
   "Clear filters": "Wyczyść filtry",
   "Clear target": "Wyczyść cel",
   "Click Not Ready to change your deck.": "Wybierz „Nie jestem gotowy”, aby zmienić talię.",
