@@ -1,6 +1,7 @@
 // Keep English source strings as keys and Polish copy as values.
 export const polish = {
-  "Card effects reward the number and arrangement of Routes and the formation of a connected group of Flow Terrain.": "Efekty kart dają korzyści za liczbę Szlaków, ich układ oraz tworzenie połączonej grupy terenów Przepływu.",
+  "Special rewards for forming a single connected group of Flow Terrain.": "Specjalne korzyści za tworzenie jednej połączonej grupy Terenów Przepływu.",
+  "Card effects reward the number and arrangement of Routes and a shared group of Flow Terrain.": "Efekty kart dają korzyści za liczbę Szlaków, ich układ oraz wspólną grupę Terenów Przepływu.",
   "Routes are central to Flow cards. They connect adjacent Flow and non-Flow Terrain.": "Szlaki są podstawą kart Przepływu. Łączą sąsiadujące tereny Przepływu i tereny innego typu.",
   "Entity cards are central to Vestige. Their placement and protection help establish Entities in Zones free from Crisis.": "Karty Ogniw są podstawą Dziedzictwa. Ich umieszczanie i ochrona pomagają rozwijać strefy wolne od Kryzysu.",
   " · board updated": " · zmieniono układ terenu",
