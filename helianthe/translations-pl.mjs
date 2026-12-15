@@ -1,5 +1,6 @@
 // Keep English source strings as keys and Polish copy as values.
 export const polish = {
+  "Event cards are stronger than Entity cards.": "Karty Wydarzeń są mocniejsze od kart Ogniw.",
   "Special rewards for forming a single connected group of Flow Terrain.": "Specjalne korzyści za tworzenie jednej połączonej grupy Terenów Przepływu.",
   "Card effects reward the number and arrangement of Routes and a shared group of Flow Terrain.": "Efekty kart dają korzyści za liczbę Szlaków, ich układ oraz wspólną grupę Terenów Przepływu.",
   "Routes are central to Flow cards. They connect adjacent Flow and non-Flow Terrain.": "Szlaki są podstawą kart Przepływu. Łączą sąsiadujące tereny Przepływu i tereny innego typu.",
