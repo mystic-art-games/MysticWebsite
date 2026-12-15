@@ -11,6 +11,6 @@ Do not mention which files, paths, or repositories were changed in progress upda
 
 ## Ilustracje kart Helianthe
 
-Wszystkie ilustracje kart Helianthe, w tym portrety Patronów, Ogniwa, Wydarzenia, Tereny i grafiki pełnoformatowe, twórz i przerabiaj w stylu inspirowanym *Arcane*, w realiach solarpunkowego science fiction bliskiej przyszłości. W każdym poleceniu dla generatora uwzględnij wyraziste, stylizowane kształty, ręcznie malowane faktury na trójwymiarowych bryłach, graficzne cienie i filmowe światło. Unikaj fotorealizmu.
+Wszystkie ilustracje kart Helianthe, w tym portrety Patronów, Ogniwa, Wydarzenia, Tereny i grafiki pełnoformatowe, twórz i przerabiaj w stylu inspirowanym *Arcane*, w realiach solarpunkowego science fiction bliskiej przyszłości. W każdym poleceniu dla generatora uwzględnij wyraziste, miękko zaokrąglone kształty, ręcznie malowane faktury na trójwymiarowych bryłach, graficzne cienie i filmowe światło. W każdym ujęciu mocno podkreślaj solarpunk przez współdziałanie natury i technologii, np. ogrody na tarasach, retencję wody i ogniwa słoneczne w kształcie liści. W sylwetkach, rysach twarzy, strojach, urządzeniach i architekturze preferuj płynne łuki, obłe bryły i organiczne linie. Unikaj kanciastych, kwadratowych form, fasetowania i fotorealizmu.
 
 Przed generowaniem przeczytaj sekcję „Ilustracje kart” w sąsiednim projekcie MysticDocs/helianthe/AGENTS.md, jeśli jest dostępny.
