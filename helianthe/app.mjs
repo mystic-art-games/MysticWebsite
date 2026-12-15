@@ -93,7 +93,8 @@ terrainCards.push({
   card_type: 'Terrain',
   terrain: 'none',
   fullArtTerrain: true,
-  fullArtUrl: new URL('./assets/Center_Card.png', import.meta.url).href,
+  fullArtUrl: new URL('./assets/Terrain_Card_Back.png?v=box-5', import.meta.url).href,
+  artFilter: 'grayscale(1) contrast(1.12) brightness(1.15)',
   tags: [],
 });
 function renderFactionVisions() {
@@ -871,6 +872,7 @@ function cardListIcons(card) {
   if (card.fullArtTerrain) {
     const thumbnail = document.createElement('img');
     thumbnail.className = 'terrain-art-thumbnail';
+    thumbnail.style.filter = card.artFilter || '';
     thumbnail.src = card.fullArtUrl;
     thumbnail.alt = '';
     icons.append(thumbnail);
@@ -1810,7 +1812,7 @@ function renderPreview() {
     const image = new Image();
     image.onload = () => {
       if (serial !== state.renderSerial) return;
-      drawFullArtCard(canvas, image);
+      drawFullArtCard(canvas, image, state.card.artFilter);
       canvas.style.visibility = '';
       note.textContent = '';
       downloadButton.disabled = false;

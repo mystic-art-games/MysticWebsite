@@ -407,13 +407,14 @@ function clipCardOutline(context) {
   context.clip();
 }
 
-export function drawFullArtCard(canvas, image) {
+export function drawFullArtCard(canvas, image, filter = 'none') {
   canvas.width = 1500;
   canvas.height = 2100;
   const context = canvas.getContext('2d');
   context.save();
   context.scale(2, 2);
   clipCardOutline(context);
+  context.filter = filter;
   context.drawImage(image, 0, 0, 750, 1050);
   context.restore();
 }

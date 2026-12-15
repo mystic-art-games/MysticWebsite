@@ -2681,6 +2681,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     panel.hidden = false;
     void (async () => {
       if (card.fullArtTerrain && card.fullArtUrl) {
+        image.style.filter = card.artFilter || '';
         image.src = card.fullArtUrl;
         await image.decode();
         if (serial !== cardPreviewSerial) return;
