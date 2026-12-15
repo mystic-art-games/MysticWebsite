@@ -502,7 +502,7 @@ export const polish = {
   "Recall": "Przywołanie",
   "Recall {}": "Przywołaj: {}",
   "Recall an Event": "Przywołaj wydarzenie",
-  "Recall effects bring Entities and Events back from the Archive.": "Efekty przywołania pozwalają odzyskiwać karty Ogniw i wydarzenia z Archiwum.",
+  "Many effects let you recover cards from the Archive.": "Wiele efektów pozwalających na odzyskiwanie kart z Archiwum.",
   "strengthen culture and traditions.": "wzmacniają kulturę i tradycje.",
   "Reload the page to try again. If the problem persists, open the browser console to see the error.": "Odśwież stronę, aby spróbować ponownie. Jeśli problem nie ustąpi, sprawdź komunikat w konsoli przeglądarki.",
   "remain on Terrain and provide their local effects while in play.": "pozostają na terenie i zapewniają lokalne efekty, dopóki są w grze.",
