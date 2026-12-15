@@ -5,7 +5,7 @@ export const polish = {
   "Special rewards for forming a single connected group of Flow Terrain.": "Specjalne korzyści za tworzenie jednej połączonej grupy Terenów Przepływu.",
   "Card effects reward the number and arrangement of Routes and a shared group of Flow Terrain.": "Efekty kart dają korzyści za liczbę Szlaków, ich układ oraz wspólną grupę Terenów Przepływu.",
   "Routes are central to Flow cards. They connect adjacent Flow and non-Flow Terrain.": "Szlaki są podstawą kart Przepływu. Łączą sąsiadujące tereny Przepływu i tereny innego typu.",
-  "Entity cards are central to Vestige. Their placement and protection help establish Entities in Zones free from Crisis.": "Karty Ogniw są podstawą Dziedzictwa. Ich umieszczanie i ochrona pomagają rozwijać strefy wolne od Kryzysu.",
+  "Entity cards are central to Vestige. They feature many When Placed effects, can be moved, and provide benefits based on how they are arranged in the Region.": "Karty Ogniw są podstawą Dziedzictwa. Mają wiele efektów „Przy Umieszczeniu”, można je przenosić oraz dają korzyści za ich układ w Regionie.",
   " · board updated": " · zmieniono układ terenu",
   " · You": " · Ty",
   " A Patron vision was fulfilled.": " Spełniono wizję Patrona.",
