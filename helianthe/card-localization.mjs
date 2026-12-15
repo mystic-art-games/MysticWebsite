@@ -97,6 +97,11 @@ export function polishCardEffect(card) {
   return translation?.effect === normalizeEffect(original) ? translation.translatedEffect || '' : '';
 }
 
-export function localizedCardEffect(card) {
-  return (language === 'pl' && polishCardEffect(card)) || cardEffectLabel(card?.effect);
+export function polishPlacedTiming(text) {
+  return text.replace(/\bWhen Placed\b/gi, 'Po umieszczeniu');
+}
+
+export function localizedCardEffect(card, locale = language) {
+  const effect = (locale === 'pl' && polishCardEffect(card)) || cardEffectLabel(card?.effect);
+  return locale === 'pl' ? polishPlacedTiming(effect) : effect;
 }
