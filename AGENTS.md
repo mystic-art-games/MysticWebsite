@@ -14,3 +14,15 @@ Do not mention which files, paths, or repositories were changed in progress upda
 Wszystkie ilustracje kart Helianthe, w tym portrety Patronów, Ogniwa, Wydarzenia, Tereny i grafiki pełnoformatowe, twórz i przerabiaj w stylu inspirowanym *Arcane*, w realiach solarpunkowego science fiction bliskiej przyszłości. W każdym poleceniu dla generatora uwzględnij wyraziste, miękko zaokrąglone kształty, ręcznie malowane faktury na trójwymiarowych bryłach, graficzne cienie i filmowe światło. W każdym ujęciu mocno podkreślaj solarpunk przez współdziałanie natury i technologii, np. ogrody na tarasach, retencję wody i ogniwa słoneczne w kształcie liści. W sylwetkach, rysach twarzy, strojach, urządzeniach i architekturze preferuj płynne łuki, obłe bryły i organiczne linie. Unikaj kanciastych, kwadratowych form, fasetowania i fotorealizmu.
 
 Przed generowaniem przeczytaj sekcję „Ilustracje kart” w sąsiednim projekcie MysticDocs/helianthe/AGENTS.md, jeśli jest dostępny.
+
+### Kolorystyka i nastrój nowych ilustracji
+
+W każdym poleceniu dla generatora określ dominującą paletę i nastrój. Wzoruj się na zaakceptowanych portretach z MysticDocs/helianthe/media/Card_Arts/Full_Art/ wymienionych poniżej. Stosuj jasne, czyste, nasycone barwy, świetliste półtony, głębokie kolorowe cienie i wyraziste refleksy na wodzie, szkle i metalu. Buduj wrażenie życia, energii i nadziei. Zachowuj szczegóły w światłach i naturalne odcienie skóry. Unikaj zgaszonej, matowej palety, szarobrązowego nalotu i oślepiającej poświaty.
+
+Dla Patronów wybieraj paletę frakcji, dla Terenów, Ogniw i Wydarzeń kieruj się terenem i ramką. Przy kartach neutralnych dobieraj barwy do tematu i efektu. Kolor przewodni ma być czytelny już w miniaturze dzięki dużym plamom barwnym w otoczeniu, świetle lub stroju. Kolorami uzupełniającymi podkreślaj główny motyw. Zieleń roślinności nie powinna dominować w każdej scenie solarpunkowej.
+
+- **Greenweave / Verdant** — szmaragdowa zieleń i świeża limonka, ciepłe złote światło. Wzrost, witalność i spokój. Wzorzec Alder-Solarpunk-v5.png.
+- **Brightworks / Radiance** — słoneczna żółć, złoto i bursztyn, miedziane refleksy. Energia, optymizm i pomysłowość. Wzorzec Solena-Solarpunk-v8.png.
+- **Flowbound / Flow** — szafirowy błękit i turkus, świetliste cyjanowe akcenty. Świeżość, ruch i swoboda. Wzorzec Livia-Solarpunk-v4.png.
+- **Dreamwardens / Vestige** — ametystowy fiolet i lila, różowe i koralowe akcenty. Marzenia, wyobraźnia i tajemnica. Wzorzec Myrr-Solarpunk-v4.png.
+
