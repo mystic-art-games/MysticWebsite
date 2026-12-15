@@ -2,7 +2,6 @@
 export const polish = {
   "Card effects reward the number and arrangement of Routes and the formation of a connected group of Flow Terrain.": "Efekty kart dają korzyści za liczbę Szlaków, ich układ oraz tworzenie połączonej grupy terenów Przepływu.",
   "Routes are central to Flow cards. They connect adjacent Flow and non-Flow Terrain.": "Szlaki są podstawą kart Przepływu. Łączą sąsiadujące tereny Przepływu i tereny innego typu.",
-  "Card effects create and move Routes to bring more of them into one connected Flow group.": "Efekty kart wytyczają i przenoszą Szlaki, by skupić ich więcej w jednej połączonej grupie Przepływu.",
   "Entity cards are central to Vestige. Their placement and protection help establish Entities in Zones free from Crisis.": "Karty Ogniw są podstawą Dziedzictwa. Ich umieszczanie i ochrona pomagają rozwijać strefy wolne od Kryzysu.",
   " · board updated": " · zmieniono układ terenu",
   " · You": " · Ty",
