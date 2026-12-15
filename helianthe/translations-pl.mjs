@@ -344,7 +344,7 @@ export const polish = {
   "Filter cards in this deck": "Filtruj karty w tej talii",
   "Filters": "Filtry",
   "First Terrain: {} · Second Terrain: {}": "Pierwszy teren: {} · Drugi teren: {}",
-  "Flow can take opposing Entities or turn them into Flow Entities.": "Przepływ może przejmować karty Ogniw przeciwnika lub zmieniać ich typ na Przepływ.",
+  "Dreamwardens can take opposing Entities or turn them into Vestige Entities.": "Strażnicy Snów mogą przejmować karty Ogniw przeciwnika lub zmieniać ich typ na Dziedzictwo.",
   "Flow:": "Przepływ:",
   "Vestige": "Dziedzictwo",
   "Flow": "Przepływ",
