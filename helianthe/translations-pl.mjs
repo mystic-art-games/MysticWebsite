@@ -1,5 +1,6 @@
 // Keep English source strings as keys and Polish copy as values.
 export const polish = {
+  "Entity cards are stronger than Event cards.": "Karty Ogniw są mocniejsze od kart Wydarzeń.",
   "Event cards are stronger than Entity cards.": "Karty Wydarzeń są mocniejsze od kart Ogniw.",
   "Special rewards for forming a single connected group of Flow Terrain.": "Specjalne korzyści za tworzenie jednej połączonej grupy Terenów Przepływu.",
   "Card effects reward the number and arrangement of Routes and a shared group of Flow Terrain.": "Efekty kart dają korzyści za liczbę Szlaków, ich układ oraz wspólną grupę Terenów Przepływu.",
@@ -508,7 +509,6 @@ export const polish = {
   "Reload the page to try again. If the problem persists, open the browser console to see the error.": "Odśwież stronę, aby spróbować ponownie. Jeśli problem nie ustąpi, sprawdź komunikat w konsoli przeglądarki.",
   "remain on Terrain and provide their local effects while in play.": "pozostają na terenie i zapewniają lokalne efekty, dopóki są w grze.",
   "Removed {} from {}.": "Usunięto kartę {} z talii {}.",
-  "Removing Crisis lets more Zones contribute to the Vision.": "Usuwanie kryzysu pozwala wliczyć do wizji karty na większej liczbie stref.",
   "Rename Deck": "Zmień nazwę talii",
   "Rendering {} of {} card designs…": "Renderowanie projektów kart: {} z {}…",
   "Replace {} {}": "Wymień karty ({1})",
@@ -654,7 +654,6 @@ export const polish = {
   "Unknown Faction.": "Nieznana frakcja.",
   "Verdant:": "Zieleń:",
   "Vertical position": "Położenie w pionie",
-  "Vestige Entities establish lasting institutions and reuse surviving places.": "Karty Ogniw typu Dziedzictwo tworzą trwałe instytucje i dają ocalałym miejscom nowe zastosowania.",
   "Vestige Entity": "Karta Ogniwa typu Dziedzictwo",
   "Vestige:": "Dziedzictwo:",
   "Victory": "Zwycięstwo",
