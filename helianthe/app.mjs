@@ -5,7 +5,7 @@ import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawC
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=polish-card-fields-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=locales-1';
-import { localizedCardEffect, localizedCardTitle, matchesCardTitle, polishCardTitle, polishCardEffect, setCardTranslationSources } from './card-localization.mjs?v=polish-card-fields-1';
+import { localizedCardEffect, localizedCardTitle, matchesCardTitle, polishCardTitle, polishCardEffect, polishLinkEffect, setCardTranslationSources } from './card-localization.mjs?v=polish-card-fields-1';
 import { terrainLabel, cardEffectLabel } from './terrain-labels.mjs';
 import { createPlayView } from './play.mjs?v=polish-card-fields-1';
 
@@ -1899,7 +1899,7 @@ function renderEditCardPreview() {
   const stillCurrent = () => serial === editCardRenderSerial && $('#card-field-modal').open;
   void renderCard(canvas, card, editCardArtworkUrl || state.artworkUrl || '', stillCurrent, {
     title: cardEditorLanguage === 'pl' ? polishCardTitle(card) || card.title : card.title,
-    effect: cardEditorLanguage === 'pl' ? polishCardEffect(card) || card.effect : card.effect,
+    effect: (cardEditorLanguage === 'pl' && polishCardEffect(card)) || cardEffectLabel(card.effect),
   })
     .then(result => {
       if (!stillCurrent() || result.cancelled) return;
@@ -1970,7 +1970,7 @@ function openCardEditor(card = state.card) {
   form.elements.title.value = card.title;
   editedPolishFields.clear();
   form.elements.polish_name.value = polishCardTitle(card);
-  form.elements.polish_effect.value = card.polish_effect || polishCardEffect(card);
+  form.elements.polish_effect.value = polishLinkEffect(card.polish_effect, card.effect) || polishCardEffect(card);
   form.elements.card_type.value = card.card_type;
   form.elements.card_type.disabled = Boolean(card.patron);
   form.elements.terrain.value = card.terrain || '';

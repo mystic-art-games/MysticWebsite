@@ -61,11 +61,32 @@ function localizePatronParagraph(paragraph) {
   return translated === text ? paragraph : patronLabels[label] + ': ' + translated;
 }
 
+// Published Polish overrides may still use the old term even when their source matches.
+export function polishLinkEffect(effect, source) {
+  if (!effect || !/\b(?:entangle(?:ments?|d|s)?|links?|linked)\b/i.test(source || '')) return effect;
+  return effect
+    .replace(/\bsplątań(?!\p{L})/giu, 'Szlaków')
+    .replace(/\bsplątaniu\b/giu, 'Szlaku')
+    .replace(/\bsplątaniem\b/giu, 'Szlakiem')
+    .replace(/\bsplątania\b/giu, 'Szlaki')
+    .replace(/\bsplątanie\b/giu, 'Szlak')
+    .replace(/\bkażde połączenie\b/giu, 'każdy Szlak')
+    .replace(/\bpołączeń(?!\p{L})/giu, 'Szlaków')
+    .replace(/\bkoniec połączenia\b/giu, 'koniec Szlaku')
+    .replace(/\bprzenieś połączenie\b/giu, 'Przenieś Szlak')
+    .replace(/\bna połączonym terenie\b/giu, 'na terenie ze Szlakiem')
+    .replace(/\bteren pod tą kartą Ogniwa jest połączony\b/giu, 'z terenu pod tą kartą Ogniwa prowadzi Szlak')
+    .replace(/\bpołącz(yć)? (teren pod tą kartą Ogniwa|dowolny (?:pusty )?teren Przepływu)/giu, (phrase, infinitive, terrain) => {
+      const action = infinitive ? 'wytyczyć' : /^[A-Z]/.test(phrase) ? 'Wytycz' : 'wytycz';
+      return action + ' Szlak z ' + terrain.replace(/dowolny (pusty )?teren/i, (_, empty) => 'dowolnego ' + (empty ? 'pustego ' : '') + 'terenu').replace(/^teren pod/i, 'terenu pod');
+    });
+}
+
 export function polishCardEffect(card) {
   const original = cardEffectLabel(card?.effect);
   const manual = storedTranslationField(card, 'polish_effect')?.trim();
   const manualSource = storedTranslationField(card, 'polish_effect_source');
-  if (manual && typeof manualSource === 'string' && normalizeEffect(manualSource) === normalizeEffect(original)) return manual.replace(/\bwęzłów Świata\b/gu, 'stref Regionu').replace(/\bteren(y|ów|ie|u|em|ach|ami)? (Vestige|Flow|Verdant|Radiance)\b/g, (_, ending = '', terrain) => 'teren' + ending + ' ' + ({ Vestige: 'Dziedzictwa', Flow: 'Przepływu', Verdant: 'Zieleni', Radiance: 'Blasku' })[terrain]);
+  if (manual && typeof manualSource === 'string' && normalizeEffect(manualSource) === normalizeEffect(original)) return polishLinkEffect(manual, card.effect).replace(/\bwęzłów Świata\b/gu, 'stref Regionu').replace(/\bteren(y|ów|ie|u|em|ach|ami)? (Vestige|Flow|Verdant|Radiance)\b/g, (_, ending = '', terrain) => 'teren' + ending + ' ' + ({ Vestige: 'Dziedzictwa', Flow: 'Przepływu', Verdant: 'Zieleni', Radiance: 'Blasku' })[terrain]);
   if (!original.trim()) return '';
   if (card.card_type === 'Patron') {
     const translated = original.split(/(\r?\n\s*\r?\n)/).map(localizePatronParagraph).join('');

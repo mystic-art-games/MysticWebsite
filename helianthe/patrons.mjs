@@ -2,7 +2,7 @@ export const FACTION_VISIONS = {
   Greenweave: "All 20 Zones in the Region contain Terrain of any type, and no Verdant Terrain is in Crisis.",
   Brightworks: "Your Radiance Terrain free from Crisis holds at least 15 Lumens in total.",
   Dreamwardens: "You control at least 8 Vestige Entities in Zones without Crisis.",
-  Flowbound: "One connected Flow group contains at least 5 Entanglements at Flow Terrain you own. Every Entangled Flow Zone in that group must be free from Crisis.",
+  Flowbound: "One connected Flow group contains at least 5 Links at Flow Terrain you own. Every linked Flow Zone in that group must be free from Crisis.",
 };
 
 export const PATRON_RULES_REVISION = 'flow-and-vestige';

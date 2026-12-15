@@ -82,7 +82,7 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
         key => nearby(key) && empty(key) && !vigilBlocksFertilize(board, key) && (key !== choices.target || (!node(key).fertilize && !vigilBlocksPlacement(board, key))));
     case 'entangle':
       if (choices.target || !node(source).terrain) return null;
-      return cell('Choose adjacent Terrain to Entangle', 'target', key => canEntangle(board, source, key));
+      return cell('Choose adjacent Terrain to Link', 'target', key => canEntangle(board, source, key));
     case 'protect':
       return 'target' in choices ? null : cell('Choose adjacent Verdant Terrain to Protect', 'target',
         key => nearby(key) && node(key).terrain === 'Verdant' && canReceiveProtection(node(key)), true);

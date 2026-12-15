@@ -14,7 +14,7 @@ export const extendedEventRules = {
   'Compost Front': ['dissolve any empty verdant terrain to dissolve any entity.', 'compost_front', 'empty Verdant Terrain'],
   'Dematerialize': ['choose an unprotected entity in the world. resolve its when placed effect, if any, as if you had placed it. then dissolve that entity.', 'dematerialize', 'an unprotected Entity'],
   'Fertile Rain': ['dissolve entity from any verdant terrain to fertilize 2 on any adjacent nodes.', 'fertile_rain_any', 'Verdant Terrain with an Entity'],
-  'Fungal Rainwood': ['dissolve any entity on entangled terrain.', 'fungal_rainwood', 'an Entity on entangled Terrain'],
+  'Fungal Rainwood': ['dissolve any entity on entangled terrain.', 'fungal_rainwood', 'an Entity on linked Terrain'],
   'Glade Surveyor': ['dissolve any verdant terrain to relocate protection from any terrain to its adjacent terrain.', 'glade_surveyor', 'Verdant Terrain'],
   'Grid Reconfiguration': ['relocate any terrain to its adjacent node.', 'relocate_terrain', 'Terrain'],
   'Habitat Loom': ["back any entity from the world to it's patrons hand.", 'return_entity', 'an Entity'],
@@ -35,7 +35,7 @@ export const extendedEventRules = {
   'Spark of Invention': ['discard 1 card to recall any event from the archive to your hand.', 'spark_discard_recall', ''],
   'Sunken Archive': ['discard 1 card to recall any entity from the archive to your hand.', 'sunken_archive', ''],
   'Symbiotic Accord': ['transform terrain adjacent to symbiosis terrain into a different terrain type.', 'symbiotic_accord', 'Terrain adjacent to Vestige Terrain'],
-  'Terrestrial Reorientation': ['move an entanglement to a different pair of adjacent terrain cards. the new flow endpoint must be in the same connected flow group as the old one. draw 1 card.', 'terrestrial_reorientation', 'entangled Flow Terrain'],
+  'Terrestrial Reorientation': ['move an entanglement to a different pair of adjacent terrain cards. the new flow endpoint must be in the same connected flow group as the old one. draw 1 card.', 'terrestrial_reorientation', 'linked Flow Terrain'],
   'Waterish Doppelganger': ['transform any entity to flow.', 'waterish_doppelganger', 'an Entity'],
   'Wave of Change': ["swap the positions of any two terrain's along with entities.", 'wave_of_change', 'Terrain'],
 };
@@ -148,7 +148,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
           && !(count === 2 && key === cells[1] && (node.fertilize || vigilBlocksPlacement(board, key))));
       return null;
     case 'fungal_rainwood':
-      return count ? null : boardStep(t('Choose an Entity on entangled Terrain'), board, node => entity(node) && entangled(node));
+      return count ? null : boardStep(t('Choose an Entity on linked Terrain'), board, node => entity(node) && entangled(node));
     case 'glade_surveyor':
       if (count === 0) return boardStep(t('Choose Verdant Terrain to Dissolve'), board, node => node.terrain === 'Verdant');
       if (first.protected) return null;
@@ -164,7 +164,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
       return count ? null : boardStep(t('Choose an Entity to return to its owner’s hand'), board, entity);
     case 'hyphae':
     case 'shared_canal_gathering':
-      if (count === 0) return boardStep(t('Choose Flow Terrain to Entangle'), board,
+      if (count === 0) return boardStep(t('Choose Flow Terrain to Link'), board,
         (node, key) => node.terrain === 'Flow' && (kind === 'hyphae' ? entity(node) : !entity(node))
           && visibleCells(board).some(other =>
             canEntangle(board, key, other.key)));
@@ -252,7 +252,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
           if (!linked.length || !destinations(key).length) return [];
           return linked.map(other => ({ value: { type: 'entanglement', source: key, neighbor: other.key } }));
         });
-        return { label: t('Choose a highlighted Entanglement token to move'), options };
+        return { label: t('Choose a highlighted Link token to move'), options };
       }
       const link = selected[0];
       if (link.type !== 'entanglement'
@@ -261,7 +261,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
       if (count === 1) return boardStep(t('Choose Flow Terrain in the same group'), board, (_, key) => eligible.includes(key));
       if (count === 2 && eligible.includes(cells[0])) {
         const targets = new Set(newNeighbors(cells[0]).map(({ key }) => key));
-        return boardStep(t('Choose an adjacent non-Flow Terrain to Entangle'), board, (_, key) => targets.has(key));
+        return boardStep(t('Choose an adjacent non-Flow Terrain to Link'), board, (_, key) => targets.has(key));
       }
       return null;
     }

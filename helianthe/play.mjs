@@ -1,6 +1,6 @@
 import { t, translateMarkup } from './i18n.mjs?v=1';
 import { localizedCardTitle } from './card-localization.mjs?v=polish-card-fields-1';
-import { normalizedPlayEffect, terrainLabel, cardEffectLabel } from './terrain-labels.mjs';
+import { normalizedPlayEffect, terrainLabel, cardEffectLabel, linkLabel } from './terrain-labels.mjs';
 import { extendedEventRules, extendedKinds, extendedEventStep } from './play-extended-events.mjs?v=polish-card-fields-1';
 import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtection } from './play-entity-effects.mjs?v=locales-1';
 import { entityEffectsSuppressed, passiveEntityKind, vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from './play-passive-entities.mjs';
@@ -536,6 +536,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         ? openingDiceResultText(openingDiceWinner())
         : entry.message.replace(/^R([1-4]) C([1-5])(?= · )/, (_, row, column) =>
           formatNodeCoordinates(`${Number(column) - 1},${Number(row) - 1}`));
+      message = linkLabel(message);
       if (turn && knownTurn && seats.every(Boolean)) {
         const sameSeat = Math.abs(Number(turn[1]) - knownTurn.number) % 2 === 0;
         owner = sameSeat ? knownTurn.player : seats.find(id => id !== knownTurn.player);
@@ -663,7 +664,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (temporary || dismissible) logPrivateNotice(text);
     if (eventNoticeTimer) clearTimeout(eventNoticeTimer);
     const notice = $('game-event-notice');
-    $('game-event-notice-text').textContent = t(text || '');
+    $('game-event-notice-text').textContent = t(linkLabel(text));
     notice.hidden = !text;
     notice.classList.toggle('error', Boolean(text && error));
     notice.classList.toggle('is-message', Boolean(text && dismissible));
@@ -888,9 +889,9 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
           if (links.get(destination)?.has(key) || links.get(key)?.has(destination)) return false;
           return Boolean(destinationType && otherType && (destinationType === 'Flow') !== (otherType === 'Flow'));
         }).map(key => ({ value: key, label: formatNodeCoordinates(key) }));
-        const entangleUnavailable = 'No adjacent Terrain is available for a new Entanglement.';
+        const entangleUnavailable = 'No adjacent Terrain is available for a new Link.';
         plan.set(source, { options, target, choices, choice, valid: true, symbiosisOnly, entangleUnavailable,
-          skipReason: options.length || choices.length ? '' : 'No legal move or Entanglement is available.' });
+          skipReason: options.length || choices.length ? '' : 'No legal move or Link is available.' });
         if (target) {
           occupied.delete(source); occupied.add(target);
           entities.set(target, entities.get(source)); entities.delete(source);
@@ -941,7 +942,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         const entangled = Boolean(links.get(source)?.size);
         const draws = reserveDraws(Number(entangled));
         plan.set(source, { options: [], target: null, valid: true, draws,
-          skipReason: draws ? '' : entangled ? 'The Horizon and Archive are empty.' : 'Terrain not entangled.' });
+          skipReason: draws ? '' : entangled ? 'The Horizon and Archive are empty.' : 'Terrain not linked.' });
         continue;
       }
       if (kind === 'mirrorpool_shrine') {
@@ -1721,8 +1722,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       }[effect.kind] || 'Choose an adjacent empty Zone';
       let hoverMessage;
       const showUnavailable = label => {
-        hoverMessage = label;
-        controls.append(beginningControl('skip', label, { unavailable: effect.suppressed }));
+        hoverMessage = t(label);
+        controls.append(beginningControl('skip', hoverMessage, { unavailable: effect.suppressed }));
       };
       if (skipped) {
         showUnavailable(skipReason || 'Skipped this turn');
@@ -1834,7 +1835,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         const icon = selected?.value || 'condition';
         if (canStay) {
           if (!choices.length) {
-            controls.append(beginningControl('skip', t`Cannot Entangle. ${entangleUnavailable}`,
+            controls.append(beginningControl('skip', t`Cannot Link. ${t(entangleUnavailable)}`,
               { symbol: 'entangle', unavailable: true }));
           } else if (own) {
             const setEntangle = key => {
@@ -1844,9 +1845,9 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
               eventNotice('');
               renderBeginningEffects(); syncEventTargets(); void saveBeginningPlan();
             };
-            const yes = beginningControl('skip', selected ? t`Entangle ${selected.label}` : t('Entangle: Yes'),
+            const yes = beginningControl('skip', selected ? t`Link to ${selected.label}` : t('Link: Yes'),
               { button: true, target: selected?.value, symbol: 'entangle' });
-            const no = beginningControl('skip', t('Entangle: No'), { button: true });
+            const no = beginningControl('skip', t('Link: No'), { button: true });
             yes.replaceChildren('Yes');
             no.textContent = t('No');
             const choosing = beginningTargetSource === source && beginningTargetMode === 'entangle';
@@ -1858,7 +1859,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
               else {
                 beginningTargetSource = source;
                 beginningTargetMode = 'entangle';
-                eventNotice(t('Choose a highlighted Terrain to Entangle.'));
+                eventNotice(t('Choose a highlighted Terrain to Link.'));
                 renderBeginningEffects(); syncEventTargets();
                 $('game-board').querySelector('.is-event-target')?.focus({ preventScroll: true });
               }
@@ -1866,7 +1867,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
             no.addEventListener('click', () => setEntangle(null));
             controls.append(yes, no);
           } else if (selected) {
-            controls.append(beginningControl('skip', t`Entangle ${selected.label}`, { target: selected.value, symbol: 'entangle' }));
+            controls.append(beginningControl('skip', t`Link to ${selected.label}`, { target: selected.value, symbol: 'entangle' }));
           }
         } else if (own) {
           for (const option of choices) {
@@ -3558,7 +3559,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       pendingEvent = null;
       syncEventTargets();
       hideCardPreview();
-      blockedPlayNotice(t('The board has changed. Select an Entanglement target again.'));
+      blockedPlayNotice(t('The board has changed. Select a Link target again.'));
       return;
     }
     if (!step || !step.options.length) {
@@ -3963,7 +3964,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
             ? `${localizedCardTitle(result?.title ? result : card)} shaped ${terrainLabel(result?.terrain || entityShapeTerrain(card))} Terrain · drew ${entityDrawn} card${entityDrawn === 1 ? '' : 's'}.`
             : `${localizedCardTitle(result?.title ? result : card)} shaped ${terrainLabel(result?.terrain || entityShapeTerrain(card))} Terrain.${effectKind ? ' Shape effect resolved.' : /\bwhen shaped\b/i.test(normalizedEffect) ? ' This Shape effect is not automated yet.' : ''}`
           : kupalaNight
-            ? `${localizedCardTitle(result?.title ? result : card)} placed at ${placementCoordinates} · drew ${entityDrawn} card${entityDrawn === 1 ? '' : 's'} for Entanglements.`
+            ? `${localizedCardTitle(result?.title ? result : card)} placed at ${placementCoordinates} · drew ${entityDrawn} card${entityDrawn === 1 ? '' : 's'} for Links.`
             : knownEntryEffect || effectKind
               ? `${localizedCardTitle(result?.title ? result : card)} placed at ${placementCoordinates} · effect resolved${entityDrawn ? ` · drew ${entityDrawn}` : ''}.`
               : `${localizedCardTitle(result?.title ? result : card)} placed on ${terrainLabel(result?.terrain || room.board?.[source]?.terrain)} Terrain at ${placementCoordinates}.${normalizedEffect && !hasOngoingEffect ? ' Card-specific effects are not automated yet.' : ''}`), true);
@@ -4313,7 +4314,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         const token = document.createElement('button');
         token.type = 'button';
         token.className = 'play-entanglement-token';
-        token.setAttribute('aria-label', t`Entanglement between ${formatNodeCoordinates(from)} and ${formatNodeCoordinates(to)}`);
+        token.setAttribute('aria-label', t`Link between ${formatNodeCoordinates(from)} and ${formatNodeCoordinates(to)}`);
         token.dataset.from = from;
         token.dataset.to = to;
         token.hidden = true;
@@ -4635,7 +4636,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         token.alt = '';
         cell.append(token);
       }
-      cell.setAttribute('aria-label', node?.terrain ? `${terrainLabel(node.terrain)} Terrain at row ${row + 1}, column ${column + 1}${node.entity ? `, ${localizedCardTitle(node.entity) || 'Entity'} placed here` : ''}, ${node.lumens || 0} Lumens${node.protected ? ', Protected' : ''}${node.crisis ? ', Crisis' : ''}${node.entanglements?.length ? `, ${node.entanglements.length} Entanglement${node.entanglements.length === 1 ? '' : 's'}` : ''}`
+      cell.setAttribute('aria-label', node?.terrain ? `${terrainLabel(node.terrain)} Terrain at row ${row + 1}, column ${column + 1}${node.entity ? `, ${localizedCardTitle(node.entity) || 'Entity'} placed here` : ''}, ${node.lumens || 0} Lumens${node.protected ? ', Protected' : ''}${node.crisis ? ', Crisis' : ''}${node.entanglements?.length ? `, ${node.entanglements.length} ${t(node.entanglements.length === 1 ? 'Link' : 'Links')}` : ''}`
         : node?.fertilize ? `${node.fertilize.owner_id === userId ? 'Your' : "Opponent's"} Fertilize marker on empty space at row ${row + 1}, column ${column + 1}`
           : `${isCenter ? 'Center empty space' : 'Empty space'} at row ${row + 1}, column ${column + 1}`);
       cell.addEventListener('click', event => {
