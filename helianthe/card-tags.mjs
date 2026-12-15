@@ -14,7 +14,7 @@ export const CARD_TAGS = [
   ['lumens', 'Lumens', 'Add, remove, move, or count Lumens.'],
   ['recall', 'Recall', 'Bring a card back from the Archive.'],
   ['relocation', 'Relocation', 'Move a card or marker to another Zone.'],
-  ['entangle', 'Link', 'Create, move, or use a Link.'],
+  ['entangle', 'Route', 'Create, move, or use a Route.'],
   ['extra-play', 'Extra Play', 'Play an additional card.'],
   ['lockdown', 'Lockdown', 'Prevent placement or Terrain creation.'],
   ['scoring', 'Scoring', 'Change how cards contribute to a victory goal.'],

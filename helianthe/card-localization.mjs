@@ -62,8 +62,8 @@ function localizePatronParagraph(paragraph) {
 }
 
 // Published Polish overrides may still use the old term even when their source matches.
-export function polishLinkEffect(effect, source) {
-  if (!effect || !/\b(?:entangle(?:ments?|d|s)?|links?|linked)\b/i.test(source || '')) return effect;
+export function polishRouteEffect(effect, source) {
+  if (!effect || !/\b(?:entangle(?:ments?|d|s)?|routes?|links?|linked)\b/i.test(source || '')) return effect;
   return effect
     .replace(/\bsplątań(?!\p{L})/giu, 'Szlaków')
     .replace(/\bsplątaniu\b/giu, 'Szlaku')
@@ -86,7 +86,7 @@ export function polishCardEffect(card) {
   const original = cardEffectLabel(card?.effect);
   const manual = storedTranslationField(card, 'polish_effect')?.trim();
   const manualSource = storedTranslationField(card, 'polish_effect_source');
-  if (manual && typeof manualSource === 'string' && normalizeEffect(manualSource) === normalizeEffect(original)) return polishLinkEffect(manual, card.effect).replace(/\bwęzłów Świata\b/gu, 'stref Regionu').replace(/\bteren(y|ów|ie|u|em|ach|ami)? (Vestige|Flow|Verdant|Radiance)\b/g, (_, ending = '', terrain) => 'teren' + ending + ' ' + ({ Vestige: 'Dziedzictwa', Flow: 'Przepływu', Verdant: 'Zieleni', Radiance: 'Blasku' })[terrain]);
+  if (manual && typeof manualSource === 'string' && normalizeEffect(manualSource) === normalizeEffect(original)) return polishRouteEffect(manual, card.effect).replace(/\bwęzłów Świata\b/gu, 'stref Regionu').replace(/\bteren(y|ów|ie|u|em|ach|ami)? (Vestige|Flow|Verdant|Radiance)\b/g, (_, ending = '', terrain) => 'teren' + ending + ' ' + ({ Vestige: 'Dziedzictwa', Flow: 'Przepływu', Verdant: 'Zieleni', Radiance: 'Blasku' })[terrain]);
   if (!original.trim()) return '';
   if (card.card_type === 'Patron') {
     const translated = original.split(/(\r?\n\s*\r?\n)/).map(localizePatronParagraph).join('');
