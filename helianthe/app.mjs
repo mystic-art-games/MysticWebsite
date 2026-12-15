@@ -2527,8 +2527,8 @@ function selectDeckFromUrl({ updateUrl = true } = {}) {
   const deck = route && state.decks.find(item => (
     route.id ? String(item.id) === route.id : deckUrlName(item) === route.name
   ));
-  const renamedStarter = !deck && !route?.id && /^(Flow|Radiance|Symbiosis|Verdant)_Core_Set$/.test(route?.name || '')
-    ? state.decks.find(item => deckUrlName(item) === route.name.replace('_Core_Set', '_Aurelia_Reborn'))
+  const renamedStarter = !deck && !route?.id && /^(Flow|Radiance|Symbiosis|Verdant)_(Core_Set|Aurelia_Reborn)$/.test(route?.name || '')
+    ? state.decks.find(item => deckUrlName(item) === route.name.replace(/_(Core_Set|Aurelia_Reborn)$/, '_Visions_of_Aurelia'))
     : null;
   return selectDeck(deck || renamedStarter || null, { updateUrl });
 }
@@ -2745,6 +2745,7 @@ async function reloadCollections() {
   const missingOwnPatrons = state.decks.filter(deck => !deck.patron_name && deck.owner_id === state.user?.id);
   state.decks = state.decks.map(deck => ({
     ...deck,
+    name: deck.name.replace(/^(Flow|Radiance|Symbiosis|Verdant) Aurelia Reborn$/, '$1 Visions of Aurelia'),
     patron_name: patronByName(deck.patron_name || savedPatrons[deck.id])?.name || DEFAULT_PATRON_NAME,
   }));
   await Promise.all(missingOwnPatrons.map(async deck => {
