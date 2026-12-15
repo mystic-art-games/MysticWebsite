@@ -8,3 +8,9 @@ Create local Git commits for completed changes. Do not push to a remote reposito
 Do not report file counts, lines added or removed, or other change statistics in user-facing updates.
 Do not mention which files, paths, or repositories were changed in progress updates or final replies unless the user asks for those details.
 
+
+## Ilustracje kart Helianthe
+
+Wszystkie ilustracje kart Helianthe, w tym portrety Patronów, Ogniwa, Wydarzenia, Tereny i grafiki pełnoformatowe, twórz i przerabiaj w stylu inspirowanym *Arcane*, w realiach solarpunkowego science fiction bliskiej przyszłości. W każdym poleceniu dla generatora uwzględnij wyraziste, stylizowane kształty, ręcznie malowane faktury na trójwymiarowych bryłach, graficzne cienie i filmowe światło. Unikaj fotorealizmu.
+
+Przed generowaniem przeczytaj sekcję „Ilustracje kart” w sąsiednim projekcie MysticDocs/helianthe/AGENTS.md, jeśli jest dostępny.
