@@ -50,20 +50,16 @@ export function translateMarkup(root) {
   }
 }
 
-export function initLanguage(picker) {
-  document.documentElement.lang = language;
-  translateMarkup(document.body);
-  const current = picker.querySelector('[data-language="' + language + '"]');
+export function createLanguagePicker(picker, onSelect) {
   const summary = picker.querySelector('summary');
-  summary.dataset.language = language;
-  summary.lang = language;
-  summary.replaceChildren(...Array.from(current.childNodes, node => node.cloneNode(true)));
-  current.setAttribute('aria-current', 'true');
+  const options = [...picker.querySelectorAll('button[data-language]')];
+
   picker.addEventListener('keydown', event => {
     if (event.key === 'Escape' && picker.open) {
+      event.preventDefault();
+      event.stopPropagation();
       picker.open = false;
       summary.focus();
-      event.stopPropagation();
     }
   });
   document.addEventListener('click', event => {
@@ -71,18 +67,40 @@ export function initLanguage(picker) {
   });
   picker.addEventListener('click', event => {
     const next = event.target.closest('button[data-language]')?.dataset.language;
-    if (!next) return;
+    if (!supportedLanguages.has(next)) return;
     picker.open = false;
     summary.focus();
-    if (!supportedLanguages.has(next) || next === language) return;
+    onSelect(next);
+  });
+
+  return next => {
+    const current = options.find(option => option.dataset.language === next);
+    picker.open = false;
+    summary.dataset.language = next;
+    summary.lang = next;
+    summary.replaceChildren(...Array.from(current.childNodes, node => node.cloneNode(true)));
+    for (const option of options) {
+      if (option === current) option.setAttribute('aria-current', 'true');
+      else option.removeAttribute('aria-current');
+    }
+  };
+}
+
+export function initLanguage(picker) {
+  document.documentElement.lang = language;
+  translateMarkup(document.body);
+  const showLanguage = createLanguagePicker(picker, next => {
+    if (next === language) return;
     const url = new URL(location.href);
     try {
       localStorage.setItem(preferenceKey, next);
       url.searchParams.delete('lang');
     } catch {
+      // When storage is disabled, the URL can still carry the preference.
       url.searchParams.set('lang', next);
     }
     if (url.href === location.href) location.reload();
     else location.replace(url.href);
   });
+  showLanguage(language);
 }

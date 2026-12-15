@@ -34,8 +34,8 @@ button:disabled { opacity: .55; cursor: not-allowed; }
 .language-select summary::-webkit-details-marker { display: none; }
 .language-select summary::after { content: ""; width: .32rem; height: .32rem; border: solid currentColor; border-width: 0 1px 1px 0; transform: translateY(-2px) rotate(45deg); }
 .language-options { position: absolute; z-index: 1; top: calc(100% + .25rem); inset-inline-end: 0; min-width: 100%; padding: .2rem; border: 1px solid #f2f8eb55; border-radius: 9px; background: #153f34; }
-.masthead .language-options button { width: 100%; padding: .45rem .5rem; border: 0; background: transparent; color: inherit; }
-.masthead .language-options button:is(:hover, [aria-current]) { background: #ffffff20; }
+.language-select .language-options button { width: 100%; padding: .45rem .5rem; border: 0; background: transparent; color: inherit; }
+.language-select .language-options button:is(:hover, [aria-current]) { background: #ffffff20; }
 .language-select :is(summary, button):focus-visible { outline: 2px solid #f2c96b; outline-offset: 2px; }
 .language-flag { width: 1.15rem; height: .75rem; flex: 0 0 auto; border-radius: 2px; }
 [data-language="pl"] .language-flag { background: linear-gradient(#fff 50%, #dc143c 50%); }
@@ -2542,6 +2542,5 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 #cards-view #card-list .card-list-item > :is(.card-list-title, .card-list-owner, .card-list-set) { white-space: nowrap; overflow-wrap: normal; }
 #cards-view #card-list .card-list-owner .author-display { flex-wrap: nowrap; }
 
-.card-editor-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-#card-editor-language { display: flex; gap: .25rem; }
-#card-editor-language button[aria-pressed="true"] { background: #34755a; color: #fff; }
+.card-editor-heading { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.card-editor-heading .language-select summary { background: var(--frame-gradient-dark); }

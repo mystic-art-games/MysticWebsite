@@ -547,7 +547,16 @@
   </main>
   <dialog id="card-field-modal" class="card-field-modal" aria-labelledby="card-field-title">
     <section class="card-field-dialog">
-      <div class="panel-head card-editor-heading"><h2 id="card-field-title">Edit Card</h2><div id="card-editor-language" role="group" aria-label="Language"><button type="button" lang="en" data-editor-language="en" aria-pressed="false">EN</button><button type="button" lang="pl" data-editor-language="pl" aria-pressed="false">PL</button></div></div>
+      <div class="panel-head card-editor-heading">
+        <h2 id="card-field-title">Edit Card</h2>
+        <details id="card-editor-language" class="language-select" aria-label="Language" translate="no">
+          <summary></summary>
+          <div class="language-options">
+            <button type="button" lang="en" data-language="en"><span class="language-flag" aria-hidden="true"></span>English</button>
+            <button type="button" lang="pl" data-language="pl"><span class="language-flag" aria-hidden="true"></span>Polski</button>
+          </div>
+        </details>
+      </div>
       <div class="card-field-content">
         <form id="card-form" novalidate>
           <div class="card-form-title-row">

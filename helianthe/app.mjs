@@ -1,4 +1,4 @@
-import { initLanguage, language, t } from './i18n.mjs?v=add-card-label-1';
+import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=add-card-label-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=polish-card-fields-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=editor-switch-1';
@@ -1848,15 +1848,12 @@ function showCardEditorLanguage(next) {
   for (const field of $('#card-form').querySelectorAll('[data-card-language]')) {
     field.hidden = field.dataset.cardLanguage !== next;
   }
-  for (const button of $('#card-editor-language').querySelectorAll('[data-editor-language]')) {
-    button.setAttribute('aria-pressed', String(button.dataset.editorLanguage === next));
-  }
+  showCardEditorLanguagePicker(next);
 }
 
-$('#card-editor-language').addEventListener('click', event => {
-  const button = event.target.closest('[data-editor-language]');
-  if (!button || savingCard) return;
-  showCardEditorLanguage(button.dataset.editorLanguage);
+const showCardEditorLanguagePicker = createLanguagePicker($('#card-editor-language'), next => {
+  if (savingCard || next === cardEditorLanguage) return;
+  showCardEditorLanguage(next);
   renderEditCardPreview();
 });
 
