@@ -329,7 +329,15 @@ function patronCardByName(name) {
 function patronByName(name) {
   const normalized = String(name || '').trim().toLowerCase();
   if (!normalized) return null;
-  return availablePatrons().find(patron => {
+  const patrons = availablePatrons();
+  const stored = patrons.find(patron => patron.name.toLowerCase() === normalized);
+  if (stored) return stored;
+  const current = patrons.find(patron => {
+    const card = patronCardByName(patron.name);
+    return card && [card.title, polishCardTitle(card)].some(title => title?.toLowerCase() === normalized);
+  });
+  if (current) return current;
+  return patrons.find(patron => {
     const fullName = patron.name.toLowerCase();
     const shortName = patron.name.split(',')[0].trim().toLowerCase();
     const displayName = patronDisplayName(patron.name).toLowerCase();
@@ -1880,12 +1888,22 @@ const showCardEditorLanguagePicker = createLanguagePicker($('#card-editor-langua
   renderEditCardPreview();
 });
 
-function polishTranslationPatch(fields) {
+function polishTranslationPatch(fields, card) {
   const patch = {};
   if (editedPolishFields.has('polish_name')) patch.polish_name = formatPolishCardTitle(fields.polish_name.value.trim());
+  else if (card && !card.polish_name?.trim() && polishCardTitle(card)) {
+    // Keep dictionary translations when the English lookup key changes.
+    patch.polish_name = polishCardTitle(card);
+  }
   if (editedPolishFields.has('polish_effect')) {
     patch.polish_effect = capitalizePolishGameTerms(fields.polish_effect.value.trim()) || null;
     patch.polish_effect_source = patch.polish_effect === null ? null : fields.effect.value.trim();
+  } else if (card && !card.polish_effect?.trim() && fields.effect.value === cardEffectLabel(card.effect)) {
+    const translated = polishCardEffect(card);
+    if (translated) {
+      patch.polish_effect = polishPlacedTiming(capitalizePolishGameTerms(translated));
+      patch.polish_effect_source = fields.effect.value.trim();
+    }
   }
   return patch;
 }
@@ -1911,7 +1929,7 @@ function renderEditCardPreview() {
     polish_name: state.card?.polish_name,
     polish_effect: state.card?.polish_effect,
     polish_effect_source: state.card?.polish_effect_source,
-    ...polishTranslationPatch(fields),
+    ...polishTranslationPatch(fields, state.card),
     author: state.cardAuthorEdited
       ? authorNames(selectedAuthorIds($('#card-author-options'))).join(', ')
       : cardAuthorText(state.card),
@@ -2830,6 +2848,7 @@ function publishSavedCard(card) {
   refreshDeckPatronOptions();
   refreshCardAuthorFilter();
   renderCardList();
+  if (card.patron || card.card_type === 'Patron') renderDeckList();
   renderDeckCards();
   if (state.profile?.favorite_card_id === card.id) renderProfileFavoriteCard(state.profile);
   play.refreshCollections();
@@ -2890,7 +2909,7 @@ function startRealtimeSync() {
       void refreshDecks();
     })
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'ideas' }, () => { if (!$('#ideas-view').hidden) void loadIdeas(); });
-  if (sharedPatronOverrides) channel.on('postgres_changes', { event: '*', schema: 'public', table: 'patron_card_overrides' }, refreshCards);
+  channel.on('postgres_changes', { event: '*', schema: 'public', table: 'patron_card_overrides' }, refreshCards);
   state.realtimeChannel = channel.subscribe();
 }
 
@@ -3600,7 +3619,7 @@ async function saveCardForm() {
     delete values['card-tag'];
     delete values.polish_name;
     delete values.polish_effect;
-    const translations = polishTranslationPatch(form.elements);
+    const translations = polishTranslationPatch(form.elements, editingCard);
     Object.assign(values, translations);
     values.card_type = form.elements.card_type.value;
     values.collector_number = editingCard.collector_number;
@@ -3628,21 +3647,18 @@ async function saveCardForm() {
         ...(artwork ? { artwork_id: artwork.id } : {}),
       });
       if (artwork) artworkUrlCache.set(artwork.id, URL.createObjectURL(file));
-    } else {
-      card = await api.saveCard(userId, editingCard.id, values);
-    }
-    persistedCard = card;
-    if (file && !editingCard.patron) {
+    } else if (file) {
       const artwork = await api.uploadArtwork(file);
-      try { card = await api.saveCard(userId, card.id, { ...values, artwork_id: artwork.id }); }
+      try { card = await api.saveCard(userId, editingCard.id, { ...values, artwork_id: artwork.id }); }
       catch (cause) {
         await api.deleteArtwork(artwork.id).catch(error => console.error('New artwork cleanup failed', error));
         throw cause;
       }
-      persistedCard = card;
       artworkUrlCache.set(artwork.id, URL.createObjectURL(file));
-
+    } else {
+      card = await api.saveCard(userId, editingCard.id, values);
     }
+    persistedCard = card;
     if ([editingCard.title, localizedCardTitle(editingCard)].includes($('#card-search').value)) {
       $('#card-search').value = localizedCardTitle(card);
     }
