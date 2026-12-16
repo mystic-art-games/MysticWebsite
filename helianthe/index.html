@@ -423,7 +423,15 @@
   <section id="rules-view" class="about-workspace guide-workspace" role="tabpanel" aria-labelledby="about-rules-tab" hidden>
     <section class="panel about-panel guide-panel">
       <div class="reference-layout">
-        <header class="guide-intro"><h1>Rules</h1></header>
+        <header class="guide-intro rules-heading">
+          <h1>Rules</h1>
+          <label><span>Set</span>
+            <select id="rules-set" aria-controls="rules-details" autocomplete="off">
+              <option value="core">Aurelia Reborn</option>
+              <option value="deckbuilding-box">Atlantis</option>
+            </select>
+          </label>
+        </header>
         <div class="reference-grid">
           <div class="reference-column">
             <h2 class="list-table-head" id="rules-topic-label">Topic</h2>
@@ -435,7 +443,11 @@
               <div id="rules-details" class="about-content" aria-live="polite" tabindex="0">
                 <section id="rules-start" class="guide-section">
                   <h2>Setup and decks</h2>
-                  <p>Each player chooses a Patron and prepares a deck of at least 30 Entity and Event cards in any proportion, with no more than two copies of any card name. Each player also needs a separate supply with all four types of Terrain. Your Patron's faction places no restrictions on either your deck or your Terrain supply.</p>
+                  <div data-rules-set="core">
+                    <p>Aurelia Reborn includes four ready-to-play decks, one per faction. Each deck contains exactly 30 Entity and Event cards. Choose a faction, take its deck and choose one of its Patrons. Play the deck as supplied, without adding, removing or swapping cards.</p>
+                    <p>Each player also needs a separate supply with all four types of Terrain.</p>
+                  </div>
+                  <p data-rules-set="deckbuilding-box" hidden>Each player chooses a Patron and prepares a deck of at least 30 Entity and Event cards in any proportion, with no more than two copies of any card name. Each player also needs a separate supply with all four types of Terrain. Your Patron's faction places no restrictions on either your deck or your Terrain supply.</p>
                   <ol>
                     <li>Leave room for five columns and four rows of 63 × 88 mm Terrain cards directly on the table. Set out two dice, the First Player marker, Crisis and Protection markers, Create a Route tokens, Lumens, and Fertilize tokens. Bring any extra markers called for by your cards or scenario. Start with an empty layout.</li>
                     <li>Place your Patron in your own area. Shuffle your Entity and Event deck into your Horizon, then draw five cards.</li>

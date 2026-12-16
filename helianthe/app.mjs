@@ -4087,7 +4087,20 @@ function initRules() {
   const details = $('#rules-details');
   const sections = [...details.querySelectorAll(':scope > .guide-section')];
   const headings = sections.map(section => section.querySelector('h2'));
-  initReferenceList($('#rules-view .item-list'), details, headings, index => {
+  const list = $('#rules-view .item-list');
+  const picker = $('#rules-set');
+  function showSet() {
+    for (const block of details.querySelectorAll('[data-rules-set]')) {
+      block.hidden = block.dataset.rulesSet !== picker.value;
+    }
+  }
+  showSet();
+  picker.addEventListener('change', () => {
+    showSet();
+    list.firstElementChild.click();
+    list.scrollTop = 0;
+  });
+  initReferenceList(list, details, headings, index => {
     sections.forEach((section, i) => { section.hidden = i !== index; });
   });
 }

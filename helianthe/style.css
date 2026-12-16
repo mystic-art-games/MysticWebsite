@@ -2548,6 +2548,12 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 .card-editor-heading .language-select summary { background: var(--frame-gradient-dark); }
 
 /* Rules and glossary */
+.rules-heading, .rules-heading label { display: flex; align-items: center; gap: .6rem; }
+.rules-heading { justify-content: space-between; flex-wrap: wrap; }
+.rules-heading h1 { margin: 0; }
+.rules-heading label { font-size: .85rem; font-weight: 800; }
+.rules-heading select { width: auto; font-family: inherit; }
+
 .reference-layout { position: absolute; inset: 1rem; display: grid; grid-template-rows: auto minmax(0, 1fr); }
 :is(#rules-view, #glossary-view) .reference-grid { display: grid; grid-template-columns: minmax(14rem, 34%) minmax(0, 1fr); gap: 2rem; border: 0; padding: 0; min-height: 0; }
 .reference-column { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }

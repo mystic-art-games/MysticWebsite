@@ -557,6 +557,8 @@ export const polish = {
   "Selected tags": "Wybrane tagi",
   "Send recovery link": "Wyślij link do odzyskiwania konta",
   "Set": "Zestaw",
+  "Aurelia Reborn includes four ready-to-play decks, one per faction. Each deck contains exactly 30 Entity and Event cards. Choose a faction, take its deck and choose one of its Patrons. Play the deck as supplied, without adding, removing or swapping cards.": "Zestaw „Wizje Aurelii” zawiera cztery gotowe talie, po jednej dla każdej frakcji. Każda talia liczy dokładnie 30 kart Ogniwa i wydarzeń. Wybierz frakcję, weź jej talię i wybierz jednego z jej Patronów. Graj gotową talią bez dodawania, usuwania ani wymieniania kart.",
+  "Each player also needs a separate supply with all four types of Terrain.": "Każdy gracz potrzebuje też osobnego zapasu kart wszystkich czterech typów terenu.",
   "Setup and decks": "Przygotowanie i talie",
   "Shape": "Kształtowanie",
   "Shape with an Entity": "Kształtowanie terenu kartą Ogniwa",
