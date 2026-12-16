@@ -2581,3 +2581,10 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
   .reference-layout .guide-intro { margin-bottom: .4rem; }
   :is(#rules-view, #glossary-view) .reference-grid { grid-template-columns: 1fr; grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); gap: .65rem; }
 }
+
+#glossary-view .guide-intro { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; }
+.glossary-controls { display:flex; gap:.45rem; max-width:100%; min-width:0; }
+.glossary-controls :is(input, select) { font:inherit; min-width:0; width: auto; flex:1 1 10rem; padding:.45rem .65rem; }
+@media (max-width: 650px) {
+  .glossary-controls { width:100%; font-size:.85rem; }
+}

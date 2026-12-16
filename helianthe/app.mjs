@@ -1,4 +1,4 @@
-import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=add-card-label-1';
+import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=glossary-2';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=polish-card-fields-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=editor-switch-1';
@@ -4076,20 +4076,7 @@ function alignDeckSummaryWithPreviews() {
 for (const trigger of document.querySelectorAll('.card-field-pickers > [popovertarget]')) {
   initializePickerMenu(trigger, trigger.popoverTargetElement, trigger.parentElement);
 }
-function initGlossary() {
-  const list = $('#rules-glossary .item-list');
-  const definition = $('#glossary-definition');
-  const entries = [...definition.querySelectorAll('dt')]
-    .sort((a, b) => a.textContent.localeCompare(b.textContent, language));
-  const title = document.createElement('h3');
-  const description = document.createElement('p');
-  definition.replaceChildren(title, description);
-  initReferenceList(list, definition, entries, index => {
-    title.textContent = entries[index].textContent;
-    const content = entries[index].nextElementSibling.cloneNode(true);
-    description.replaceChildren(...content.childNodes);
-  });
-}
+import { setupGlossary } from './glossary.mjs';
 
 function initRules() {
   const details = $('#rules-details');
@@ -4145,7 +4132,7 @@ function initReferenceList(list, panel, entries, showEntry) {
 }
 
 initRules();
-initGlossary();
+setupGlossary(language, initReferenceList);
 initArtDecoScrollbars();
 alignDeckSummaryWithPreviews();
 new ResizeObserver(fitDeckTitle).observe($('.deck-detail-name-row'));
