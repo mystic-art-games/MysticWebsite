@@ -110,7 +110,6 @@ export const polish = {
   "Card editor": "Edytor kart",
   "Card effect text…": "Tekst efektu karty…",
   "Card identity": "Charakter kart",
-  "Card keywords, markers and connections in the shared world.": "Słowa kluczowe kart, znaczniki i połączenia we wspólnym świecie.",
   "Card name": "Nazwa karty",
   "Card preview": "Podgląd karty",
   "Card preview and export": "Podgląd i eksport karty",
