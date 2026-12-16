@@ -1272,7 +1272,7 @@ function matchesCardFilters(card, filters) {
 }
 
 function cardTestingStatusLabel(status) {
-  return status === 'ready' ? (document.documentElement.lang === 'pl' ? t('Ready (card status)') : 'Ready') : t('New');
+  return status === 'ready' ? t('Balanced') : t('New');
 }
 
 function selectCardFromList(card) {
