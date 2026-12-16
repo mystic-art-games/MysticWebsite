@@ -2206,7 +2206,7 @@ body.dark-mode #card-field-modal .card-field-dialog {
 :is(#about-view, #rules-view) .info-actions button { padding: .42rem .65rem; border: 1px solid #8daf94; border-radius: 999px; background: rgba(216, 236, 216, .94); font-size: .85rem; font-weight: 700; }
 .guide-index button:hover:not(:disabled),
 :is(#about-view, #rules-view) .info-actions button:hover:not(:disabled) { background: #c3e2c6; }
-#rules-glossary { border-top: 0; padding-top: 0; }
+
 .guide-section { padding: 1.15rem .15rem 1.3rem; border-top: 1px solid rgba(78, 112, 90, .28); scroll-margin-top: 1rem; }
 .guide-section h2,
 .faction-card h2 { margin: 0 0 .55rem; color: #265847; font: 700 1.65rem Nunito, Arial, sans-serif; }
@@ -2298,6 +2298,7 @@ button:is(#cancel-deck-edit, #play-cancel-name) {
 
 #profiles-view #profile-list .profile-list-entry.selected,
 #profiles-view #profile-list .profile-list-entry.selected:hover:not(:disabled),
+#rules-glossary .item-list button.selected,
 #cards-view #card-list .card-list-item.selected,
 #cards-view #card-list .card-list-item.selected:hover:not(:disabled),
 #decks-view #deck-cards .deck-card-row.selected,
@@ -2545,3 +2546,22 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 
 .card-editor-heading { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .card-editor-heading .language-select summary { background: var(--frame-gradient-dark); }
+
+/* Glossary */
+.glossary-layout { position: absolute; inset: 1rem; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+#rules-glossary { display: grid; grid-template-columns: minmax(14rem, 34%) minmax(0, 1fr); gap: 2rem; border: 0; padding: 0; min-height: 0; }
+.glossary-column { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
+#rules-glossary .list-table-head { font-size: .8rem; margin: 0 .8rem .55rem; }
+#rules-glossary .item-list { margin: 0; gap: .15rem; padding: .2rem .6rem .8rem .15rem; }
+#rules-glossary button.card-list-item { display: block; flex: none; padding: .65rem .8rem; font-weight: 800; color: inherit; text-align: left; }
+#rules-glossary button.card-list-item:not(.selected) { background: transparent; border: 1px solid transparent; border-radius: 10px; box-shadow: none; }
+#rules-glossary button.card-list-item:not(.selected):hover { background: rgba(107, 161, 130, .16); }
+#rules-glossary button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+#glossary-definition { padding: .5rem .8rem; line-height: 1.6; }
+#glossary-definition h3 { margin: 0; font-size: 1.25rem; }
+#glossary-definition p { max-width: 65ch; }
+@media (max-width: 680px) {
+  .glossary-layout { inset: .75rem; }
+  .glossary-layout .guide-intro { margin-bottom: .4rem; }
+  #rules-glossary { grid-template-columns: 1fr; grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); gap: .65rem; }
+}

@@ -4072,6 +4072,45 @@ function alignDeckSummaryWithPreviews() {
 for (const trigger of document.querySelectorAll('.card-field-pickers > [popovertarget]')) {
   initializePickerMenu(trigger, trigger.popoverTargetElement, trigger.parentElement);
 }
+function initGlossary() {
+  const list = $('#rules-glossary .item-list');
+  const definition = $('#glossary-definition');
+  const entries = [...definition.querySelectorAll('dt')];
+  const title = document.createElement('h3');
+  const description = document.createElement('p');
+  definition.replaceChildren(title, description);
+  function select(index) {
+    const row = list.children[index];
+    for (const button of list.children) {
+      button.classList.toggle('selected', button === row);
+      button.setAttribute('aria-pressed', String(button === row));
+      button.tabIndex = button === row ? 0 : -1;
+    }
+    title.textContent = row.textContent;
+    description.textContent = entries[index].nextElementSibling.textContent;
+    definition.scrollTop = 0;
+  }
+  entries.forEach((term, index) => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'card-list-item';
+    row.textContent = term.textContent;
+    row.setAttribute('aria-controls', definition.id);
+    row.addEventListener('click', () => select(index));
+    row.addEventListener('keydown', event => {
+      const last = entries.length - 1;
+      const next = { ArrowUp: Math.max(0, index - 1), ArrowDown: Math.min(last, index + 1), Home: 0, End: last }[event.key];
+      if (next === undefined) return;
+      event.preventDefault();
+      select(next);
+      list.children[next].focus();
+    });
+    list.append(row);
+  });
+  select(0);
+}
+
+initGlossary();
 initArtDecoScrollbars();
 alignDeckSummaryWithPreviews();
 new ResizeObserver(fitDeckTitle).observe($('.deck-detail-name-row'));

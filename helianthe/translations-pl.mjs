@@ -366,6 +366,8 @@ export const polish = {
   "Game Log": "Dziennik partii",
   "Game log entries": "Wpisy dziennika partii",
   "Give it a name and tell us what you imagine.": "Nadaj mu nazwę i opisz, na czym polega.",
+  "Term": "Pojęcie",
+  "Definition": "Definicja",
   "Glossary": "Słownik",
   "Go to latest entry": "Przejdź do najnowszego wpisu",
   "Go to the latest log entry": "Przejdź do najnowszego wpisu w dzienniku",
