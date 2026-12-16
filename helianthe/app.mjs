@@ -5,7 +5,7 @@ import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawC
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=polish-card-fields-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=locales-1';
-import { localizedCardEffect, localizedCardTitle, matchesCardTitle, polishCardTitle, polishCardEffect, polishRouteEffect, polishPlacedTiming, setCardTranslationSources } from './card-localization.mjs?v=polish-card-fields-1';
+import { localizedCardEffect, localizedCardTitle, matchesCardTitle, polishCardTitle, polishCardEffect, polishRouteEffect, polishPlacedTiming, polishCardTypes, setCardTranslationSources } from './card-localization.mjs?v=polish-card-fields-1';
 import { terrainLabel, cardEffectLabel } from './terrain-labels.mjs';
 import { createPlayView } from './play.mjs?v=polish-card-fields-1';
 
@@ -1863,7 +1863,7 @@ function polishTranslationPatch(fields) {
   const patch = {};
   if (editedPolishFields.has('polish_name')) patch.polish_name = fields.polish_name.value.trim();
   if (editedPolishFields.has('polish_effect')) {
-    patch.polish_effect = fields.polish_effect.value.trim() || null;
+    patch.polish_effect = polishCardTypes(fields.polish_effect.value.trim()) || null;
     patch.polish_effect_source = patch.polish_effect === null ? null : fields.effect.value.trim();
   }
   return patch;
@@ -1969,7 +1969,7 @@ function openCardEditor(card = state.card) {
   form.elements.title.value = card.title;
   editedPolishFields.clear();
   form.elements.polish_name.value = polishCardTitle(card);
-  form.elements.polish_effect.value = polishPlacedTiming(polishRouteEffect(card.polish_effect, card.effect) || polishCardEffect(card));
+  form.elements.polish_effect.value = polishPlacedTiming(polishCardTypes(polishRouteEffect(card.polish_effect, card.effect) || polishCardEffect(card)));
   form.elements.card_type.value = card.card_type;
   form.elements.card_type.disabled = Boolean(card.patron);
   form.elements.terrain.value = card.terrain || '';

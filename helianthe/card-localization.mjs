@@ -86,7 +86,7 @@ export function polishCardEffect(card) {
   const original = cardEffectLabel(card?.effect);
   const manual = storedTranslationField(card, 'polish_effect')?.trim();
   const manualSource = storedTranslationField(card, 'polish_effect_source');
-  if (manual && typeof manualSource === 'string' && normalizeEffect(manualSource) === normalizeEffect(original)) return polishRouteEffect(manual, card.effect).replace(/\bwęzłów Świata\b/gu, 'stref Regionu').replace(/\bteren(y|ów|ie|u|em|ach|ami)? (Vestige|Flow|Verdant|Radiance)\b/g, (_, ending = '', terrain) => 'teren' + ending + ' ' + ({ Vestige: 'Dziedzictwa', Flow: 'Przepływu', Verdant: 'Zieleni', Radiance: 'Blasku' })[terrain]);
+  if (manual && typeof manualSource === 'string' && normalizeEffect(manualSource) === normalizeEffect(original)) return polishCardTypes(polishRouteEffect(manual, card.effect).replace(/\bwęzłów Świata\b/gu, 'stref Regionu').replace(/\b[Tt]eren(y|ów|ie|u|em|ach|ami)? (Vestige|Flow|Verdant|Radiance)\b/g, (_, ending = '', terrain) => 'teren' + ending + ' ' + ({ Vestige: 'Dziedzictwa', Flow: 'Przepływu', Verdant: 'Zieleni', Radiance: 'Blasku' })[terrain]));
   if (!original.trim()) return '';
   if (card.card_type === 'Patron') {
     const translated = original.split(/(\r?\n\s*\r?\n)/).map(localizePatronParagraph).join('');
@@ -95,6 +95,12 @@ export function polishCardEffect(card) {
   const translation = polishByTitle.get(card.title);
   // A changed source effect must keep its current wording until it is translated.
   return translation?.effect === normalizeEffect(original) ? translation.translatedEffect || '' : '';
+}
+
+export function polishCardTypes(text) {
+  return text.replace(/^(?!\s*(?:Credo|Coredo):).+$/gm, line =>
+    line.replace(/(?<!\p{L})(?:teren(?:u|em|ie|y|ów|om|ami|ach)?|wydarze(?:ń|ni(?:e|a|u|em|om|ami|ach))|ogniw(?:o|a|u|em|ie|om|ami|ach)?|patron(?:a|em|ie|i|owie|ów|om|ami|ach)?)(?!\p{L})/gu,
+      word => word[0].toUpperCase() + word.slice(1)));
 }
 
 export function polishPlacedTiming(text) {
