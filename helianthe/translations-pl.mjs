@@ -627,7 +627,6 @@ export const polish = {
   "THE DESIGN BOARD": "TABLICA POMYSŁÓW",
   "the first": "pierwszy",
   "The first player starts their first turn in Act, skipping Dawn.": "Pierwszy gracz zaczyna swoją pierwszą turę od fazy Działania i pomija Świt.",
-  "Each game begins with an empty table. As you play, a map of the Region takes shape between you. Where you see a chance to restore a forest, your opponent may see the perfect place to connect two settlements.": "Każda partia zaczyna się od pustego stołu. Z każdą turą między graczami wyłania się mapa Regionu. Tam, gdzie ty widzisz szansę na odtworzenie lasu, przeciwnik może dostrzec idealne miejsce na połączenie dwóch osad.",
   "Brightworks advances technology and manages energy sustainably. They design new devices and build local power sources to keep water intakes, workshops, and cold storage facilities running even when electricity is limited.": "Świetliści rozwijają technologię i zarządzają energią w zrównoważony sposób. Projektują nowe urządzenia i budują lokalne źródła zasilania, żeby ujęcia wody, warsztaty i chłodnie działały także przy ograniczonej dostępności prądu.",
   "The photo is cropped to a square and uploaded after your first confirmed sign-in in this browser.": "Po pierwszym potwierdzonym logowaniu w tej przeglądarce zdjęcie zostanie przycięte do kwadratu i przesłane.",
   "The request failed.": "Operacja nie powiodła się.",
