@@ -3630,7 +3630,9 @@ async function saveCardForm() {
     status(cause.message, true);
     modalStatus.textContent = persistedCard
       ? t('Some changes were saved. Review the card before trying again.')
-      : t('Card could not be saved. Try again.');
+      : /permission denied for table (cards|patron_card_overrides)\b/i.test(cause.message)
+        ? t('The database denied permission to save this card. Contact an administrator.')
+        : t('Card could not be saved. Try again.');
     modalStatus.hidden = false;
   } finally {
     savingCard = false;

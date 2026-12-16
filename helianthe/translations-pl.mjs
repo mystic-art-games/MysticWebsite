@@ -103,6 +103,7 @@ export const polish = {
   "Cannot create a Route. {}": "Nie można wytyczyć Szlaku. {}",
   "Cannot pay. Remove this Entity or remove its Protection.": "Nie można zapłacić. Usuń tę kartę Ogniwa lub usuń jej ochronę.",
   "Card": "Karta",
+  "The database denied permission to save this card. Contact an administrator.": "Baza danych odmówiła uprawnień do zapisu tej karty. Skontaktuj się z administratorem.",
   "Card could not be saved. Try again.": "Nie udało się zapisać karty. Spróbuj ponownie.",
   "Card created. Select it to edit.": "Utworzono kartę. Wybierz ją, aby ją edytować.",
   "Card deleted.": "Usunięto kartę.",
