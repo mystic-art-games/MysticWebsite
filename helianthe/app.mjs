@@ -4076,7 +4076,8 @@ for (const trigger of document.querySelectorAll('.card-field-pickers > [popovert
 function initGlossary() {
   const list = $('#rules-glossary .item-list');
   const definition = $('#glossary-definition');
-  const entries = [...definition.querySelectorAll('dt')];
+  const entries = [...definition.querySelectorAll('dt')]
+    .sort((a, b) => a.textContent.localeCompare(b.textContent, language));
   const title = document.createElement('h3');
   const description = document.createElement('p');
   definition.replaceChildren(title, description);
