@@ -2298,7 +2298,7 @@ button:is(#cancel-deck-edit, #play-cancel-name) {
 
 #profiles-view #profile-list .profile-list-entry.selected,
 #profiles-view #profile-list .profile-list-entry.selected:hover:not(:disabled),
-#rules-glossary .item-list button.selected,
+:is(#rules-view, #glossary-view) .reference-grid .item-list button.selected,
 #cards-view #card-list .card-list-item.selected,
 #cards-view #card-list .card-list-item.selected:hover:not(:disabled),
 #decks-view #deck-cards .deck-card-row.selected,
@@ -2547,21 +2547,27 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 .card-editor-heading { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
 .card-editor-heading .language-select summary { background: var(--frame-gradient-dark); }
 
-/* Glossary */
-.glossary-layout { position: absolute; inset: 1rem; display: grid; grid-template-rows: auto minmax(0, 1fr); }
-#rules-glossary { display: grid; grid-template-columns: minmax(14rem, 34%) minmax(0, 1fr); gap: 2rem; border: 0; padding: 0; min-height: 0; }
-.glossary-column { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
-#rules-glossary .list-table-head { font-size: .8rem; margin: 0 .8rem .55rem; }
-#rules-glossary .item-list { margin: 0; gap: .15rem; padding: .2rem .6rem .8rem .15rem; }
-#rules-glossary button.card-list-item { display: block; flex: none; padding: .65rem .8rem; font-weight: 800; color: inherit; text-align: left; }
-#rules-glossary button.card-list-item:not(.selected) { background: transparent; border: 1px solid transparent; border-radius: 10px; box-shadow: none; }
-#rules-glossary button.card-list-item:not(.selected):hover { background: rgba(107, 161, 130, .16); }
-#rules-glossary button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
-#glossary-definition { padding: .5rem .8rem; line-height: 1.6; }
+/* Rules and glossary */
+.reference-layout { position: absolute; inset: 1rem; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+:is(#rules-view, #glossary-view) .reference-grid { display: grid; grid-template-columns: minmax(14rem, 34%) minmax(0, 1fr); gap: 2rem; border: 0; padding: 0; min-height: 0; }
+.reference-column { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; min-width: 0; }
+:is(#rules-view, #glossary-view) .reference-grid .list-table-head { font-size: .8rem; margin: 0 .8rem .55rem; }
+:is(#rules-view, #glossary-view) .reference-grid .item-list { margin: 0; gap: .15rem; padding: .2rem .6rem .8rem .15rem; }
+:is(#rules-view, #glossary-view) .reference-grid button.card-list-item { display: block; flex: none; padding: .65rem .8rem; font-weight: 800; color: inherit; text-align: left; }
+:is(#rules-view, #glossary-view) .reference-grid button.card-list-item:not(.selected) { background: transparent; border: 1px solid transparent; border-radius: 10px; box-shadow: none; }
+:is(#rules-view, #glossary-view) .reference-grid button.card-list-item:not(.selected):hover { background: rgba(107, 161, 130, .16); }
+:is(#rules-view, #glossary-view) .reference-grid button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+#rules-details .guide-section { border: 0; padding: 0; }
+#rules-details .guide-section h2 { font-size: 1.25rem; }
+#rules-details { container-type: inline-size; }
+@container (max-width: 38rem) {
+  #rules-details .guide-pair { grid-template-columns: 1fr; }
+}
+#rules-details, #glossary-definition { padding: .5rem .8rem; line-height: 1.6; }
 #glossary-definition h3 { margin: 0; font-size: 1.25rem; }
 #glossary-definition p { max-width: 65ch; }
 @media (max-width: 680px) {
-  .glossary-layout { inset: .75rem; }
-  .glossary-layout .guide-intro { margin-bottom: .4rem; }
-  #rules-glossary { grid-template-columns: 1fr; grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); gap: .65rem; }
+  .reference-layout { inset: .75rem; }
+  .reference-layout .guide-intro { margin-bottom: .4rem; }
+  :is(#rules-view, #glossary-view) .reference-grid { grid-template-columns: 1fr; grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); gap: .65rem; }
 }

@@ -4079,6 +4079,22 @@ function initGlossary() {
   const title = document.createElement('h3');
   const description = document.createElement('p');
   definition.replaceChildren(title, description);
+  initReferenceList(list, definition, entries, index => {
+    title.textContent = entries[index].textContent;
+    description.textContent = entries[index].nextElementSibling.textContent;
+  });
+}
+
+function initRules() {
+  const details = $('#rules-details');
+  const sections = [...details.querySelectorAll(':scope > .guide-section')];
+  const headings = sections.map(section => section.querySelector('h2'));
+  initReferenceList($('#rules-view .item-list'), details, headings, index => {
+    sections.forEach((section, i) => { section.hidden = i !== index; });
+  });
+}
+
+function initReferenceList(list, panel, entries, showEntry) {
   function select(index) {
     const row = list.children[index];
     for (const button of list.children) {
@@ -4086,16 +4102,15 @@ function initGlossary() {
       button.setAttribute('aria-pressed', String(button === row));
       button.tabIndex = button === row ? 0 : -1;
     }
-    title.textContent = row.textContent;
-    description.textContent = entries[index].nextElementSibling.textContent;
-    definition.scrollTop = 0;
+    showEntry(index);
+    panel.scrollTop = 0;
   }
   entries.forEach((term, index) => {
     const row = document.createElement('button');
     row.type = 'button';
     row.className = 'card-list-item';
     row.textContent = term.textContent;
-    row.setAttribute('aria-controls', definition.id);
+    row.setAttribute('aria-controls', panel.id);
     row.addEventListener('click', () => select(index));
     row.addEventListener('keydown', event => {
       const last = entries.length - 1;
@@ -4110,6 +4125,7 @@ function initGlossary() {
   select(0);
 }
 
+initRules();
 initGlossary();
 initArtDecoScrollbars();
 alignDeckSummaryWithPreviews();

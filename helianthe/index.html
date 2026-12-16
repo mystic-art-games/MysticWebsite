@@ -422,92 +422,94 @@
   </section>
   <section id="rules-view" class="about-workspace guide-workspace" role="tabpanel" aria-labelledby="about-rules-tab" hidden>
     <section class="panel about-panel guide-panel">
-      <div class="art-scroll-wrap about-scroll-wrap">
-        <div class="about-content">
-          <header class="guide-intro"><h1>Rules</h1></header>
-          <nav class="guide-index" aria-label="Rules contents">
-            <button type="button" data-scroll-target="rules-start">Setup and decks</button>
-            <button type="button" data-scroll-target="rules-turn">Turns</button>
-            <button type="button" data-scroll-target="rules-board">Terrain and cards</button>
-            <button type="button" data-scroll-target="rules-playing">Playing cards</button>
-            <button type="button" data-scroll-target="rules-victory">Victory</button>
-          </nav>
-          <section id="rules-start" class="guide-section">
-            <h2>Setup and decks</h2>
-            <p>Each player chooses a Patron and prepares a deck of at least 30 Entity and Event cards in any proportion, with no more than two copies of any card name. Each player also needs a separate supply with all four types of Terrain. Your Patron's faction places no restrictions on either your deck or your Terrain supply.</p>
-            <ol>
-              <li>Leave room for five columns and four rows of 63 × 88 mm Terrain cards directly on the table. Set out two dice, the First Player marker, Crisis and Protection markers, Create a Route tokens, Lumens, and Fertilize tokens. Bring any extra markers called for by your cards or scenario. Start with an empty layout.</li>
-              <li>Place your Patron in your own area. Shuffle your Entity and Event deck into your Horizon, then draw five cards.</li>
-              <li>Both players roll two dice and reroll ties. After looking at their opening hand, the player who rolled higher chooses who begins. Give that player the First Player marker.</li>
-              <li>Starting with the first player, each player may take one mulligan. Put any number of cards from your hand on the bottom of your Horizon and draw the same number without shuffling.</li>
-              <li>The first player starts their first turn in Act, skipping Dawn.</li>
-            </ol>
-            <p>For a first matchup, try Myrr's Vestige Entities against Solen's Radiance and Lumens. Their abilities are printed on their Patron cards.</p>
-            <p class="info-actions"><button type="button" data-open-tab="cards">Browse cards and Patrons</button><button type="button" data-open-tab="decks">Browse decks</button></p>
-          </section>
-          <section id="rules-turn" class="guide-section">
-            <h2>Three phases of a turn</h2>
-            <ol>
-              <li><strong>Dawn.</strong> Resolve effects that trigger at the beginning of your turn, including Fertilize, and reset once-per-turn Patron abilities. Resolve reactions and check both Patron visions after each effect. Treat the resolution of all Fertilize tokens at Dawn as one effect. At the end of Dawn, draw one card from your Horizon.</li>
-              <li><strong>Act.</strong> Evoke any number of Events from your hand. Resolve and Archive each one before playing another card. You may take up to one Entity Play action, before or after your Events. If you have played no Events and taken no Entity Play action this turn, you may draw one additional card instead and immediately proceed to Dusk. Resolve reactions and check both visions after each Event or action.</li>
-              <li><strong>Dusk.</strong> Resolve effects that trigger at the end of your turn, then end effects that last until the end of the turn. As the final step, if you have more than seven cards in hand, choose and discard cards to your Archive until seven remain. Then pass play to your opponent.</li>
-            </ol>
-            <p>Patron abilities react to the triggers printed on their cards without taking an action.</p>
-          </section>
-          <section id="rules-board" class="guide-section">
-            <h2>Terrain and cards</h2>
-            <p>The <strong>Region</strong> is the shared 5 × 4 play area. Each of its 20 positions is a <strong>Zone</strong>. A Zone with Terrain can hold one Entity, one Crisis or Protection marker, and Lumens if its Terrain is Radiance. A Zone without Terrain is a <strong>blank Zone</strong> and cannot hold an Entity.</p>
-            <div class="guide-pair">
-              <div>
-                <h3>Terrain types</h3>
-                <ul>
-                  <li><strong>Vestige:</strong> traces of earlier settlements, surviving infrastructure, and places that preserve knowledge.</li>
-                  <li><strong>Flow:</strong> water, movement, and retention.</li>
-                  <li><strong>Verdant:</strong> forests, crops, wetlands, and other habitats restored by plants and fungi.</li>
-                  <li><strong>Radiance:</strong> technology, energy, and production.</li>
-                </ul>
-              </div>
-              <div>
-                <h3>Card types</h3>
-                <p><strong>Terrain</strong> builds the layout directly from your separate supply. These cards stay outside the Horizon, hand, and Archive. <strong><img src="./assets/Type_Entity_Nomads.svg" width="18" height="18" alt=""> Entities</strong> remain on Terrain and provide their local effects while in play. <strong><img src="./assets/Type_Event_Nomads.svg" width="18" height="18" alt=""> Events</strong> resolve once and go to their owner's Archive. A card's visual affiliation and catalog tags describe its design and have no effect on how it is played.</p>
+      <div class="reference-layout">
+        <header class="guide-intro"><h1>Rules</h1></header>
+        <div class="reference-grid">
+          <div class="reference-column">
+            <h2 class="list-table-head" id="rules-topic-label">Topic</h2>
+            <div class="art-scroll-wrap"><div class="item-list" aria-labelledby="rules-topic-label" role="group"></div></div>
+          </div>
+          <div class="reference-column">
+            <h2 class="list-table-head">Details</h2>
+            <div class="art-scroll-wrap">
+              <div id="rules-details" class="about-content" aria-live="polite" tabindex="0">
+                <section id="rules-start" class="guide-section">
+                  <h2>Setup and decks</h2>
+                  <p>Each player chooses a Patron and prepares a deck of at least 30 Entity and Event cards in any proportion, with no more than two copies of any card name. Each player also needs a separate supply with all four types of Terrain. Your Patron's faction places no restrictions on either your deck or your Terrain supply.</p>
+                  <ol>
+                    <li>Leave room for five columns and four rows of 63 × 88 mm Terrain cards directly on the table. Set out two dice, the First Player marker, Crisis and Protection markers, Create a Route tokens, Lumens, and Fertilize tokens. Bring any extra markers called for by your cards or scenario. Start with an empty layout.</li>
+                    <li>Place your Patron in your own area. Shuffle your Entity and Event deck into your Horizon, then draw five cards.</li>
+                    <li>Both players roll two dice and reroll ties. After looking at their opening hand, the player who rolled higher chooses who begins. Give that player the First Player marker.</li>
+                    <li>Starting with the first player, each player may take one mulligan. Put any number of cards from your hand on the bottom of your Horizon and draw the same number without shuffling.</li>
+                    <li>The first player starts their first turn in Act, skipping Dawn.</li>
+                  </ol>
+                  <p>For a first matchup, try Myrr's Vestige Entities against Solen's Radiance and Lumens. Their abilities are printed on their Patron cards.</p>
+                  <p class="info-actions"><button type="button" data-open-tab="cards">Browse cards and Patrons</button><button type="button" data-open-tab="decks">Browse decks</button></p>
+                </section>
+                <section id="rules-turn" class="guide-section">
+                  <h2>Three phases of a turn</h2>
+                  <ol>
+                    <li><strong>Dawn.</strong> Resolve effects that trigger at the beginning of your turn, including Fertilize, and reset once-per-turn Patron abilities. Resolve reactions and check both Patron visions after each effect. Treat the resolution of all Fertilize tokens at Dawn as one effect. At the end of Dawn, draw one card from your Horizon.</li>
+                    <li><strong>Act.</strong> Evoke any number of Events from your hand. Resolve and Archive each one before playing another card. You may take up to one Entity Play action, before or after your Events. If you have played no Events and taken no Entity Play action this turn, you may draw one additional card instead and immediately proceed to Dusk. Resolve reactions and check both visions after each Event or action.</li>
+                    <li><strong>Dusk.</strong> Resolve effects that trigger at the end of your turn, then end effects that last until the end of the turn. As the final step, if you have more than seven cards in hand, choose and discard cards to your Archive until seven remain. Then pass play to your opponent.</li>
+                  </ol>
+                  <p>Patron abilities react to the triggers printed on their cards without taking an action.</p>
+                </section>
+                <section id="rules-board" class="guide-section">
+                  <h2>Terrain and cards</h2>
+                  <p>The <strong>Region</strong> is the shared 5 × 4 play area. Each of its 20 positions is a <strong>Zone</strong>. A Zone with Terrain can hold one Entity, one Crisis or Protection marker, and Lumens if its Terrain is Radiance. A Zone without Terrain is a <strong>blank Zone</strong> and cannot hold an Entity.</p>
+                  <div class="guide-pair">
+                    <div>
+                      <h3>Terrain types</h3>
+                      <ul>
+                        <li><strong>Vestige:</strong> traces of earlier settlements, surviving infrastructure, and places that preserve knowledge.</li>
+                        <li><strong>Flow:</strong> water, movement, and retention.</li>
+                        <li><strong>Verdant:</strong> forests, crops, wetlands, and other habitats restored by plants and fungi.</li>
+                        <li><strong>Radiance:</strong> technology, energy, and production.</li>
+                      </ul>
+                    </div>
+                    <div>
+                      <h3>Card types</h3>
+                      <p><strong>Terrain</strong> builds the layout directly from your separate supply. These cards stay outside the Horizon, hand, and Archive. <strong><img src="./assets/Type_Entity_Nomads.svg" width="18" height="18" alt=""> Entities</strong> remain on Terrain and provide their local effects while in play. <strong><img src="./assets/Type_Event_Nomads.svg" width="18" height="18" alt=""> Events</strong> resolve once and go to their owner's Archive. A card's visual affiliation and catalog tags describe its design and have no effect on how it is played.</p>
+                    </div>
+                  </div>
+                  <h3>Create Terrain</h3>
+                  <p>Place the first Terrain card in any of the 20 positions. If no Terrain remains later in the game, you can start anywhere again. When an Event creates Terrain on a populated table, choose a blank Zone inside the layout that shares an edge with existing Terrain. Take the indicated card from your own supply, place it there, then finish the Event. Shape uses Create Terrain and can target any blank Zone inside the layout where Terrain creation is allowed. Terrain created by Shape triggers effects that react to Terrain creation. Fertilize has its own rules in the Glossary.</p>
+                </section>
+                <section id="rules-playing" class="guide-section">
+                  <h2>Playing cards</h2>
+                  <div class="guide-pair">
+                    <div>
+                      <h3>Evoke and Place an Entity</h3>
+                      <p>Evoke an Entity from hand and resolve its <strong>When Evoked</strong> effect, if present. Place it on matching Terrain without an Entity, then resolve <strong>When Placed</strong>. An Entity effect with no stated timing resolves after Place. Card text can allow placement on a different Terrain type or create and occupy Terrain in the same action.</p>
+                    </div>
+                    <div>
+                      <h3>Shape with an Entity</h3>
+                      <p>To Shape with an Entity, reveal it from your hand and announce its Terrain type. Choose a blank Zone inside the layout where Terrain creation is allowed. Put the Entity face up in its owner's Archive, then use Create Terrain to place matching Terrain there from your supply. Resolve that Entity's <strong>When Shaped</strong> effect, if present.</p>
+                    </div>
+                  </div>
+                  <p>Both options use your single Entity Play action. An Entity used to Shape never enters the Region.</p>
+                  <h3>Evoke an Event</h3>
+                  <p>When you Evoke <strong data-card-title>Dematerialize</strong>, resolve the chosen Entity’s <strong>When Placed</strong> effect as if you had placed it. You make its choices, and “you” in that effect refers to you. The Entity stays where it is until you Dissolve it.</p>
+                  <p>Choose any objects the Event requires during resolution. Do as much as possible and put the Event in its owner's Archive. <strong data-card-title>Beacon Grid</strong> requires a Radiance Terrain target before it can be Evoked. Events do not use your Entity Play action.</p>
+                  <p class="info-actions"><button type="button" data-open-tab="glossary">Look up keywords and markers</button></p>
+                </section>
+                <section id="rules-victory" class="guide-section">
+                  <h2>Victory</h2>
+                  <p>All Patrons of the same faction share the same Vision. Check both goals after the action, reactions, and any Overload have resolved. The first player to fulfill their goal wins immediately. If both goals are fulfilled in the same check, the players share victory.</p>
+                  <p>A Terrain card belongs to the player whose supply it came from. An Entity counts for the player who currently controls it.</p>
+                  <ul>
+                    <li><strong>Dreamwardens</strong> <span data-faction-vision="Dreamwardens"></span></li>
+                    <li><strong>Brightworks</strong> <span data-faction-vision="Brightworks"></span></li>
+                    <li><strong>Flowbound</strong> <span data-faction-vision="Flowbound"></span></li>
+                    <li><strong>Greenweave</strong> <span data-faction-vision="Greenweave"></span></li>
+                  </ul>
+                  <p class="info-actions"><button type="button" data-open-tab="factions">Explore faction visions</button></p>
+                </section>
               </div>
             </div>
-            <h3>Create Terrain</h3>
-            <p>Place the first Terrain card in any of the 20 positions. If no Terrain remains later in the game, you can start anywhere again. When an Event creates Terrain on a populated table, choose a blank Zone inside the layout that shares an edge with existing Terrain. Take the indicated card from your own supply, place it there, then finish the Event. Shape uses Create Terrain and can target any blank Zone inside the layout where Terrain creation is allowed. Terrain created by Shape triggers effects that react to Terrain creation. Fertilize has its own rules in the Glossary.</p>
-          </section>
-          <section id="rules-playing" class="guide-section">
-            <h2>Playing cards</h2>
-            <div class="guide-pair">
-              <div>
-                <h3>Evoke and Place an Entity</h3>
-                <p>Evoke an Entity from hand and resolve its <strong>When Evoked</strong> effect, if present. Place it on matching Terrain without an Entity, then resolve <strong>When Placed</strong>. An Entity effect with no stated timing resolves after Place. Card text can allow placement on a different Terrain type or create and occupy Terrain in the same action.</p>
-              </div>
-              <div>
-                <h3>Shape with an Entity</h3>
-                <p>To Shape with an Entity, reveal it from your hand and announce its Terrain type. Choose a blank Zone inside the layout where Terrain creation is allowed. Put the Entity face up in its owner's Archive, then use Create Terrain to place matching Terrain there from your supply. Resolve that Entity's <strong>When Shaped</strong> effect, if present.</p>
-              </div>
-            </div>
-            <p>Both options use your single Entity Play action. An Entity used to Shape never enters the Region.</p>
-            <h3>Evoke an Event</h3>
-            <p>When you Evoke <strong data-card-title>Dematerialize</strong>, resolve the chosen Entity’s <strong>When Placed</strong> effect as if you had placed it. You make its choices, and “you” in that effect refers to you. The Entity stays where it is until you Dissolve it.</p>
-            <p>Choose any objects the Event requires during resolution. Do as much as possible and put the Event in its owner's Archive. <strong data-card-title>Beacon Grid</strong> requires a Radiance Terrain target before it can be Evoked. Events do not use your Entity Play action.</p>
-            <p class="info-actions"><button type="button" data-open-tab="glossary">Look up keywords and markers</button></p>
-          </section>
-          <section id="rules-victory" class="guide-section">
-            <h2>Victory</h2>
-            <p>All Patrons of the same faction share the same Vision. Check both goals after the action, reactions, and any Overload have resolved. The first player to fulfill their goal wins immediately. If both goals are fulfilled in the same check, the players share victory.</p>
-            <p>A Terrain card belongs to the player whose supply it came from. An Entity counts for the player who currently controls it.</p>
-            <ul>
-              <li><strong>Dreamwardens</strong> <span data-faction-vision="Dreamwardens"></span></li>
-              <li><strong>Brightworks</strong> <span data-faction-vision="Brightworks"></span></li>
-              <li><strong>Flowbound</strong> <span data-faction-vision="Flowbound"></span></li>
-              <li><strong>Greenweave</strong> <span data-faction-vision="Greenweave"></span></li>
-            </ul>
-            <p class="info-actions"><button type="button" data-open-tab="factions">Explore faction visions</button></p>
-          </section>
-
+          </div>
         </div>
-        <div class="art-scroll-rail" aria-hidden="true"><button class="art-scroll-thumb" type="button" tabindex="-1"></button></div>
       </div>
     </section>
   </section>
@@ -529,14 +531,14 @@
   </section>
   <section id="glossary-view" class="about-workspace guide-workspace" role="tabpanel" aria-labelledby="about-glossary-tab" hidden>
     <section class="panel about-panel guide-panel">
-      <div class="glossary-layout">
+      <div class="reference-layout">
         <header class="guide-intro"><h1>Glossary</h1></header>
-        <section id="rules-glossary" class="guide-section">
-          <div class="glossary-column">
+        <section id="rules-glossary" class="guide-section reference-grid">
+          <div class="reference-column">
             <h2 class="list-table-head" id="glossary-term-label">Term</h2>
             <div class="art-scroll-wrap"><div class="item-list" aria-labelledby="glossary-term-label" role="group"></div></div>
           </div>
-          <div class="glossary-column">
+          <div class="reference-column">
             <h2 class="list-table-head">Definition</h2>
             <div class="art-scroll-wrap">
               <div id="glossary-definition" class="about-content" aria-live="polite" aria-atomic="true" tabindex="0">
