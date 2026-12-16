@@ -377,7 +377,7 @@ export const polish = {
   "Have an idea of your own?": "Masz własny pomysł?",
   "Helianthe — Local Preview": "Helianthe — podgląd lokalny",
   "Helianthe could not start": "Nie udało się uruchomić Helianthe",
-  "Helianthe is a solarpunk, asymmetric, competitive card game for two players about rebuilding a shared world.": "Helianthe to asymetryczna, rywalizacyjna karcianka solarpunkowa dla dwóch osób, które odbudowują wspólny świat.",
+  "Helianthe is an asymmetric, competitive solarpunk card game for two players. Each player pursues a different vision for preparing Aurelia for the Great Eclipse.": "Helianthe to asymetryczna, rywalizacyjna karcianka solarpunkowa dla dwóch osób. Każdy gracz ma własny plan, jak przygotować Aurelię na Wielkie Zaćmienie.",
   "Horizon": "Horyzont",
   "Horizontal position": "Położenie w poziomie",
   "HOST A SESSION": "ZAŁÓŻ STÓŁ",
