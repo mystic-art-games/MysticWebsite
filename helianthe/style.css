@@ -2564,6 +2564,9 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
   #rules-details .guide-pair { grid-template-columns: 1fr; }
 }
 #rules-details, #glossary-definition { padding: .5rem .8rem; line-height: 1.6; }
+#glossary-view .reference-grid .item-list { gap: .05rem; }
+#glossary-view .reference-grid button.card-list-item { padding-block: .3rem; line-height: 1.3; }
+#glossary-view .reference-column:last-child { grid-template-rows: minmax(0, 1fr); }
 #glossary-definition h3 { margin: 0; font-size: 1.25rem; }
 #glossary-definition p { max-width: 65ch; }
 @media (max-width: 680px) {

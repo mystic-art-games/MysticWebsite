@@ -369,7 +369,6 @@ export const polish = {
   "Topic": "Temat",
   "Details": "Szczegóły",
   "Term": "Pojęcie",
-  "Definition": "Definicja",
   "Glossary": "Słownik",
   "Go to latest entry": "Przejdź do najnowszego wpisu",
   "Go to the latest log entry": "Przejdź do najnowszego wpisu w dzienniku",

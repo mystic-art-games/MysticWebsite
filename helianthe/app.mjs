@@ -3987,10 +3987,8 @@ function initArtDecoScrollbars() {
     thumb.className = 'art-scroll-thumb';
     thumb.type = 'button';
     thumb.tabIndex = -1;
-    if (!existingWrapper || dropdown) {
-      rail.append(thumb);
-      wrapper.append(rail);
-    }
+    if (!thumb.parentElement) rail.append(thumb);
+    if (!rail.parentElement) wrapper.append(rail);
     element.dataset.artScrollReady = 'true';
     const update = () => {
       const maxScroll = element.scrollHeight - element.clientHeight;
