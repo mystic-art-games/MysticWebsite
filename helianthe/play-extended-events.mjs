@@ -11,29 +11,29 @@ import { entityEffectKind, entityEffectStep, isEmptyTerrain, canReceiveProtectio
 export const extendedEventRules = {
   'Bubble Swap': ['switch places of any two entities.', 'swap_entities', 'an Entity'],
   'Bubble Switch': ['relocate any flow entity from a flow terrain to an adjacent terrain, after that change that terrain to a flow terrain.', 'bubble_switch', 'a Flow Entity on Flow Terrain'],
-  'Compost Front': ['dissolve any empty verdant terrain to dissolve any entity.', 'compost_front', 'empty Verdant Terrain'],
-  'Dematerialize': ['choose an unprotected entity in the world. resolve its when placed effect, if any, as if you had placed it. then dissolve that entity.', 'dematerialize', 'an unprotected Entity'],
-  'Fertile Rain': ['dissolve entity from any verdant terrain to fertilize 2 on any adjacent nodes.', 'fertile_rain_any', 'Verdant Terrain with an Entity'],
-  'Fungal Rainwood': ['dissolve any entity on entangled terrain.', 'fungal_rainwood', 'an Entity on Terrain with a Route'],
-  'Glade Surveyor': ['dissolve any verdant terrain to relocate protection from any terrain to its adjacent terrain.', 'glade_surveyor', 'Verdant Terrain'],
+  'Compost Front': ['remove any empty verdant terrain to remove any entity.', 'compost_front', 'empty Verdant Terrain'],
+  'Dematerialize': ['choose an unprotected entity in the world. resolve its when placed effect, if any, as if you had placed it. then remove that entity.', 'dematerialize', 'an unprotected Entity'],
+  'Fertile Rain': ['remove entity from any verdant terrain to fertilize 2 on any adjacent nodes.', 'fertile_rain_any', 'Verdant Terrain with an Entity'],
+  'Fungal Rainwood': ['remove any entity on entangled terrain.', 'fungal_rainwood', 'an Entity on Terrain with a Route'],
+  'Glade Surveyor': ['remove any verdant terrain to relocate protection from any terrain to its adjacent terrain.', 'glade_surveyor', 'Verdant Terrain'],
   'Grid Reconfiguration': ['relocate any terrain to its adjacent node.', 'relocate_terrain', 'Terrain'],
   'Habitat Loom': ["back any entity from the world to it's patrons hand.", 'return_entity', 'an Entity'],
   'Hyphae': ['entangle any flow terrain with an entity.', 'hyphae', 'Flow Terrain with an Entity'],
   'Land Gift': ['create a verdant terrain on a empty node adjacent to a verdant terrain. if there are at least 8 other verdant terrains, fertilize 1', 'land_gift', 'empty Zone adjacent to Verdant Terrain'],
   'Landshift': ['move any verdant entity to another empty verdant terrain.', 'landshift', 'a Verdant Entity'],
-  'Lilac Overgrowth': ['choose any terrain with 2 adjacent verdant terrains. dissolve its entity.', 'lilac_overgrowth', 'Terrain adjacent to two Verdant Terrain cards'],
+  'Lilac Overgrowth': ['choose any terrain with 2 adjacent verdant terrains. remove its entity.', 'lilac_overgrowth', 'Terrain adjacent to two Verdant Terrain cards'],
   'Liquid Protection': ['choose a pair of adjacent flow entities. protect them.', 'liquid_protection', 'a Flow Entity'],
   'Migration of Wind-Sails': ['relocate any flow entity to any empty terrain.', 'migration_wind_sails', 'a Flow Entity'],
   'Natural Habitat': ['choose any verdant terrain with entity. draw cards equal to the number of adjacent verdant terrains minus 2.', 'natural_habitat', 'Verdant Terrain with an Entity'],
-  "Poseidon's Chosen One": ['if you have 3 or more entities in your archive, you may recall one of them to your hand.', 'poseidons_chosen_one', ''],
-  'Reclamation Pulse': ['dissolve any empty verdant terrain to protect any verdant terrain. draw 1 card.', 'reclamation_pulse', 'empty Verdant Terrain'],
+  "Poseidon's Chosen One": ['if you have 3 or more entities in your archive, you may reclaim one of them to your hand.', 'poseidons_chosen_one', ''],
+  'Reclamation Pulse': ['remove any empty verdant terrain to protect any verdant terrain. draw 1 card.', 'reclamation_pulse', 'empty Verdant Terrain'],
   'Restoration Nursery': ['relocate protection to a different terrain.', 'restoration_nursery', 'protected Terrain'],
-  'Regrow': ['dissolve any verdant terrain to recall any entity from the archive.', 'regrow', 'Verdant Terrain'],
+  'Regrow': ['remove any verdant terrain to reclaim any entity from the archive.', 'regrow', 'Verdant Terrain'],
   'Shared Canal Gathering': ['entangle any empty flow terrain.', 'shared_canal_gathering', 'empty Flow Terrain'],
-  'Skyfire': ['dissolve two adjacent entities from two different patrons.', 'skyfire_pair', 'an Entity adjacent to an opposing Entity'],
-  'Solar Bombardment': ['put a crisis counter on target terrain. if that would be the second crisis counter on that terrain, destroy it and the entity on it.', 'solar_bombardment', 'Terrain'],
-  'Spark of Invention': ['discard 1 card to recall any event from the archive to your hand.', 'spark_discard_recall', ''],
-  'Sunken Archive': ['discard 1 card to recall any entity from the archive to your hand.', 'sunken_archive', ''],
+  'Skyfire': ['remove two adjacent entities from two different patrons.', 'skyfire_pair', 'an Entity adjacent to an opposing Entity'],
+  'Solar Bombardment': ['put a crisis counter on target terrain. if that would be the second crisis counter on that terrain, remove it and the entity on it.', 'solar_bombardment', 'Terrain'],
+  'Spark of Invention': ['discard 1 card to reclaim any event from the archive to your hand.', 'spark_discard_recall', ''],
+  'Sunken Archive': ['discard 1 card to reclaim any entity from the archive to your hand.', 'sunken_archive', ''],
   'Symbiotic Accord': ['transform terrain adjacent to symbiosis terrain into a different terrain type.', 'symbiotic_accord', 'Terrain adjacent to Vestige Terrain'],
   'Terrestrial Reorientation': ['move an entanglement to a different pair of adjacent terrain cards. the new flow endpoint must be in the same connected flow group as the old one. draw 1 card.', 'terrestrial_reorientation', 'Flow Terrain with a Route'],
   'Waterish Doppelganger': ['transform any entity to flow.', 'waterish_doppelganger', 'an Entity'],
@@ -121,9 +121,9 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
       return null;
     case 'compost_front':
     case 'reclamation_pulse':
-      if (count === 0) return boardStep(t('Choose empty Verdant Terrain to Dissolve'), board, node => node.terrain === 'Verdant' && isEmptyTerrain(node));
+      if (count === 0) return boardStep(t('Choose empty Verdant Terrain to Remove'), board, node => node.terrain === 'Verdant' && isEmptyTerrain(node));
       if (first.protected) return null;
-      if (count === 1) return boardStep(kind === 'compost_front' ? t('Choose an Entity to Dissolve') : t('Choose Verdant Terrain to Protect'), board,
+      if (count === 1) return boardStep(kind === 'compost_front' ? t('Choose an Entity to Remove') : t('Choose Verdant Terrain to Protect'), board,
         (node, key) => key !== source && (kind === 'compost_front' ? entity(node) : node.terrain === 'Verdant' && canReceiveProtection(node)));
       return null;
     case 'dematerialize':
@@ -150,7 +150,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
     case 'fungal_rainwood':
       return count ? null : boardStep(t('Choose an Entity on Terrain with a Route'), board, node => entity(node) && entangled(node));
     case 'glade_surveyor':
-      if (count === 0) return boardStep(t('Choose Verdant Terrain to Dissolve'), board, node => node.terrain === 'Verdant');
+      if (count === 0) return boardStep(t('Choose Verdant Terrain to Remove'), board, node => node.terrain === 'Verdant');
       if (first.protected) return null;
       if (count === 1) return boardStep(t('Choose protected Terrain'), board, (node, key) => terrain(node) && node.protected && key !== source
         && visibleCells(board).some(other => other.key !== source && canReceiveProtection(other.node) && adjacent(key, other.key)));
@@ -200,15 +200,15 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
       return count ? null : boardStep(t('Choose Verdant Terrain with an Entity'), board, node => node.terrain === 'Verdant' && entity(node));
     case 'poseidons_chosen_one':
       return count ? null : (archive || []).filter(card => card.card_type === 'Entity').length >= 3
-        ? { label: t('Choose an Entity to Recall'), options: [
-          ...archiveStep(t('Choose an Entity to Recall'), archive, 'Entity').options,
-          { label: t('Do not Recall'), value: { type: 'skip' } },
+        ? { label: t('Choose an Entity to Reclaim'), options: [
+          ...archiveStep(t('Choose an Entity to Reclaim'), archive, 'Entity').options,
+          { label: t('Do not Reclaim'), value: { type: 'skip' } },
         ] } : null;
     case 'regrow':
-      if (count === 0) return boardStep(t('Choose Verdant Terrain to Dissolve'), board, node => node.terrain === 'Verdant');
+      if (count === 0) return boardStep(t('Choose Verdant Terrain to Remove'), board, node => node.terrain === 'Verdant');
       if (first.protected) return null;
       if (count === 1) {
-        const step = archiveStep(t('Choose an Entity to Recall'), archive, 'Entity');
+        const step = archiveStep(t('Choose an Entity to Reclaim'), archive, 'Entity');
         const id = first.entity?.card_id || first.entity?.id;
         if (id && playerId && first.entity.owner_id === playerId) {
           step.options.unshift({ label: localizedCardTitle(first.entity), value: { type: 'archive', id, dissolvedAt: source } });
@@ -229,7 +229,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
     case 'sunken_archive':
       if (count === 0) return (archive || []).some(card => card.card_type ===
         (kind === 'spark_discard_recall' ? 'Event' : 'Entity')) ? discardStep(hand, eventIndex) : null;
-      if (count === 1) return archiveStep(t('Choose a card to Recall'), archive,
+      if (count === 1) return archiveStep(t('Choose a card to Reclaim'), archive,
         kind === 'spark_discard_recall' ? 'Event' : 'Entity');
       return null;
     case 'symbiotic_accord':

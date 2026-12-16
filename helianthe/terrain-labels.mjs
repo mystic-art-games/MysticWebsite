@@ -3,8 +3,57 @@ import { t } from './i18n.mjs?v=add-card-label-1';
 // Keep the stored Terrain key for existing cards, decks, artwork and Play snapshots.
 export const terrainLabel = terrain => terrain == null ? terrain : t(terrain === 'Symbiosis' ? 'Vestige' : terrain);
 
+const legacyActions = {
+  dissolve: 'remove',
+  dissolved: 'removed',
+  dissolves: 'removes',
+  dissolving: 'removing',
+  destroy: 'remove',
+  destroying: 'removing',
+  destroyed: 'removed',
+  recall: 'reclaim',
+  recalled: 'reclaimed',
+  recalling: 'reclaiming',
+  recalls: 'reclaims',
+};
+const legacyPolishActions = {
+  rozpuść: 'usuń',
+  rozpuścić: 'usunąć',
+  rozpuścisz: 'usuniesz',
+  rozpuszcza: 'usuwa',
+  rozpuszczanie: 'usuwanie',
+  rozpuszczenie: 'usunięcie',
+  rozpuszczenia: 'usunięcia',
+  rozpuszczona: 'usunięta',
+  rozpuszczone: 'usunięte',
+  rozpuszczony: 'usunięty',
+  rozpuszczoną: 'usuniętą',
+  rozpuszczonych: 'usuniętych',
+  przywołaj: 'odzyskaj',
+  przywołać: 'odzyskać',
+  przywołanie: 'odzyskanie',
+  przywołania: 'odzyskania',
+  zniszcz: 'usuń',
+  zniszczone: 'usunięte',
+  zniszczony: 'usunięty',
+  zniszczona: 'usunięta',
+};
+
+// Card records and snapshots can predate the change to Remove and Reclaim.
+function replaceWords(text,words){
+  return text.replace(/(?<![\p{L}_])\p{L}+(?![\p{L}_])/gu,word => {
+  const lower = word.toLowerCase();
+  if (!Object.hasOwn(words, lower)) return word;
+  const value = words[lower];
+  return lower === word ? value : value[0].toUpperCase() + value.slice(1);
+  });
+}
+
+export const polishActionLabels = text => replaceWords(text, legacyPolishActions);
+const actionLabels = text => replaceWords(String(text ?? '').replace(/would be dissolve,/gi, 'would be dissolved,'), legacyActions);
+
 // Older cards and Play messages can still contain the original vocabulary.
-export const routeLabel = text => String(text ?? '')
+export const routeLabel = text => actionLabels(text)
   .replace(/\b(?:entangle|link) the terrain\b/gi, phrase => /^[A-Z]/.test(phrase) ? 'Create a Route from the Terrain' : 'create a Route from the Terrain')
   .replace(/\b(?:entangle|link) any\b/gi, phrase => /^[A-Z]/.test(phrase) ? 'Create a Route from any' : 'create a Route from any')
   .replace(/\bis (?:entangled|linked)\b/gi, 'has a Route')
@@ -20,7 +69,7 @@ export const routeLabel = text => String(text ?? '')
 export const cardEffectLabel = effect => routeLabel(effect).replace(/\bSymbiosis\b/gi, 'Vestige').replace(/\bWorld\b/g, 'Region').replace(/\bNodes?\b/g, word => word === 'Node' ? 'Zone' : 'Zones');
 
 export function normalizedPlayEffect(effect) {
-  return String(effect || '')
+  return actionLabels(effect)
     .replace(/\blink (the terrain|any)\b/gi, 'entangle $1')
     .replace(/\bcreate a route from\b/gi, 'entangle')
     .replace(/\bhas a route\b/gi, 'is entangled')

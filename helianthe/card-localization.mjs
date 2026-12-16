@@ -1,5 +1,5 @@
 import { language, t } from './i18n.mjs?v=add-card-label-1';
-import { cardEffectLabel } from './terrain-labels.mjs';
+import { cardEffectLabel, polishActionLabels } from './terrain-labels.mjs';
 import { polishCards, polishPatronCredos, polishPatronRules, polishFriendPatronEpithets } from './card-translations-pl.mjs?v=1';
 
 let translationSourcesById = new Map();
@@ -99,7 +99,7 @@ export function polishCardEffect(card) {
 
 export function capitalizePolishGameTerms(text) {
   return text.replace(/^(?!\s*(?:Credo|Coredo):).+$/gm, line =>
-    line.replace(/(?<!\p{L})(?:region(?:u|owi|em|ie|y|ów|om|ami|ach)?|stref(?:a|y|ie|ę|ą|o|om|ami|ach)?|teren(?:u|em|ie|y|ów|om|ami|ach)?|wydarze(?:ń|ni(?:e|a|u|em|om|ami|ach))|ogniw(?:o|a|u|em|ie|om|ami|ach)?|patron(?:a|em|ie|i|owie|ów|om|ami|ach)?)(?!\p{L})/gu,
+    polishActionLabels(line).replace(/(?<!\p{L})(?:region(?:u|owi|em|ie|y|ów|om|ami|ach)?|stref(?:a|y|ie|ę|ą|o|om|ami|ach)?|teren(?:u|em|ie|y|ów|om|ami|ach)?|wydarze(?:ń|ni(?:e|a|u|em|om|ami|ach))|ogniw(?:o|a|u|em|ie|om|ami|ach)?|patron(?:a|em|ie|i|owie|ów|om|ami|ach)?)(?!\p{L})/gu,
       word => word[0].toUpperCase() + word.slice(1)));
 }
 

@@ -6,7 +6,7 @@ import { vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from 
 const terrainTypes = ['Symbiosis', 'Flow', 'Verdant', 'Radiance'];
 const placementRules = {
   'Through Fire Reborn': ['through_fire_reborn', 'fertilize 1. if you sacrifice a verdant terrain, fertilize 3'],
-  'Equatorial Forests': ['equatorial_forests', 'when placed, create verdant terrain. when this terrain becomes fully surrounded by any terrains, put an extra verdant terrain on any node. then, dissolve this entity.'],
+  'Equatorial Forests': ['equatorial_forests', 'when placed, create verdant terrain. when this terrain becomes fully surrounded by any terrains, put an extra verdant terrain on any node. then, remove this entity.'],
   'Garden of Shared Roots': ['garden', 'when placed, you may create any terrain on an adjacent blank node. at the beginning of your turn, draw 1 card if the terrain under this entity is entangled.'],
   'Green Reclamation': ['reclaim', 'transform any adjacent empty terrain to verdant.'],
   'Hypervine': ['fertilize', 'if there are two or more adjacent verdant terrains, fertilize 2 on adjacent nodes.'],
@@ -15,14 +15,14 @@ const placementRules = {
   'Heliotic Discharge': ['double', 'duplicate solar counters on one adjacent radiance terrain.'],
   'Heart of Aurelia': ['spend', 'remove 3 lumens from terrain under this entity to put shield counter on any terrain.'],
   'Impulse Transmittion': ['transfer', 'choose two radiance terrains. relocate radiance counters between them as you like.'],
-  'Helianthus Nursery': ['relocate_protection', 'choose any adjacent terrain. relocate protection from the chosen terrain to adjacent terrain to the chosen one. (remove protection if relocation is not possible). if this entity is fully surrounded with any terrains, dissolve entity from the chosen terrain.'],
-  'Memories of Atlantis': ['dissolve_recall', 'dissolve any flow entity to recall any entity from your archive to you hand. when shaped, you may protect any terrain.'],
-  'Sludge Bath': ['dissolve_adjacent', 'dissolve adjacent entity. when shaped, relocate any terrain to adjacent node.'],
+  'Helianthus Nursery': ['relocate_protection', 'choose any adjacent terrain. relocate protection from the chosen terrain to adjacent terrain to the chosen one. (remove protection if relocation is not possible). if this entity is fully surrounded with any terrains, remove entity from the chosen terrain.'],
+  'Memories of Atlantis': ['dissolve_recall', 'remove any flow entity to reclaim any entity from your archive to you hand. when shaped, you may protect any terrain.'],
+  'Sludge Bath': ['dissolve_adjacent', 'remove adjacent entity. when shaped, relocate any terrain to adjacent node.'],
 };
 const shapeRules = {
   'Depthcloak': ['protect_any', 'while this entity is on non-symbiosis terrain, it counts as 2 symbiosis entities toward your dreamwardens vision. when shaped, you may protect any terrain.'],
-  'Memories of Atlantis': ['protect_any', 'dissolve any flow entity to recall any entity from your archive to you hand. when shaped, you may protect any terrain.'],
-  'Sludge Bath': ['relocate', 'dissolve adjacent entity. when shaped, relocate any terrain to adjacent node.'],
+  'Memories of Atlantis': ['protect_any', 'remove any flow entity to reclaim any entity from your archive to you hand. when shaped, you may protect any terrain.'],
+  'Sludge Bath': ['relocate', 'remove adjacent entity. when shaped, relocate any terrain to adjacent node.'],
 };
 
 export function entityEffectKind(card, action) {
@@ -110,15 +110,15 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
     case 'protect_any':
       return 'target' in choices ? null : cell('Choose Terrain to Protect', 'target', key => canReceiveProtection(node(key)), true);
     case 'dissolve_adjacent':
-      return choices.target ? null : cell('Choose an adjacent Entity to Dissolve', 'target', key => nearby(key) && node(key).entity);
+      return choices.target ? null : cell('Choose an adjacent Entity to Remove', 'target', key => nearby(key) && node(key).entity);
     case 'dissolve_recall': {
       const entities = new Map(archive.filter(card => card.card_type === 'Entity' && card.id)
         .map(card => [card.id, card.title]));
       const options = [...entities].map(([value, label]) => ({ label, value }));
       if (!options.length) return null;
-      if (!choices.target) return cell('Choose a Flow Entity to Dissolve', 'target', key => key === source || node(key).entity?.terrain === 'Flow');
+      if (!choices.target) return cell('Choose a Flow Entity to Remove', 'target', key => key === source || node(key).entity?.terrain === 'Flow');
       if (choices.recall || node(choices.target).protected) return null;
-      return { label: t('Choose an Entity to Recall from your Archive'), field: 'recall', options };
+      return { label: t('Choose an Entity to Reclaim from your Archive'), field: 'recall', options };
     }
     case 'relocate_protection':
       if (!choices.target) return cell('Choose an adjacent Terrain', 'target', key => nearby(key) && present(key));

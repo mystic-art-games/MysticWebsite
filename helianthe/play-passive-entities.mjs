@@ -4,7 +4,7 @@ import { flowGroup } from './play-flow-network.mjs';
 const passiveEffects = {
   "Eldervine's Vigil": ['vigil', "terrains can't be created on adjacent fertilized nodes. entities can't be placed on adjacent terrains.", "terrains can't be created on adjacent nodes. entities can't be placed on adjacent terrains.", "terrain can't be created on adjacent nodes. entities can't be placed on adjacent terrains."],
   'Sporebound Relay': ['relay', 'other entities on non-flow terrain entangled to the same flow group as this entity\'s terrain have no effects.'],
-  'Undying Mycelium Network': ['network', 'if an entity or terrain in this entity\'s connected group of verdant terrain would be dissolved, dissolve this entity first. unprotect its terrain first if it is protected.'],
+  'Undying Mycelium Network': ['network', 'if an entity or terrain in this entity\'s connected group of verdant terrain would be removed, remove this entity first. unprotect its terrain first if it is protected.'],
 };
 
 export function passiveEntityKind(card) {

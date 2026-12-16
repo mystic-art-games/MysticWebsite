@@ -256,7 +256,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         </div>
       </div></div>
       <div id="play-opening-roll" class="play-opening-roll" role="dialog" aria-modal="true" aria-labelledby="play-opening-roll-title" hidden><div class="play-opening-roll-panel"><h2 id="play-opening-roll-title">Opening Dice</h2><p id="play-opening-roll-status" class="play-opening-roll-status" role="status" aria-live="polite"></p><div id="play-opening-dice" class="play-opening-dice" hidden><div id="play-opening-die-seat-host" class="play-opening-die-seat"><strong id="play-opening-host-name"></strong><div id="play-opening-host-pair" class="play-opening-die-pair" hidden><div id="play-opening-host-die-1" class="play-opening-die" aria-label="Host's first die">${diePips}</div><div id="play-opening-host-die-2" class="play-opening-die" aria-label="Host's second die">${diePips}</div></div><span id="play-opening-host-total" class="play-opening-total" hidden></span></div><div id="play-opening-die-seat-guest" class="play-opening-die-seat"><strong id="play-opening-guest-name"></strong><div id="play-opening-guest-pair" class="play-opening-die-pair" hidden><div id="play-opening-guest-die-1" class="play-opening-die" aria-label="Guest's first die">${diePips}</div><div id="play-opening-guest-die-2" class="play-opening-die" aria-label="Guest's second die">${diePips}</div></div><span id="play-opening-guest-total" class="play-opening-total" hidden></span></div></div><button id="play-opening-roll-button" class="action-add-save" type="button">Roll Dices</button><p id="play-opening-roll-error" class="play-opening-roll-error" role="alert" hidden></p></div></div>
-      <div id="play-game-archive-browser" class="play-archive-browser" hidden><div class="play-archive-browser-backdrop"></div><section class="play-archive-browser-panel" role="dialog" aria-modal="true" aria-labelledby="play-game-archive-browser-title"><header><div><h2 id="play-game-archive-browser-title">Archive</h2><p id="play-game-archive-browser-status" role="status" aria-live="polite"></p></div><button id="play-game-archive-browser-close" class="play-archive-browser-close" type="button" aria-label="Close Archive">×</button><button id="play-game-archive-browser-skip" class="play-archive-browser-skip" type="button" hidden>Do Not Recall</button></header><div class="play-archive-browser-body"><div class="play-archive-browser-view"><div class="play-archive-browser-card"><canvas id="play-game-archive-browser-canvas" hidden></canvas><span id="play-game-archive-browser-fallback"></span></div></div><ol id="play-game-archive-browser-list" class="play-archive-browser-list" aria-label="Cards in Archive"></ol></div></section></div>
+      <div id="play-game-archive-browser" class="play-archive-browser" hidden><div class="play-archive-browser-backdrop"></div><section class="play-archive-browser-panel" role="dialog" aria-modal="true" aria-labelledby="play-game-archive-browser-title"><header><div><h2 id="play-game-archive-browser-title">Archive</h2><p id="play-game-archive-browser-status" role="status" aria-live="polite"></p></div><button id="play-game-archive-browser-close" class="play-archive-browser-close" type="button" aria-label="Close Archive">×</button><button id="play-game-archive-browser-skip" class="play-archive-browser-skip" type="button" hidden>Do Not Reclaim</button></header><div class="play-archive-browser-body"><div class="play-archive-browser-view"><div class="play-archive-browser-card"><canvas id="play-game-archive-browser-canvas" hidden></canvas><span id="play-game-archive-browser-fallback"></span></div></div><ol id="play-game-archive-browser-list" class="play-archive-browser-list" aria-label="Cards in Archive"></ol></div></section></div>
       <div class="play-game-player-block">
       <div class="play-game-self-identity play-game-player-identity"><div class="play-game-identity-name"><span class="play-game-player-label"><span id="play-game-self-avatar" class="user-avatar play-game-player-avatar" aria-hidden="true"></span><strong id="play-game-self-name"></strong></span><span id="play-game-self-presence" class="play-away-pill" hidden></span></div><span id="play-game-hand-count" class="play-game-hand-count" aria-live="polite" hidden></span></div>
       <section id="play-game-self" class="play-surface play-game-seat" aria-label="Your area">
@@ -373,14 +373,14 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     'Festival of New Canopies': ['draw 2 cards, then discard 1 card.', 'draw_two_discard_one', ''],
   };
   const printedEventEffects = {
-    'Dematerialize': [['choose any unprotected entity in the world and trigger its "when place" effect. then dissolve it.', 'dematerialize', 'an unprotected Entity']],
+    'Dematerialize': [['choose any unprotected entity in the world and trigger its "when place" effect. then remove it.', 'dematerialize', 'an unprotected Entity']],
     'Festival of New Canopies': [['draw 2 cards. discard 2 cards.', 'draw_two_discard_two', '']],
-    'Spark of Invention': [['recall any event from archive to your hand.', 'recall_event', '']],
+    'Spark of Invention': [['reclaim any event from archive to your hand.', 'recall_event', '']],
     'Grid Reconfiguration': [["transform terrain to different type if there's no entity.", 'reconfigure', 'unoccupied Terrain']],
     'Greenway Advance': [['create verdant terrain on a legal blank node. then create verdant terrain on a legal blank node adjacent to it.', 'greenway', 'empty space adjacent to Terrain']],
     'Greenway Accord': [['choose one connected group of symbiosis terrain. remove crisis from one node in that group. if the group contains at least 3 nodes, draw 1 card.', 'accord', 'Vestige Terrain']],
-    'Tangle': [['choose a node with 2 adjacent verdant terrains. remove all counters from that node, then dissolve the terrain and the entity on that node.', 'tangle', 'Zone next to at least two Verdant Terrain cards']],
-    'Fertile Rain': [['dissolve entity from verdant terrain to fertilize 2 on adjacent nodes.', 'fertile_rain', 'Verdant Terrain with an Entity']],
+    'Tangle': [['choose a node with 2 adjacent verdant terrains. remove all counters from that node, then remove the terrain and the entity on that node.', 'tangle', 'Zone next to at least two Verdant Terrain cards']],
+    'Fertile Rain': [['remove entity from verdant terrain to fertilize 2 on adjacent nodes.', 'fertile_rain', 'Verdant Terrain with an Entity']],
     'Seed Caravan': [['create verdant terrain on a legal blank node adjacent to a verdant node. draw 2 cards, then discard 1 card.', 'seed_caravan', 'empty space adjacent to Verdant Terrain']],
     'Static Insulation': [['create 1 shield token on any terrain.', 'protect', 'Terrain']],
     'Beacon Grid': [['add 2 lumens on radiance terrain.', 'lumens_two', 'Radiance Terrain']],
@@ -391,7 +391,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     'Verdant Vineroots': [['fertilize target node with no terrain. draw a card', 'fertilize_draw', 'empty space to Fertilize']],
     'Controlled Overload': [['add 3 lumens on radiance terrain and mark this terrain with crisis.', 'lumens_three_crisis', 'Radiance Terrain']],
     'Rootline Breach': [['transform a radiance node into verdant. remove crisis from it.', 'rootline', 'Radiance Terrain']],
-    'Skyfire': [['dissolve any terrain along with entity on it.', 'dissolve_terrain', 'Terrain'], ['dissolve any terrain.', 'dissolve_terrain', 'Terrain'], ['dissolve any entity.', 'dissolve_entity', 'Entity']],
+    'Skyfire': [['remove any terrain along with entity on it.', 'dissolve_terrain', 'Terrain'], ['remove any terrain.', 'dissolve_terrain', 'Terrain'], ['remove any entity.', 'dissolve_entity', 'Entity']],
   };
   function eventSupport(card) {
     if (card?.card_type === 'Event' && !String(card.effect || '').trim()) return ['', 'none', ''];
@@ -403,11 +403,11 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   }
   function unavailableEventReason(card) {
     if (card?.title === 'Skyfire') {
-      const dissolvesTerrain = /dissolve\b[^.]*\bterrain\b/i.test(card.effect || '');
+      const dissolvesTerrain = /remove\b[^.]*\bterrain\b/i.test(normalizedPlayEffect(card.effect));
       const target = dissolvesTerrain ? 'Terrain' : 'Entity';
       const hasTarget = Object.values(room?.board || {}).some(node => dissolvesTerrain ? node?.terrain : node?.entity);
-      if (!hasTarget) return `There is no legal ${target} to Dissolve. Skyfire's effect is not available in online play yet.`;
-      return `Skyfire's Dissolve effect is not available in online play yet.`;
+      if (!hasTarget) return `There is no legal ${target} to Remove. Skyfire's effect is not available in online play yet.`;
+      return `Skyfire's Remove effect is not available in online play yet.`;
     }
     return 'This Event effect is not available in online play yet.';
   }
@@ -786,7 +786,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       && ['at the beginning of your every turn fertilize an adjacent node with no terrain. then if there are 4 or more adjacent verdant terrains, draw a card.',
         "at the beginning of the verdant patron's turn, fertilize 1 on any adjacent node. then if there are 4 or more adjacent verdant terrains, draw 1 card."].includes(effect.replace(/\byour (?:every )?turn,?\s+/, 'your every turn ').replace(/\b(?:you )?may fertilize\b/, 'fertilize').replace(/\b[23] or more adjacent verdant terrains\b/, '4 or more adjacent verdant terrains'))) return 'expansive_ivy';
     if (card?.title === 'Bramble Briar'
-      && effect === "at the beginning of the verdant patron's turn, dissolve two empty verdant terrains to recall any event from the archive to your hand. if you can't, dissolve this entity.") return 'bramble_briar';
+      && effect === "at the beginning of the verdant patron's turn, remove two empty verdant terrains to reclaim any event from the archive to your hand. if you can't, remove this entity.") return 'bramble_briar';
     if (card?.title === 'Garden of Shared Roots'
       && effect === 'when placed, you may create any terrain on an adjacent blank node. at the beginning of your turn, draw 1 card if the terrain under this entity is entangled.') return 'garden_shared_roots';
     if (card?.title === 'Mirrorpool Shrine'
@@ -1738,13 +1738,13 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         } else if (!own) {
           const chosenTargets = (targets || []).filter(Boolean);
           for (const key of chosenTargets) {
-            controls.append(beginningControl('dissolve', t`Dissolve Terrain at ${formatNodeCoordinates(key)}`, { target: key }));
+            controls.append(beginningControl('dissolve', t`Remove Terrain at ${formatNodeCoordinates(key)}`, { target: key }));
           }
           controls.append(chosenTargets.length === 2
-            ? beginningControl('recall', t('Recall an Event'))
+            ? beginningControl('recall', t('Reclaim an Event'))
             : beginningControl('wait', t('Opponent is resolving this effect')));
         } else if (fallback) {
-          controls.append(beginningControl('dissolve', t('Cannot pay. Dissolve this Entity or remove its Protection.')));
+          controls.append(beginningControl('dissolve', t('Cannot pay. Remove this Entity or remove its Protection.')));
         } else {
           for (const index of [0, 1]) {
             const label = `${index ? 'Second' : 'First'} empty Verdant Terrain`;
@@ -1758,13 +1758,13 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
             button.addEventListener('click', () => {
               beginningTargetSource = choosing ? null : source;
               beginningTargetMode = mode;
-              eventNotice(choosing ? '' : t`Choose ${index ? t('the second') : t('the first')} empty Verdant Terrain to Dissolve.`);
+              eventNotice(choosing ? '' : t`Choose ${index ? t('the second') : t('the first')} empty Verdant Terrain to Remove.`);
               renderBeginningEffects(); syncEventTargets();
             });
             controls.append(button);
           }
           const eventTitle = eventOptions.find(card => String(card.id) === eventId)?.title;
-          const recall = beginningControl('recall', eventTitle ? t`Recall ${eventTitle}` : t('Choose an Event to Recall'),
+          const recall = beginningControl('recall', eventTitle ? t`Reclaim ${eventTitle}` : t('Choose an Event to Reclaim'),
             { button: true, selected: Boolean(eventTitle) });
           recall.disabled = phaseBusy;
           recall.addEventListener('click', async () => {
@@ -2762,7 +2762,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
           : 'There is no legal target for this Event.';
       }
     } else if (kind === 'recall_event') {
-      if (!gameState?.archive?.some(item => item.card_type === 'Event')) return 'There is no Event to Recall.';
+      if (!gameState?.archive?.some(item => item.card_type === 'Event')) return 'There is no Event to Reclaim.';
     } else if (targetLabel && !Array.from($('game-board').children).some(cell => cell.dataset.key
       && legalEventTarget(kind, board[cell.dataset.key], cell.dataset.key))) {
       return `There is no legal target. This Event needs ${targetLabel}.`;
@@ -3091,7 +3091,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const card = resolveGameCard(raw);
     if (!['Entity', 'Event'].includes(raw?.card_type) || typeof raw.effect !== 'string') return card;
     const effect = raw.title === 'Dematerialize'
-      ? raw.effect.replace(/(\bdissolve it) along with terrain under it\./i, '$1.')
+      ? raw.effect.replace(/(\b(?:dissolve|remove) it) along with terrain under it\./i, '$1.')
       : updatedIvyEffect(raw);
     return { ...card, effect };
   }
@@ -3115,7 +3115,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
         thumbnail.setAttribute('role', 'img');
       }
       thumbnail.setAttribute('aria-label', archiveRecallPicker
-        ? 'Recall ' + (localizedCardTitle(item) || 'card') + ' to your hand'
+        ? 'Reclaim ' + (localizedCardTitle(item) || 'card') + ' to your hand'
         : (localizedCardTitle(item) || 'Card') + ' in Archive');
       const canvas = document.createElement('canvas');
       canvas.hidden = true;
@@ -3227,7 +3227,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     closeArchiveBrowser(false);
     hideHoveredCardPreview();
     clearBeginningConnector();
-    const prompt = 'Choose an ' + type + ' to Recall to your hand.';
+    const prompt = 'Choose an ' + type + ' to Reclaim to your hand.';
     return new Promise(resolve => {
       archiveRecallPicker = { entries, prompt, skip, hold, resolve, roomId: room.id, turn: room.turn_number };
       archiveBrowserCards = entries.map(({ card }) => resolveHandCard(card));
