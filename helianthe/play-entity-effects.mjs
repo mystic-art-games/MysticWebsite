@@ -6,11 +6,11 @@ import { vigilBlocksCreation, vigilBlocksFertilize, vigilBlocksPlacement } from 
 const terrainTypes = ['Symbiosis', 'Flow', 'Verdant', 'Radiance'];
 const placementRules = {
   'Through Fire Reborn': ['through_fire_reborn', 'fertilize 1. if you sacrifice a verdant terrain, fertilize 3'],
-  'Equatorial Forests': ['equatorial_forests', 'when placed, create verdant terrain. when this terrain becomes fully surrounded by any terrains, put an extra verdant terrain on a node. then, remove this entity.'],
-  'Garden of Shared Roots': ['garden', 'when placed, you may create any terrain on an adjacent blank node. dawn: draw 1 card if the terrain under this entity is entangled.'],
+  'Equatorial Forests': ['equatorial_forests', 'when placed: create verdant terrain. when this terrain becomes fully surrounded by any terrains, put an extra verdant terrain on a node. then, remove this entity.'],
+  'Garden of Shared Roots': ['garden', 'when placed: you may create any terrain on an adjacent blank node. dawn: draw 1 card if the terrain under this entity is entangled.'],
   'Green Reclamation': ['reclaim', 'transform an adjacent empty terrain to verdant.'],
   'Hypervine': ['fertilize', 'if there are two or more adjacent verdant terrains, fertilize 2 on adjacent nodes.'],
-  'Lanternhollow': ['entangle', 'when placed, entangle the terrain under this entity.'],
+  'Lanternhollow': ['entangle', 'when placed: entangle the terrain under this entity.'],
   'Moss Bastion': ['protect', 'protect the terrain under this entity and on up to 1 adjacent verdant terrain.'],
   'Heliotic Discharge': ['double', 'duplicate solar counters on one adjacent radiance terrain.'],
   'Heart of Aurelia': ['spend', 'remove 3 lumens from terrain under this entity to put shield counter on a terrain.'],

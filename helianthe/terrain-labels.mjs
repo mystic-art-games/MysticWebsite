@@ -67,9 +67,26 @@ export const routeLabel = text => actionLabels(text)
   .replace(/\ban Route\b/gi, phrase => (phrase[0] === 'A' ? 'A ' : 'a ') + 'Route');
 
 // Older cards and saved decks still use full turn descriptions.
+function timingLabels(text) {
+  // A timing header starts a clause. Leave references inside sentences alone.
+  return text.replace(/(^|[.!?]\s+|:\s+)(?:when (placed|revealed|reclaimed|removed)\b[,:]|(?:at )?(dawn|dusk)[,:])\s+(\p{L})/gimu,
+    (_, prefix, action, phase, first) => {
+      const word = (action || phase).toLowerCase();
+      return prefix + (action ? 'When ' : '') + word[0].toUpperCase() + word.slice(1) + ': ' + first.toUpperCase();
+    });
+}
+
+function polishTimingLabels(text) {
+  return text.replace(/(^|[.!?]\s+|:\s+)(?:(?:po|przy) (umieszczeniu|ujawnieniu|odzyskaniu|usunięciu)(?=[,:]|\s+(?:dodaj|usuń|utwórz|możesz|dobierz|wytycz|przenieś|ochroń|wybierz|odzyskaj|użyźnij|umieść|odrzuć|przekształć|zamień|nałóż)(?!\p{L}))[,:]?|(o świcie|świt|o zmierzchu|o zmierzu|zmierzch)( przeciwnika| Patrona \p{L}+)?[,:])\s+(\p{L})/gimu,
+    (_, prefix, action, phase, owner, first) => {
+      const label = action ? 'Po ' + action.toLowerCase() : /świ/i.test(phase) ? 'Świt' : 'Zmierzch';
+      return prefix + label + (owner || '') + ': ' + first.toUpperCase();
+    });
+}
+
 export function phaseLabels(text) {
   // Only rewrite triggers at the start of a sentence, never durations or deadlines.
-  return text.replace(/(^|[.!?]\s+|:\s+)at the (beginning|begining|beginnig|start|end) of (?:your (?:every )?|(?:the |a )?([a-z]+) patron(?:['’]s)? |your opponent['’]s |each |every )turn[,:]?\s+(\p{L})/gimu,
+  return timingLabels(text).replace(/(^|[.!?]\s+|:\s+)at the (beginning|begining|beginnig|start|end) of (?:your (?:every )?|(?:the |a )?([a-z]+) patron(?:['’]s)? |your opponent['’]s |each |every )turn[,:]?\s+(\p{L})/gimu,
     (match, prefix, timing, patron, first) => {
       const phase = timing.toLowerCase() === 'end' ? 'Dusk' : 'Dawn';
       let owner = '';
@@ -81,7 +98,7 @@ export function phaseLabels(text) {
 }
 
 export function polishPhaseLabels(text) {
-  return text.replace(/(^|[.!?]\s+|:\s+)(na początku|na końcu|na koniec) (?:(?:swojej|twojej|własnej|każdej) )?tury(?: Patrona (\p{L}+)| przeciwnika)?(?! Patrona\b)[,:]?\s+(\p{L})/gimu,
+  return polishTimingLabels(text).replace(/(^|[.!?]\s+|:\s+)(na początku|na końcu|na koniec) (?:(?:swojej|twojej|własnej|każdej) )?tury(?: Patrona (\p{L}+)| przeciwnika)?(?! Patrona\b)[,:]?\s+(\p{L})/gimu,
     (match, prefix, timing, patron, first) => {
       const phase = /początku/i.test(timing) ? 'Świt' : 'Zmierzch';
       const owner = patron ? ' Patrona ' + patron : /przeciwnika/i.test(match) ? ' przeciwnika' : '';

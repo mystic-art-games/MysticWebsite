@@ -788,7 +788,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (card?.title === 'Bramble Briar'
       && effect === "verdant patron’s dawn: remove two empty verdant terrains to reclaim an event from the archive to your hand. if you can't, remove this entity.") return 'bramble_briar';
     if (card?.title === 'Garden of Shared Roots'
-      && effect === 'when placed, you may create any terrain on an adjacent blank node. dawn: draw 1 card if the terrain under this entity is entangled.') return 'garden_shared_roots';
+      && effect === 'when placed: you may create any terrain on an adjacent blank node. dawn: draw 1 card if the terrain under this entity is entangled.') return 'garden_shared_roots';
     if (card?.title === 'Mirrorpool Shrine'
       && effect === 'dawn: draw 1 card for each adjacent flow entity on a flow terrain.') return 'mirrorpool_shrine';
     return null;
@@ -3869,8 +3869,8 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const flight = placesEntity && !stagesPlacement ? captureEntityFlight(handIndex) : null;
     if (placesEntity) hideCardPreview();
     const entryEffects = {
-      'Battery Orchard': 'when placed, add 2 lumens on terrain under this entity.',
-      'Wood Wide Web': 'when placed, draw 1 card for each different adjacent terrain.',
+      'Battery Orchard': 'when placed: add 2 lumens on terrain under this entity.',
+      'Wood Wide Web': 'when placed: draw 1 card for each different adjacent terrain.',
       'Mossveil Settlement': 'draw 1 card for each different adjacent terrain.',
       'Solar Commons': 'draw 1 card.',
       'Terrace Keepers': 'draw 1 card. if there are 3 or more verdant adjacent terrains, draw 1 additional card.',
@@ -3885,7 +3885,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     const hasOngoingEffect = suppressed || passiveEntityKind(card) || beginningEffectKind(card) || (card.title === 'Depthcloak' && entityEffectKind(card, 'shape') === 'protect_any')
       || (card.title === "Nautilus's Thought" && normalizedEffect === 'while this entity is on symbiosis terrain, it counts as 2 symbiosis entities toward your dreamwardens vision.');
     const kupalaNight = !suppressed && action === 'place' && card.title === 'Kupala Night'
-      && normalizedEffect === 'when placed, draw 1 card for each entanglement with flow terrain you own.';
+      && normalizedEffect === 'when placed: draw 1 card for each entanglement with flow terrain you own.';
     const previousHandCount = gameState.hand.length;
     const horizon = [...(gameState.horizon || [])];
     if (placesEntity && !stagesPlacement) arrivingEntityKey = source;

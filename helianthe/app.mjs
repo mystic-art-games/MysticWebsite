@@ -4086,7 +4086,8 @@ function initGlossary() {
   definition.replaceChildren(title, description);
   initReferenceList(list, definition, entries, index => {
     title.textContent = entries[index].textContent;
-    description.textContent = entries[index].nextElementSibling.textContent;
+    const content = entries[index].nextElementSibling.cloneNode(true);
+    description.replaceChildren(...content.childNodes);
   });
 }
 
