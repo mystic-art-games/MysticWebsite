@@ -154,6 +154,7 @@ function fontsReady() {
     document.fonts.load(`700 36px ${cardFont}`),
     document.fonts.load('500 28px Nunito'),
     document.fonts.load('700 28px Nunito'),
+    document.fonts.load('800 28px Nunito'),
     document.fonts.load('italic 500 26px Nunito'),
   ]);
 }
@@ -313,63 +314,76 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
   const titleBaseline = titleCenterY + (titleMetrics.actualBoundingBoxAscent - titleMetrics.actualBoundingBoxDescent) / 2;
   ctx.fillText(title, 375, titleBaseline, titleWidth); ctx.textAlign = 'left';
 
-  function wrapText(value, maxWidth) {
-    const lines = [];
-    for (const paragraph of value.split('\n')) {
-      if (!paragraph.trim()) { lines.push(''); continue; }
-      let line = '';
-      for (const word of paragraph.split(/\s+/)) {
-        const proposed = line ? `${line} ${word}` : word;
-        if (line && ctx.measureText(proposed).width > maxWidth) { lines.push(line); line = word; }
-        else line = proposed;
-      }
-      lines.push(line);
-    }
-    return lines;
-  }
-
   const effectWidth = options.largerText ? 580 : 560;
   const effectWeight = options.largerText ? 700 : 500;
   const effectTop = 705;
   const effectBottom = options.largerText ? 905 : 885;
   const effectLineHeight = options.largerText ? 1.16 : 1.25;
-  function fitText(value) {
+  const timing = /(?<!\p{L})(?:(?:O (?:każdym )?|Każdy )?(?:Świt|Świcie|Zmierzch|Zmierzchu|Zmierzu)(?: przeciwnika| Patrona \p{L}+)?|(?:(?:\p{L}+ Patron|Opponent)['’]s |Every |At (?:every )?)?(?:Dawn|Dusk)|Po (?:umieszczeniu|odzyskaniu)|Przy kształtowaniu|When (?:Placed|Reclaimed|Shaped|Evoked)):/giu;
+  const timingParts = new RegExp('(' + timing.source + ')', timing.flags);
+  const effect = (options.effect ?? localizedCardEffect(card)).trim() || 'Card effect text…';
+  // Keep each timing label together, even when it follows another sentence.
+  const paragraphs = effect.split('\n').map(line => line.split(timingParts).flatMap((part, i) =>
+    i % 2 ? [{ text: part, timing: true }] : part.split(/(\s+)/).filter(Boolean).map(text => ({ text }))
+  ));
+  function wrapText(size) {
+    const lines = [];
+    const regular = effectWeight + ' ' + size + 'px ' + rulesFont;
+    const bold = (options.largerText ? 800 : 700) + ' ' + size + 'px ' + rulesFont;
+    ctx.font = regular;
+    const space = ctx.measureText(' ').width;
+    for (const paragraph of paragraphs) {
+      let line = [], width = 0, gap = 0;
+      for (const token of paragraph) {
+        if (!token.text.trim()) { gap = space; continue; }
+        ctx.font = token.timing ? bold : regular;
+        const length = ctx.measureText(token.text).width;
+        if (line.length && width + gap + length > effectWidth) {
+          lines.push(line);
+          line = [];
+          width = 0;
+        }
+        const prefix = line.length && gap ? ' ' : '';
+        const last = line.at(-1);
+        if (last && !last.timing && !token.timing) last.text += prefix + token.text;
+        else line.push({ text: token.text, timing: token.timing, gap: prefix ? space : 0 });
+        width += (prefix ? space : 0) + length;
+        gap = 0;
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+  function fitText() {
     for (let size = options.largerText ? 41 : 34; size >= 18; size--) {
-      ctx.font = `${effectWeight} ${size}px ${rulesFont}`;
-      const lines = wrapText(value, effectWidth);
+      const lines = wrapText(size);
       const verticalLimit = Math.floor((effectBottom - effectTop) / (size * effectLineHeight)) + 1;
       if (lines.length <= Math.min(8, verticalLimit)) return { lines, size, clipped: false };
+      if (size === 18) return { lines: lines.slice(0, 8), size, clipped: true };
     }
-    ctx.font = `${effectWeight} 18px ${rulesFont}`;
-    return { lines: wrapText(value, effectWidth).slice(0, 8), size: 18, clipped: true };
   }
 
-  const effect = (options.effect ?? localizedCardEffect(card)).trim() || 'Card effect text…';
-  const fitted = fitText(effect);
+  const fitted = fitText();
   const effectLeft = (750 - effectWidth) / 2;
-  ctx.fillStyle = options.largerText ? '#182323' : card.effect?.trim() ? '#112f40' : '#817586';
-  ctx.font = `${effectWeight} ${fitted.size}px ${rulesFont}`;
+  const baseColor = options.largerText ? '#182323' : card.effect?.trim() ? '#112f40' : '#817586';
   let y = effectTop;
   let credoItalic = false;
   for (const line of fitted.lines) {
-    if (options.largerText) {
-      ctx.fillText(line, effectLeft, Math.round(y), effectWidth);
-      y += fitted.size * effectLineHeight;
-      continue;
-    }
     let x = effectLeft;
-    const baseColor = ctx.fillStyle;
-    for (const part of line.split(/(Vision:|Wizja:|Ability:|Zdolność:|Credo:|Coredo:|\b\d+\b|(?<![\p{L}])(?:Vestige|Flow|Verdant|Radiance|Dziedzictw[oa]|Przepływu?|Zieleń|Zieleni|Blasku?)(?![\p{L}]))/gu)) {
-      if (!part) continue;
-      ctx.fillStyle = terrainColors[terrainTextKeys[part] ?? part] || baseColor;
-      const isTextLabel = /^(Vision:|Wizja:|Ability:|Zdolność:|Credo:|Coredo:)$/.test(part);
-      const isLabel = isTextLabel || /^\d+$/.test(part);
-      ctx.font = `${credoItalic && !isTextLabel ? 'italic ' : ''}${isLabel ? 700 : 500} ${fitted.size}px ${rulesFont}`;
-      ctx.fillText(part, x, y);
-      x += ctx.measureText(part).width;
-      if (/^(Credo:|Coredo:)$/.test(part)) credoItalic = true;
+    for (const run of line) {
+      x += run.gap;
+      const parts = options.largerText ? [run.text] : run.text.split(/(Vision:|Wizja:|Ability:|Zdolność:|Credo:|Coredo:|\b\d+\b|(?<![\p{L}])(?:Vestige|Flow|Verdant|Radiance|Dziedzictw[oa]|Przepływu?|Zieleń|Zieleni|Blasku?)(?![\p{L}]))/gu);
+      for (const part of parts) {
+        if (!part) continue;
+        ctx.fillStyle = options.largerText ? baseColor : terrainColors[terrainTextKeys[part] ?? part] || baseColor;
+        const isTextLabel = run.timing || /^(Vision:|Wizja:|Ability:|Zdolność:|Credo:|Coredo:)$/.test(part);
+        const weight = run.timing && options.largerText ? 800 : isTextLabel || /^\d+$/.test(part) ? 700 : effectWeight;
+        ctx.font = (credoItalic && !isTextLabel ? 'italic ' : '') + weight + ' ' + fitted.size + 'px ' + rulesFont;
+        ctx.fillText(part, x, options.largerText ? Math.round(y) : y, effectWidth);
+        x += ctx.measureText(part).width;
+        if (!options.largerText && /^(Credo:|Coredo:)$/.test(part)) credoItalic = true;
+      }
     }
-    ctx.fillStyle = baseColor;
     y += fitted.size * effectLineHeight;
   }
   if (fitted.clipped) { ctx.font = '700 14px Nunito,Arial,sans-serif'; ctx.fillStyle = '#b34739'; ctx.fillText('TEXT DOES NOT FIT ON CARD', effectLeft, options.largerText ? 920 : 895); }
