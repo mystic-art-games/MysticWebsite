@@ -2777,8 +2777,8 @@ function refreshCardNameDisplays() {
   const editForm = $('#profile-form');
   const favoriteSelect = editForm.elements.favorite_card_id;
   if (editForm.closest('dialog').open) populateFavoriteCards(favoriteSelect, favoriteSelect.value);
-  if ($('#auth-form').elements.favorite_card_id.options.length) {
-    const signUpFavorite = $('#auth-form').elements.favorite_card_id;
+  const signUpFavorite = $('#auth-modal-form').elements.favorite_card_id;
+  if (signUpFavorite?.options.length) {
     populateFavoriteCards(signUpFavorite, signUpFavorite.value);
   }
   if (state.deck) renderDeckHeader();
