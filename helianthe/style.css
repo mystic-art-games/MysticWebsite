@@ -2546,7 +2546,7 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 #cards-view #card-list .card-list-owner .author-display { flex-wrap: nowrap; }
 
 .card-editor-heading { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-.card-editor-heading .language-select summary { background: var(--frame-gradient-dark); }
+#site-language summary, .card-editor-heading .language-select summary { background: var(--frame-gradient-dark); }
 
 /* Rules and glossary */
 .rules-heading, .rules-heading label { display: flex; align-items: center; gap: .6rem; }
