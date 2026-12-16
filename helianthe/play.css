@@ -235,7 +235,16 @@ body.dark-mode .play-deck-field.is-locked select { border-color: #596d5d; backgr
 .play-game-node .play-node-entity-card span[hidden] { display: none; }
 .play-game-node span { max-width: 95%; padding: .08rem .2rem; border-radius: 4px; overflow-wrap: anywhere; background: #fffdf3d9; color: #163a2b; font-size: clamp(.45rem,1vw,.7rem); line-height: 1.1; }
 .play-game-node[class*="terrain-"] { border-style: solid; border-color: transparent; }
-.play-game-node.terrain-center { background: url('./assets/Center_Card.png') center / 100% 100% no-repeat; }
+.play-game-node.terrain-center { isolation: isolate; }
+.play-game-node.terrain-center::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('./assets/Terrain_Card_Back.png?v=box-5') center / 100% 100% no-repeat;
+  filter: grayscale(1) contrast(1.12) brightness(1.15);
+}
 .play-game-node.terrain-symbiosis { --play-terrain-art: url('./assets/Terrain_Symbiosis_Full_Art.png'); }
 .play-game-node.terrain-flow { --play-terrain-art: url('./assets/Terrain_Flow_Full_Art.png'); }
 .play-game-node.terrain-verdant { --play-terrain-art: url('./assets/Terrain_Verdant_Full_Art.png'); }
