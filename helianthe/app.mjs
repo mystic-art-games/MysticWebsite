@@ -6,7 +6,7 @@ import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=polish-card-fields-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=locales-1';
 import { localizedCardEffect, localizedCardTitle, matchesCardTitle, polishCardTitle, polishCardEffect, polishRouteEffect, polishPlacedTiming, capitalizePolishGameTerms, setCardTranslationSources } from './card-localization.mjs?v=polish-card-fields-1';
-import { terrainLabel, cardEffectLabel } from './terrain-labels.mjs';
+import { terrainLabel, cardEffectLabel, phaseLabels } from './terrain-labels.mjs';
 import { createPlayView } from './play.mjs?v=polish-card-fields-1';
 
 initLanguage(document.querySelector('#site-language'));
@@ -3565,6 +3565,7 @@ async function saveCardForm() {
   try {
     const values = Object.fromEntries(submitted);
     if (values.effect === cardEffectLabel(editingCard.effect)) values.effect = editingCard.effect ?? '';
+    else if (values.effect) values.effect = phaseLabels(values.effect);
     delete values['card-tag'];
     delete values.polish_name;
     delete values.polish_effect;

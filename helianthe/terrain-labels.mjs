@@ -66,10 +66,34 @@ export const routeLabel = text => actionLabels(text)
   .replace(/\bentangle\b/gi, 'create a Route')
   .replace(/\ban Route\b/gi, phrase => (phrase[0] === 'A' ? 'A ' : 'a ') + 'Route');
 
-export const cardEffectLabel = effect => routeLabel(effect).replace(/\bSymbiosis\b/gi, 'Vestige').replace(/\bWorld\b/g, 'Region').replace(/\bNodes?\b/g, word => word === 'Node' ? 'Zone' : 'Zones');
+// Older cards and saved decks still use full turn descriptions.
+export function phaseLabels(text) {
+  // Only rewrite triggers at the start of a sentence, never durations or deadlines.
+  return text.replace(/(^|[.!?]\s+|:\s+)at the (beginning|begining|beginnig|start|end) of (?:your (?:every )?|(?:the |a )?([a-z]+) patron(?:['’]s)? |your opponent['’]s |each |every )turn[,:]?\s+(\p{L})/gimu,
+    (match, prefix, timing, patron, first) => {
+      const phase = timing.toLowerCase() === 'end' ? 'Dusk' : 'Dawn';
+      let owner = '';
+      if (patron) owner = patron[0].toUpperCase() + patron.slice(1).toLowerCase() + ' Patron’s ';
+      else if (/opponent/i.test(match)) owner = 'Opponent’s ';
+      else if (/of (each|every) turn/i.test(match)) owner = 'Every ';
+      return prefix + owner + phase + ': ' + first.toUpperCase();
+    });
+}
+
+export function polishPhaseLabels(text) {
+  return text.replace(/(^|[.!?]\s+|:\s+)(na początku|na końcu|na koniec) (?:(?:swojej|twojej|własnej|każdej) )?tury(?: Patrona (\p{L}+)| przeciwnika)?(?! Patrona\b)[,:]?\s+(\p{L})/gimu,
+    (match, prefix, timing, patron, first) => {
+      const phase = /początku/i.test(timing) ? 'Świt' : 'Zmierzch';
+      const owner = patron ? ' Patrona ' + patron : /przeciwnika/i.test(match) ? ' przeciwnika' : '';
+      return prefix + (/każdej/i.test(match) ? 'Każdy ' : '') + phase + owner + ': ' + first.toUpperCase();
+    });
+}
+
+export const cardEffectLabel = effect => phaseLabels(routeLabel(effect)).replace(/\bSymbiosis\b/gi, 'Vestige').replace(/\bWorld\b/g, 'Region').replace(/\bNodes?\b/g, word => word === 'Node' ? 'Zone' : 'Zones');
 
 export function normalizedPlayEffect(effect) {
-  return actionLabels(effect)
+  return phaseLabels(actionLabels(effect))
+    .replace(/Patron\x27s (Dawn|Dusk):/gi, "Patron’s $1:")
     .replace(/\blink (the terrain|any)\b/gi, 'entangle $1')
     .replace(/\bcreate a route from\b/gi, 'entangle')
     .replace(/\bhas a route\b/gi, 'is entangled')

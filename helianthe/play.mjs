@@ -774,30 +774,30 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   function beginningEffectKind(card) {
     const effect = normalizedPlayEffect(card?.effect);
     if (['March of Mushrooms', 'Marsh of Mushrooms', 'March of Mashrooms', 'March of Marshrooms', 'Marsh of Mashrooms', 'Marsh of Marshrooms'].includes(card?.title)
-      && /^at the (?:beginning|begining|beginnig) of your turn, you may move this entity to (?:an |any )?adjacent empty (?:symbiosis )?terrain\. then,? (?:you may )?entangle (?:the )?terrain under this entity(?:, even if it did not move)?\.?$/.test(effect)) return 'march_of_marshrooms';
+      && /^dawn: you may move this entity to (?:an |any )?adjacent empty (?:symbiosis )?terrain\. then,? (?:you may )?entangle (?:the )?terrain under this entity(?:, even if it did not move)?\.?$/.test(effect)) return 'march_of_marshrooms';
     if (card?.title === 'Efficient Grid'
-      && /^at the (?:beginning|begining|beginnig) of (?:the )?radiant patron(?:'s)? turn, luminate 1\b/.test(effect)) return 'efficient_grid';
+      && /^radiant patron’s dawn: luminate 1\b/.test(effect)) return 'efficient_grid';
     if (card?.title === 'Solar Converter'
-      && /^at the (?:beginning|begining|beginnig) of your turn, you (?:can|may) remove 2 lumen counters? from terrain this entity is placed on,? to put a shield or crisis counter on any adjacent terrain\.?$/.test(effect)) return 'solar_converter';
+      && /^dawn: you (?:can|may) remove 2 lumen counters? from terrain this entity is placed on,? to put a shield or crisis counter on any adjacent terrain\.?$/.test(effect)) return 'solar_converter';
     if (card?.title === 'Orchard Warden'
-      && ['at the beginning of your turn fertilize 1 on adjacent node.',
-        "at the beginning of verdant patron's turn, fertilize 1 on any adjacent empty node."].includes(effect)) return 'orchard_warden';
+      && ['dawn: fertilize 1 on adjacent node.',
+        "verdant patron’s dawn: fertilize 1 on any adjacent empty node."].includes(effect)) return 'orchard_warden';
     if (card?.title === 'Expansive Ivy'
-      && ['at the beginning of your every turn fertilize an adjacent node with no terrain. then if there are 4 or more adjacent verdant terrains, draw a card.',
-        "at the beginning of the verdant patron's turn, fertilize 1 on any adjacent node. then if there are 4 or more adjacent verdant terrains, draw 1 card."].includes(effect.replace(/\byour (?:every )?turn,?\s+/, 'your every turn ').replace(/\b(?:you )?may fertilize\b/, 'fertilize').replace(/\b[23] or more adjacent verdant terrains\b/, '4 or more adjacent verdant terrains'))) return 'expansive_ivy';
+      && ['dawn: fertilize an adjacent node with no terrain. then if there are 4 or more adjacent verdant terrains, draw a card.',
+        "verdant patron’s dawn: fertilize 1 on any adjacent node. then if there are 4 or more adjacent verdant terrains, draw 1 card."].includes(effect.replace(/\b(?:you )?may fertilize\b/, 'fertilize').replace(/\b[23] or more adjacent verdant terrains\b/, '4 or more adjacent verdant terrains'))) return 'expansive_ivy';
     if (card?.title === 'Bramble Briar'
-      && effect === "at the beginning of the verdant patron's turn, remove two empty verdant terrains to reclaim any event from the archive to your hand. if you can't, remove this entity.") return 'bramble_briar';
+      && effect === "verdant patron’s dawn: remove two empty verdant terrains to reclaim any event from the archive to your hand. if you can't, remove this entity.") return 'bramble_briar';
     if (card?.title === 'Garden of Shared Roots'
-      && effect === 'when placed, you may create any terrain on an adjacent blank node. at the beginning of your turn, draw 1 card if the terrain under this entity is entangled.') return 'garden_shared_roots';
+      && effect === 'when placed, you may create any terrain on an adjacent blank node. dawn: draw 1 card if the terrain under this entity is entangled.') return 'garden_shared_roots';
     if (card?.title === 'Mirrorpool Shrine'
-      && effect === 'at the beginning of your turn, draw 1 card for each adjacent flow entity on a flow terrain.') return 'mirrorpool_shrine';
+      && effect === 'dawn: draw 1 card for each adjacent flow entity on a flow terrain.') return 'mirrorpool_shrine';
     return null;
   }
   function beginningEffectAvailable(card) {
     const effect = normalizedPlayEffect(card?.effect);
     const patron = room.turn_player_id === room.host_id ? room.host_patron_name : room.guest_patron_name;
     if (beginningEffectKind(card) === 'efficient_grid') return getPatronFactionIcon(patron).faction === 'Brightworks';
-    if (!/^at the beginning of (?:the )?verdant patron's turn/.test(effect)) return true;
+    if (!/^verdant patron’s dawn:/.test(effect)) return true;
     return getPatronFactionIcon(patron).faction === 'Verdant';
   }
   function beginningEffectOptional(card) {
