@@ -1119,7 +1119,7 @@ function initializeCardFilters(prefix, types, render) {
   const sets = [...$('#card-form').elements.card_set.options].map(option => [option.value, option.textContent]);
   renderFilterOptions(`${prefix}-filter-set`, sets, render, { iconKind: 'set' });
   const trigger = $(`#${prefix}-filter-trigger`);
-  const table = prefix === 'card' ? $('#cards-view .card-table-shell') : null;
+  const table = prefix === 'card' ? $('#cards-view .card-table-shell') : $('.deck-card-table-shell');
   initializePickerMenu(trigger, $(`#${prefix}-filter-menu`), trigger.closest('.card-filters'), table);
 }
 
@@ -1299,8 +1299,8 @@ function canEditCardTableField(card, field) {
   return canEditCard(card);
 }
 
-function cardTableField(card, field, label, value, options, className) {
-  if (!canEditCardTableField(card, field)) {
+function cardTableField(card, field, label, value, options, className, editable = true) {
+  if (!editable || !canEditCardTableField(card, field)) {
     const cell = document.createElement('span');
     cell.className = className;
     cell.textContent = options.get(value) ?? value;
@@ -1400,9 +1400,9 @@ function decorateSetSelect(select) {
   select.prepend(trigger);
 }
 
-function cardTableSetCell(card, setLabels) {
+function cardTableSetCell(card, setLabels, editable) {
   const set = card.card_set ?? '';
-  const field = cardTableField(card, 'card_set', 'Set', set, setLabels, 'card-list-set');
+  const field = cardTableField(card, 'card_set', 'Set', set, setLabels, 'card-list-set', editable);
   if (field.tagName === 'SELECT') {
     decorateSetSelect(field);
   } else {
@@ -1430,23 +1430,49 @@ function loadDeckFilterContents(deckId) {
   }).catch(() => {
     entry.failed = true;
   }).finally(() => {
-    if (deckFilterContents.get(deckId) === entry && cardFilterStates('card-filter-deck').has(deckId)) renderCardList();
+    if (deckFilterContents.get(deckId) !== entry) return;
+    if (cardFilterStates('card-filter-deck').has(deckId)) renderCardList();
+    if (cardFilterStates('deck-card-filter-deck').has(deckId)) renderDeckCards();
   });
 }
 
-function renderCardList() {
-  const query = $('#card-search').value.trim().toLocaleLowerCase();
-  const list = $('#card-list');
-  list.replaceChildren();
-  const allCards = [...state.cards, ...patronCards, ...terrainCards];
-  renderTagFilters('card-filter-tags', allCards, renderCardList);
+function cardTableLabels() {
+  const setLabels = new Map([...$('#card-form').elements.card_set.options].map(option => [option.value, option.textContent]));
+  const onlineStatusLabels = new Map([...$('#card-form').elements.online_status.options].map(option => [option.value, option.textContent]));
+  const statusLabels = new Map(['draft', 'ready'].map(status => [status, cardTestingStatusLabel(status)]));
+  return { setLabels, onlineStatusLabels, statusLabels };
+}
+
+function appendCardColumns(row, card, { setLabels, onlineStatusLabels, statusLabels }, editable = true) {
+  const onlineStatusValue = card.fullArtTerrain ? '—' : card.online_status || 'todo';
+  const testingStatus = card.testing_status === 'ready' ? 'ready' : 'draft';
+  const statusCell = cardTableField(card, 'testing_status', 'Status', testingStatus, statusLabels,
+    `card-testing-status${testingStatus === 'ready' ? ' ready' : ''}`, editable);
+  statusCell.hidden = Boolean(card.fullArtTerrain);
+  row.append(statusCell);
+  const onlineStatusStyle = card.fullArtTerrain ? '' : ` card-testing-status${onlineStatusValue === 'done' ? ' ready' : ''}`;
+  row.append(cardTableField(card, 'online_status', 'Online', onlineStatusValue, onlineStatusLabels,
+    `card-list-online-status${onlineStatusStyle}`, editable));
+  row.append(cardTableSetCell(card, setLabels, editable));
+  const meta = document.createElement('small');
+  meta.className = 'card-list-owner';
+  const authorIds = initialCardAuthorIds(card);
+  const names = authorIds.length ? [] : cardAuthorNames(card);
+  if (authorIds.length || names.length > 1) {
+    meta.append(authorDisplayElement(authorIds, null, { avatarsOnly: true, names }));
+  } else {
+    meta.textContent = names.join(', ');
+  }
+  row.append(meta);
+}
+
+function deckMembershipFilter(prefix, list, render, query = '') {
   const decksById = new Map(state.decks.map(deck => [deck.id, deck]));
   const deckOptions = [...decksById.values()].sort((a, b) => a.name.localeCompare(b.name));
-  renderFilterOptions('card-filter-deck', deckOptions.map(deck => [deck.id, deck.name]), renderCardList);
-  $('#card-filter-deck').parentElement.hidden = !deckOptions.length;
-  const deckFilter = cardFilterStates('card-filter-deck');
-  const filters = readCardFilters('card');
-  renderActiveCardFilters('card', renderCardList, $('#card-search').value.trim());
+  renderFilterOptions(prefix + "-filter-deck", deckOptions.map(deck => [deck.id, deck.name]), render);
+  $('#' + prefix + '-filter-deck').parentElement.hidden = !deckOptions.length;
+  const deckFilter = cardFilterStates(prefix + "-filter-deck");
+  renderActiveCardFilters(prefix, render, query);
   for (const id of deckFilter.keys()) {
     if (!deckFilterContents.has(id)) loadDeckFilterContents(id);
   }
@@ -1457,22 +1483,35 @@ function renderCardList() {
   }));
   const failed = activeDecks.filter(deck => deck.failed);
   if (failed.length || activeDecks.some(deck => !deck.cardIds)) {
-    $('#cards-summary').replaceChildren();
+    if (prefix === 'card') $('#cards-summary').replaceChildren();
     if (failed.length) {
       list.append(button(t('Could not load decks. Retry'), () => {
         for (const deck of failed) deckFilterContents.delete(deck.id);
-        renderCardList();
+        render();
       }));
     } else list.textContent = t('Loading decks…');
-    return;
+    return null;
   }
-  const setLabels = new Map([...$('#card-form').elements.card_set.options].map(option => [option.value, option.textContent]));
-  const onlineStatusLabels = new Map([...$('#card-form').elements.online_status.options].map(option => [option.value, option.textContent]));
-  const statusLabels = new Map(['draft', 'ready'].map(status => [status, cardTestingStatusLabel(status)]));
-  const filteredCards = allCards.filter(card => {
-    if (!matchesCardTitle(card, query) || !matchesCardFilters(card, filters)) return false;
+  return card => {
     const memberships = activeDecks.filter(deck => deck.cardIds.has(card.id) || deck.patronId === card.id).map(deck => deck.id);
     return matchesFilter(deckFilter, memberships);
+  };
+}
+
+function renderCardList() {
+  const query = $('#card-search').value.trim().toLocaleLowerCase();
+  const list = $('#card-list');
+  list.replaceChildren();
+  const allCards = [...state.cards, ...patronCards, ...terrainCards];
+  renderTagFilters('card-filter-tags', allCards, renderCardList);
+  const matchesDeck = deckMembershipFilter('card', list, renderCardList, $('#card-search').value.trim());
+  if (!matchesDeck) return;
+  const filters = readCardFilters('card');
+  const labels = cardTableLabels();
+  const { setLabels, onlineStatusLabels, statusLabels } = labels;
+  const filteredCards = allCards.filter(card => {
+    if (!matchesCardTitle(card, query) || !matchesCardFilters(card, filters)) return false;
+    return matchesDeck(card);
   });
   renderCollectionSummary(filteredCards);
   for (const card of filteredCards.sort((a, b) => localizedCardTitle(a).localeCompare(localizedCardTitle(b)))) {
@@ -1503,25 +1542,7 @@ function renderCardList() {
     title.className = `card-list-title ${terrainClass(card.terrain)}`;
     title.textContent = localizedCardTitle(card);
     row.append(cardListIcons(card), title);
-    const testingStatus = card.testing_status === 'ready' ? 'ready' : 'draft';
-    const statusCell = cardTableField(card, 'testing_status', 'Status', testingStatus, statusLabels,
-      `card-testing-status${testingStatus === 'ready' ? ' ready' : ''}`);
-    statusCell.hidden = Boolean(card.fullArtTerrain);
-    row.append(statusCell);
-    const onlineStatusStyle = card.fullArtTerrain ? '' : ` card-testing-status${onlineStatusValue === 'done' ? ' ready' : ''}`;
-    row.append(cardTableField(card, 'online_status', 'Online', onlineStatusValue, onlineStatusLabels,
-      `card-list-online-status${onlineStatusStyle}`));
-    row.append(cardTableSetCell(card, setLabels));
-    const meta = document.createElement('small');
-    meta.className = 'card-list-owner';
-    const authorIds = initialCardAuthorIds(card);
-    const names = authorIds.length ? [] : cardAuthorNames(card);
-    if (authorIds.length || names.length > 1) {
-      meta.append(authorDisplayElement(authorIds, null, { avatarsOnly: true, names }));
-    } else {
-      meta.textContent = names.join(', ');
-    }
-    row.append(meta);
+    appendCardColumns(row, card, labels);
     list.append(row);
   }
   if (!list.childElementCount) list.textContent = t('No cards found.');
@@ -2190,11 +2211,13 @@ function renderDeckCards() {
   const deckCards = state.cards.filter(card => state.deckCards.some(item => item.card_id === card.id && item.copies > 0));
   renderTagFilters('deck-card-filter-tags', deckCards, renderDeckCards);
   const filters = readCardFilters('deck-card');
-  renderActiveCardFilters('deck-card', renderDeckCards);
+  const matchesDeck = deckMembershipFilter('deck-card', list, renderDeckCards);
+  if (!matchesDeck) { renderDeckSummary(); return; }
+  const labels = cardTableLabels();
   const mine = Boolean(state.user && (state.deck.owner_id === state.user.id || state.isAdmin));
   for (const card of state.cards) {
     const copies = state.deckCards.find(item => item.card_id === card.id)?.copies || 0;
-    if (!copies || !matchesCardFilters(card, filters)) continue;
+    if (!copies || !matchesCardFilters(card, filters) || !matchesDeck(card)) continue;
     const row = document.createElement('div'); row.className = `card-list-item deck-card-row${state.deckPreviewCard?.id === card.id ? ' selected' : ''}`;
     row.dataset.cardId = card.id;
     row.setAttribute('role', 'button');
@@ -2261,8 +2284,10 @@ function renderDeckCards() {
     } else {
       const count = document.createElement('strong'); count.textContent = `×${copies}`; row.append(count);
     }
+    appendCardColumns(row, card, labels, false);
     list.append(row);
   }
+  sizeCardColumns('deck-card');
   if (!list.childElementCount) list.textContent = state.deckCards.some(item => item.copies > 0) ? t('No cards found.') : t('This deck has no cards.');
   renderDeckSummary();
 }
@@ -3215,10 +3240,14 @@ const cardColumnCells = {
 };
 const cardColumnMeasure = document.createElement('canvas').getContext('2d');
 
-function sizeCardColumns() {
-  const table = $('#cards-view .card-table-shell');
-  const list = $('#card-list');
-  const heading = $('.card-list-head');
+function cardTableElements(prefix) {
+  const list = prefix === 'card' ? $('#card-list') : $('#deck-cards');
+  const table = list.closest('.card-table-shell, .deck-card-table-shell');
+  return { table, list, heading: table.querySelector('.list-table-head') };
+}
+
+function sizeCardColumns(prefix = 'card') {
+  const { table, list, heading } = cardTableElements(prefix);
   const measure = (element, text = element.textContent) => {
     const style = getComputedStyle(element);
     cardColumnMeasure.font = [style.fontWeight, style.fontSize, style.fontFamily].join(' ');
@@ -3250,11 +3279,12 @@ function sizeCardColumns() {
   table.style.setProperty('--card-list-width', Math.max(0, contentWidth) + 'px');
 }
 
-function initializeCardColumns() {
-  const table = $('#cards-view .card-table-shell');
-  const menu = $('#card-column-menu');
-  const trigger = $('#card-column-trigger');
-  const storageKey = 'helianthe-hidden-card-columns';
+function initializeCardColumns(prefix) {
+  const { table, list, heading } = cardTableElements(prefix);
+  const resize = () => sizeCardColumns(prefix);
+  const menu = $('#' + prefix + '-column-menu');
+  const trigger = $('#' + prefix + '-column-trigger');
+  const storageKey = 'helianthe-hidden-' + prefix + '-columns';
   const compact = window.matchMedia('(max-width: 600px)');
   const options = [...menu.querySelectorAll('input[type="checkbox"]')];
   let hidden = [];
@@ -3266,6 +3296,7 @@ function initializeCardColumns() {
 
   function applyColumns() {
     const tracks = ['[icons] var(--card-icons-width)', '[name] minmax(var(--card-name-width, 0px), 1fr)'];
+    if (prefix === 'deck-card') tracks.push('[copies] 5rem');
     for (const option of options) {
       const column = option.value;
       const available = column !== 'author' || !compact.matches;
@@ -3285,19 +3316,19 @@ function initializeCardColumns() {
   });
   compact.addEventListener('change', applyColumns);
   initializePickerMenu(trigger, menu, trigger);
-  const list = $('#card-list');
   list.addEventListener('scroll', () => {
-    $('.card-list-head').style.translate = -list.scrollLeft + 'px 0';
+    heading.style.translate = -list.scrollLeft + 'px 0';
   }, { passive: true });
-  new ResizeObserver(sizeCardColumns).observe(list);
-  document.fonts.ready.then(sizeCardColumns);
-  menu.addEventListener('change', sizeCardColumns);
-  compact.addEventListener('change', sizeCardColumns);
+  new ResizeObserver(resize).observe(list);
+  document.fonts.ready.then(resize);
+  menu.addEventListener('change', resize);
+  compact.addEventListener('change', resize);
   applyColumns();
-  sizeCardColumns();
+  resize();
 }
 
-initializeCardColumns();
+initializeCardColumns('card');
+initializeCardColumns('deck-card');
 $('#card-search').addEventListener('input', renderCardList);
 initializeCardFilters('card', ['Entity', 'Event', 'Patron', 'Terrain', 'Others'], renderCardList);
 $('#card-clear-filters').addEventListener('click', () => {
@@ -3343,7 +3374,7 @@ document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
   closeCardSearchSuggestions($('#deck-card-search'), $('#deck-card-search-suggestions'));
 });
-initializeCardFilters('deck-card', ['Entity', 'Event'], renderDeckCards);
+initializeCardFilters('deck-card', ['Entity', 'Event', 'Patron', 'Terrain', 'Others'], renderDeckCards);
 $('#deck-card-clear-filters').addEventListener('click', () => {
   clearCardFilters('deck-card');
   renderDeckCards();

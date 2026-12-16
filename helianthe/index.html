@@ -301,7 +301,7 @@
               <div id="deck-card-search-suggestions" class="card-search-suggestions" role="listbox" hidden></div>
             </div>
             <div class="card-filters" aria-label="Filter cards in this deck">
-              <button id="deck-card-filter-trigger" class="filter-trigger" type="button" popovertarget="deck-card-filter-menu" aria-expanded="false" aria-controls="deck-card-filter-menu">Filters</button>
+              <button id="deck-card-filter-trigger" class="filter-trigger" type="button" popovertarget="deck-card-filter-menu" aria-expanded="false" aria-controls="deck-card-filter-menu" aria-label="Filters" title="Filters"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 7v5l-4 2v-7z"/></svg></button>
               <div id="deck-card-active-filters" class="active-card-filters" role="group" aria-label="Active filters"></div>
               <button id="deck-card-clear-filters" class="clear-card-filters" type="button" aria-controls="deck-cards">Clear filters</button>
               <div id="deck-card-filter-menu" class="filter-menu" popover="auto">
@@ -311,13 +311,23 @@
                   <div class="filter-group" role="group" aria-label="Status"><span>Status</span><div id="deck-card-filter-status" class="filter-options"></div></div>
                   <div class="filter-group" role="group" aria-label="Set"><span>Set</span><div id="deck-card-filter-set" class="filter-options"></div></div>
                   <div class="filter-group" role="group" aria-label="Author"><span>Author</span><div id="deck-card-filter-author" class="filter-options"></div></div>
+                  <div class="filter-group" role="group" aria-label="Decks" hidden><span>Decks</span><div id="deck-card-filter-deck" class="filter-options"></div></div>
                   <div class="filter-group" role="group" aria-label="Tags"><span>Tags</span><div id="deck-card-filter-tags" class="filter-options"></div></div>
                 </div>
               </div>
             </div>
           </div>
           <div class="deck-card-table-shell">
-            <div class="list-table-head deck-card-list-head" aria-hidden="true"><span></span><span>Card name</span><span>Copies</span></div>
+            <div class="list-table-head deck-card-list-head">
+          <button type="button" id="deck-card-column-trigger" class="filter-trigger" popovertarget="deck-card-column-menu" aria-controls="deck-card-column-menu" aria-expanded="false" aria-label="Choose visible columns" title="Columns"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14m6-14v14"/></svg></button>
+          <span>Card name</span><span>Copies</span><span data-card-column="status">Status</span><span data-card-column="online">Online</span><span data-card-column="set">Set</span><span data-card-column="author">Author</span>
+        </div>
+        <div id="deck-card-column-menu" class="filter-menu author-content-menu card-column-menu" popover="auto" role="group" aria-label="Choose visible columns">
+          <label><input type="checkbox" value="status" checked> Status</label>
+          <label><input type="checkbox" value="online" checked> Online</label>
+          <label><input type="checkbox" value="set" checked> Set</label>
+          <label><input type="checkbox" value="author" checked> Author</label>
+        </div>
             <div id="deck-cards" class="deck-cards"></div>
           </div>
         </section>
