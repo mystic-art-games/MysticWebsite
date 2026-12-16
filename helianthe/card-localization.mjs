@@ -97,9 +97,24 @@ export function polishCardEffect(card) {
   return translation?.effect === normalizeEffect(original) ? translation.translatedEffect || '' : '';
 }
 
+function concisePolishTargets(text) {
+  return text
+    .replace(/\b(?:tę kartę|ta karta) Ogniwa/giu, phrase => phrase.startsWith('T') ? 'To Ogniwo' : 'to Ogniwo')
+    .replace(/\btej karty Ogniwa/giu, 'tego Ogniwa')
+    .replace(/\btą kartą Ogniwa/giu, 'tym Ogniwem')
+    .replace(/\bna tej karcie Ogniwa/giu, 'na tym Ogniwie')
+    .replace(/\btej karcie Ogniwa/giu, 'temu Ogniwu')
+    .replace(/\bto Ogniwo zmienia typ na Przepływ\. Jeśli zostałaby usunięta/giu, 'To Ogniwo zmienia typ na Przepływ. Jeśli zostałoby usunięte')
+    .replace('pod tym Ogniwem, nawet jeśli się nie przemieściła', 'pod tym Ogniwem, nawet jeśli się nie przemieściło')
+    .replace('grupie Zieleni tej karty', 'grupie Zieleni tego Ogniwa')
+    .replace('usuń to Ogniwo. Jeśli jej Teren', 'usuń to Ogniwo. Jeśli jego Teren')
+    .replace(/\bdowoln(?:y|a|ą|e|ego|ej|ym|ych) (?=(?:(?:pust\p{L}+|sąsiedni\p{L}*|chronion\p{L}+|inn\p{L}+) )*(?:Teren\p{L}*|Stref\p{L}*|Wydarzeni\p{L}*|Ogniw\p{L}*|kart\p{L}* Ogniwa)(?!\p{L}))/giu,
+      (word, offset, source) => /(?:umieścić|umieść|wywołać|wywołaj)(?: to Ogniwo)? na $/i.test(source.slice(0, offset)) ? word : '');
+}
+
 export function capitalizePolishGameTerms(text) {
   return text.replace(/^(?!\s*(?:Credo|Coredo):).+$/gm, line =>
-    polishPhaseLabels(polishActionLabels(line)).replace(/(?<!\p{L})(?:region(?:u|owi|em|ie|y|ów|om|ami|ach)?|stref(?:a|y|ie|ę|ą|o|om|ami|ach)?|teren(?:u|em|ie|y|ów|om|ami|ach)?|wydarze(?:ń|ni(?:e|a|u|em|om|ami|ach))|ogniw(?:o|a|u|em|ie|om|ami|ach)?|patron(?:a|em|ie|i|owie|ów|om|ami|ach)?)(?!\p{L})/gu,
+    concisePolishTargets(polishPhaseLabels(polishActionLabels(line))).replace(/(?<!\p{L})(?:region(?:u|owi|em|ie|y|ów|om|ami|ach)?|stref(?:a|y|ie|ę|ą|o|om|ami|ach)?|teren(?:u|em|ie|y|ów|om|ami|ach)?|wydarze(?:ń|ni(?:e|a|u|em|om|ami|ach))|ogniw(?:o|a|u|em|ie|om|ami|ach)?|patron(?:a|em|ie|i|owie|ów|om|ami|ach)?)(?!\p{L})/gu,
       word => word[0].toUpperCase() + word.slice(1)));
 }
 

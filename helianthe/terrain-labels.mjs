@@ -89,10 +89,24 @@ export function polishPhaseLabels(text) {
     });
 }
 
-export const cardEffectLabel = effect => phaseLabels(routeLabel(effect)).replace(/\bSymbiosis\b/gi, 'Vestige').replace(/\bWorld\b/g, 'Region').replace(/\bNodes?\b/g, word => word === 'Node' ? 'Zone' : 'Zones');
+export function conciseTargets(text) {
+  // Keep unrestricted creation, placement, quantities and conditions explicit.
+  return text.replace(/\bany another Entity\b/gi, match => match.slice(4))
+    .replace(/\bIf any of adjacent Flow Entities would be removed/gi, match => match[0] + 'f an adjacent ' + (match.includes('Flow') ? 'Flow Entity' : 'flow entity') + ' would be removed')
+    .replace(/\bany (two entities|2 terrains|adjacent zones)\b/gi, '$1')
+    .replace(/\bany two terrain's\b/gi, 'two terrains')
+    .replace(/\bany (terrain under this entity)\b/gi, 'the $1')
+    .replace(/\b(remove|protect|unprotect|choose|relocate|transform|move|reclaim|back|crisis|from|under|on|to|entangle) any ((?:(?:adjacent|empty|protected|unprotected|flow|verdant|vestige|symbiosis|radiance|radiany) )*(?:terrain|entity|event|zone|node))\b/gi,
+      (match, action, target, offset, source) => {
+        if (/^(on|to)$/i.test(action) && /(?:place(?:d)?|evoke(?:d)?)(?: this entity)? $/i.test(source.slice(0, offset))) return match;
+        return action + (/^[aeiou]/i.test(target) ? ' an ' : ' a ') + target;
+      });
+}
+
+export const cardEffectLabel = effect => conciseTargets(phaseLabels(routeLabel(effect))).replace(/\bSymbiosis\b/gi, 'Vestige').replace(/\bWorld\b/g, 'Region').replace(/\bNodes?\b/g, word => word === 'Node' ? 'Zone' : 'Zones');
 
 export function normalizedPlayEffect(effect) {
-  return phaseLabels(actionLabels(effect))
+  return conciseTargets(phaseLabels(actionLabels(effect)))
     .replace(/Patron\x27s (Dawn|Dusk):/gi, "Patron’s $1:")
     .replace(/\blink (the terrain|any)\b/gi, 'entangle $1')
     .replace(/\bcreate a route from\b/gi, 'entangle')

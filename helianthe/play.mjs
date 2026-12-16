@@ -359,12 +359,12 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   const turnPhaseIndex = state => phaseOrder.indexOf(state === 'draw' ? 'beginning' : state);
   let phaseAdvanceTimer = null, phaseAdvanceKey = '', phaseAdvanceRetryAt = 0;
   const eventEffects = {
-    'Static Insulation': ['protect any terrain.', 'protect', 'Terrain'],
-    'Verdant Faultline': ['unprotect any entity.', 'unprotect_entity', 'protected Entity'],
-    'Beacon Grid': ['add 2 lumens on any radiance terrain.', 'lumens_two', 'Radiance Terrain'],
-    'Breachside Repairs': ['add 1 lumen on any radiance terrain. draw 1 card.', 'lumen_draw', 'Radiance Terrain'],
-    'Controlled Overload': ['add 3 lumens on any radiance terrain. unprotect it.', 'lumens_three_unprotect', 'Radiance Terrain'],
-    'Grid Stabilization': ['protect any radiance terrain with at least 1 lumen. draw 1 card.', 'protect_radiance_draw', 'Radiance Terrain with at least 1 Lumen'],
+    'Static Insulation': ['protect a terrain.', 'protect', 'Terrain'],
+    'Verdant Faultline': ['unprotect an entity.', 'unprotect_entity', 'protected Entity'],
+    'Beacon Grid': ['add 2 lumens on a radiance terrain.', 'lumens_two', 'Radiance Terrain'],
+    'Breachside Repairs': ['add 1 lumen on a radiance terrain. draw 1 card.', 'lumen_draw', 'Radiance Terrain'],
+    'Controlled Overload': ['add 3 lumens on a radiance terrain. unprotect it.', 'lumens_three_unprotect', 'Radiance Terrain'],
+    'Grid Stabilization': ['protect a radiance terrain with at least 1 lumen. draw 1 card.', 'protect_radiance_draw', 'Radiance Terrain with at least 1 Lumen'],
     'Feel the Power': ['draw a card for every 4 lumen counters in the world', 'draw_from_lumens', ''],
     'Path of Radiance': ['remove all lumen counters from the world, draw that many cards minus 8', 'clear_lumens_draw', ''],
     'Greenway Advance': ['fertilize 2.', 'fertilize_two', 'empty space for the first Fertilize token'],
@@ -373,16 +373,16 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     'Festival of New Canopies': ['draw 2 cards, then discard 1 card.', 'draw_two_discard_one', ''],
   };
   const printedEventEffects = {
-    'Dematerialize': [['choose any unprotected entity in the world and trigger its "when place" effect. then remove it.', 'dematerialize', 'an unprotected Entity']],
+    'Dematerialize': [['choose an unprotected entity in the world and trigger its "when place" effect. then remove it.', 'dematerialize', 'an unprotected Entity']],
     'Festival of New Canopies': [['draw 2 cards. discard 2 cards.', 'draw_two_discard_two', '']],
-    'Spark of Invention': [['reclaim any event from archive to your hand.', 'recall_event', '']],
+    'Spark of Invention': [['reclaim an event from archive to your hand.', 'recall_event', '']],
     'Grid Reconfiguration': [["transform terrain to different type if there's no entity.", 'reconfigure', 'unoccupied Terrain']],
     'Greenway Advance': [['create verdant terrain on a legal blank node. then create verdant terrain on a legal blank node adjacent to it.', 'greenway', 'empty space adjacent to Terrain']],
     'Greenway Accord': [['choose one connected group of symbiosis terrain. remove crisis from one node in that group. if the group contains at least 3 nodes, draw 1 card.', 'accord', 'Vestige Terrain']],
     'Tangle': [['choose a node with 2 adjacent verdant terrains. remove all counters from that node, then remove the terrain and the entity on that node.', 'tangle', 'Zone next to at least two Verdant Terrain cards']],
     'Fertile Rain': [['remove entity from verdant terrain to fertilize 2 on adjacent nodes.', 'fertile_rain', 'Verdant Terrain with an Entity']],
     'Seed Caravan': [['create verdant terrain on a legal blank node adjacent to a verdant node. draw 2 cards, then discard 1 card.', 'seed_caravan', 'empty space adjacent to Verdant Terrain']],
-    'Static Insulation': [['create 1 shield token on any terrain.', 'protect', 'Terrain']],
+    'Static Insulation': [['create 1 shield token on a terrain.', 'protect', 'Terrain']],
     'Beacon Grid': [['add 2 lumens on radiance terrain.', 'lumens_two', 'Radiance Terrain']],
     'Breachside Repairs': [['add 1 lumen on radiance terrain. draw 1 card.', 'lumen_draw', 'Radiance Terrain']],
     'Grid Stabilization': [['remove crisis from radiance terrain with at least 1 lumen. draw 1 card.', 'restore_radiance_draw', 'Radiance Terrain with at least 1 Lumen']],
@@ -391,7 +391,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     'Verdant Vineroots': [['fertilize target node with no terrain. draw a card', 'fertilize_draw', 'empty space to Fertilize']],
     'Controlled Overload': [['add 3 lumens on radiance terrain and mark this terrain with crisis.', 'lumens_three_crisis', 'Radiance Terrain']],
     'Rootline Breach': [['transform a radiance node into verdant. remove crisis from it.', 'rootline', 'Radiance Terrain']],
-    'Skyfire': [['remove any terrain along with entity on it.', 'dissolve_terrain', 'Terrain'], ['remove any terrain.', 'dissolve_terrain', 'Terrain'], ['remove any entity.', 'dissolve_entity', 'Entity']],
+    'Skyfire': [['remove a terrain along with entity on it.', 'dissolve_terrain', 'Terrain'], ['remove a terrain.', 'dissolve_terrain', 'Terrain'], ['remove an entity.', 'dissolve_entity', 'Entity']],
   };
   function eventSupport(card) {
     if (card?.card_type === 'Event' && !String(card.effect || '').trim()) return ['', 'none', ''];
@@ -778,15 +778,15 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (card?.title === 'Efficient Grid'
       && /^radiant patron’s dawn: luminate 1\b/.test(effect)) return 'efficient_grid';
     if (card?.title === 'Solar Converter'
-      && /^dawn: you (?:can|may) remove 2 lumen counters? from terrain this entity is placed on,? to put a shield or crisis counter on any adjacent terrain\.?$/.test(effect)) return 'solar_converter';
+      && /^dawn: you (?:can|may) remove 2 lumen counters? from terrain this entity is placed on,? to put a shield or crisis counter on an adjacent terrain\.?$/.test(effect)) return 'solar_converter';
     if (card?.title === 'Orchard Warden'
       && ['dawn: fertilize 1 on adjacent node.',
-        "verdant patron’s dawn: fertilize 1 on any adjacent empty node."].includes(effect)) return 'orchard_warden';
+        "verdant patron’s dawn: fertilize 1 on an adjacent empty node."].includes(effect)) return 'orchard_warden';
     if (card?.title === 'Expansive Ivy'
       && ['dawn: fertilize an adjacent node with no terrain. then if there are 4 or more adjacent verdant terrains, draw a card.',
-        "verdant patron’s dawn: fertilize 1 on any adjacent node. then if there are 4 or more adjacent verdant terrains, draw 1 card."].includes(effect.replace(/\b(?:you )?may fertilize\b/, 'fertilize').replace(/\b[23] or more adjacent verdant terrains\b/, '4 or more adjacent verdant terrains'))) return 'expansive_ivy';
+        "verdant patron’s dawn: fertilize 1 on an adjacent node. then if there are 4 or more adjacent verdant terrains, draw 1 card."].includes(effect.replace(/\b(?:you )?may fertilize\b/, 'fertilize').replace(/\b[23] or more adjacent verdant terrains\b/, '4 or more adjacent verdant terrains'))) return 'expansive_ivy';
     if (card?.title === 'Bramble Briar'
-      && effect === "verdant patron’s dawn: remove two empty verdant terrains to reclaim any event from the archive to your hand. if you can't, remove this entity.") return 'bramble_briar';
+      && effect === "verdant patron’s dawn: remove two empty verdant terrains to reclaim an event from the archive to your hand. if you can't, remove this entity.") return 'bramble_briar';
     if (card?.title === 'Garden of Shared Roots'
       && effect === 'when placed, you may create any terrain on an adjacent blank node. dawn: draw 1 card if the terrain under this entity is entangled.') return 'garden_shared_roots';
     if (card?.title === 'Mirrorpool Shrine'
