@@ -27,7 +27,7 @@ export const polish = {
   "A new way to shape the world": "Nowy sposób kształtowania świata",
   "A slow start grows stronger as more Terrain cards enter the shared layout.": "Frakcja rozwija się powoli i zyskuje na sile w miarę rozrastania się wspólnego układu.",
   "A thematic term for Transforming developed or damaged Terrain into Verdant.": "Określenie na przekształcanie zabudowanego lub uszkodzonego terenu w teren Zieleni.",
-  "A shared world": "Wspólny świat",
+  "A shared world, different visions of the future": "Wspólny świat, odmienne wizje przyszłości",
   "About": "O grze",
   "About Helianthe": "O Helianthe",
   "About Helianthe sections": "Sekcje informacji o Helianthe",
