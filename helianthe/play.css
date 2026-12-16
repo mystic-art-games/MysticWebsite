@@ -812,7 +812,7 @@ body:has(#play-view:not([hidden]) #play-game:not([hidden])) { height: 100dvh; mi
   .play-game-log { height: clamp(3rem, 14dvh, 7rem); }
   .play-game-phases { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: .5rem; padding: .3rem .5rem; }
   .play-game-turn-owner, .play-game-phase-list { margin: 0; }
-  .play-game-phase-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .2rem; }
+  .play-game-phase-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .2rem; }
   .play-game-phase-list li { min-height: 1.1rem; padding: .1rem .15rem; font-size: .65rem; }
 }
 @media (max-width: 650px) {
