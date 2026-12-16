@@ -142,7 +142,7 @@ export const polish = {
   "Choose an empty Zone for Verdant Terrain": "Wybierz pustą Strefę dla Terenu Zieleni",
   "Choose a Zone for the first Fertilize token": "Wybierz Strefę dla pierwszego znacznika użyźnienia",
   "Choose a Zone for the second Fertilize token": "Wybierz Strefę dla drugiego znacznika użyźnienia",
-  "Choose an empty Zone for Equatorial Forests": "Wybierz pustą Strefę dla Lasów równikowych",
+  "Choose an empty Zone for Equatorial Forests": "Wybierz pustą Strefę dla Lasów Równikowych",
   "No adjacent empty Zone": "Brak sąsiedniej pustej Strefy",
   "No adjacent empty Zone. The Horizon and Archive are empty.": "Brak sąsiedniej pustej Strefy. Horyzont i Archiwum są puste.",
   "Zone next to at least two Verdant Terrain cards": "Strefa obok co najmniej dwóch kart Terenu Zieleni",

@@ -25,14 +25,78 @@ const normalizeEffect = value => cardEffectLabel(value).replace(/\s+/g, ' ').tri
 const polishByTitle = new Map(polishCards.map(([title, name, effect, translatedEffect]) =>
   [title, { name, effect: normalizeEffect(effect), translatedEffect }]));
 
+const minorTitleWords = new Set([
+  "a",
+  "aby",
+  "albo",
+  "ale",
+  "ani",
+  "aż",
+  "bo",
+  "by",
+  "czy",
+  "gdy",
+  "i",
+  "jak",
+  "lecz",
+  "lub",
+  "oraz",
+  "więc",
+  "że",
+  "żeby",
+  "bez",
+  "dla",
+  "do",
+  "dzięki",
+  "ku",
+  "między",
+  "na",
+  "nad",
+  "nade",
+  "o",
+  "od",
+  "ode",
+  "po",
+  "pod",
+  "pode",
+  "ponad",
+  "przed",
+  "przede",
+  "przez",
+  "przeze",
+  "przy",
+  "spod",
+  "sprzed",
+  "u",
+  "w",
+  "we",
+  "wśród",
+  "z",
+  "za",
+  "ze",
+  "znad",
+  "zza",
+  "się"
+]);
+
+export function formatPolishCardTitle(title) {
+  let first = true;
+  return title.replace(/\p{L}+(?:['’]\p{L}+)*/gu, word => {
+    const lower = word.toLocaleLowerCase('pl');
+    if (!first && minorTitleWords.has(lower)) return lower;
+    first = false;
+    return word[0].toLocaleUpperCase('pl') + word.slice(1);
+  });
+}
+
 export function polishCardTitle(card) {
   const title = typeof card === 'string' ? card : card?.title;
   if (!title) return '';
   const translated = storedTranslationField(card, 'polish_name')?.trim() || polishByTitle.get(title)?.name;
-  if (translated) return translated;
+  if (translated) return formatPolishCardTitle(translated);
   const [, name, epithet] = /^(.+?), (.+)$/.exec(title) || [];
-  if (name && Object.hasOwn(polishFriendPatronEpithets, epithet)) return name + ', ' + polishFriendPatronEpithets[epithet];
-  return /^New Card(?: \d+)?$/.test(title) ? title.replace('New Card', 'Nowa karta') : '';
+  if (name && Object.hasOwn(polishFriendPatronEpithets, epithet)) return formatPolishCardTitle(name + ', ' + polishFriendPatronEpithets[epithet]);
+  return /^New Card(?: \d+)?$/.test(title) ? title.replace('New Card', 'Nowa Karta') : '';
 }
 
 export function localizedCardTitle(card) {

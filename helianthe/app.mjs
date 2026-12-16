@@ -5,7 +5,7 @@ import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawC
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=polish-card-fields-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=locales-1';
-import { localizedCardEffect, localizedCardTitle, matchesCardTitle, polishCardTitle, polishCardEffect, polishRouteEffect, polishPlacedTiming, capitalizePolishGameTerms, setCardTranslationSources } from './card-localization.mjs?v=polish-card-fields-1';
+import { localizedCardEffect, localizedCardTitle, matchesCardTitle, formatPolishCardTitle, polishCardTitle, polishCardEffect, polishRouteEffect, polishPlacedTiming, capitalizePolishGameTerms, setCardTranslationSources } from './card-localization.mjs?v=polish-card-fields-1';
 import { terrainLabel, cardEffectLabel, phaseLabels, conciseTargets } from './terrain-labels.mjs';
 import { createPlayView } from './play.mjs?v=polish-card-fields-1';
 
@@ -1861,7 +1861,7 @@ const showCardEditorLanguagePicker = createLanguagePicker($('#card-editor-langua
 
 function polishTranslationPatch(fields) {
   const patch = {};
-  if (editedPolishFields.has('polish_name')) patch.polish_name = fields.polish_name.value.trim();
+  if (editedPolishFields.has('polish_name')) patch.polish_name = formatPolishCardTitle(fields.polish_name.value.trim());
   if (editedPolishFields.has('polish_effect')) {
     patch.polish_effect = capitalizePolishGameTerms(fields.polish_effect.value.trim()) || null;
     patch.polish_effect_source = patch.polish_effect === null ? null : fields.effect.value.trim();
