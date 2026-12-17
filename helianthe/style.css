@@ -2654,5 +2654,15 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 #selection-actions button { min-height: 2rem; padding: .25rem .65rem; font-size: inherit; }
 #selection-hint { flex-basis: 100%; }
 #selection-status { display: block; padding-block: .25rem; }
-#selection-back, #cards-view.bulk-preview :is(#card-canvas, #preview-note, .card-preview-actions) { display: none !important; }
-#cards-view.bulk-preview #selection-back { display: block !important; width: 100%; aspect-ratio: 5 / 7; border-radius: 4%; }
+#selection-fan, #cards-view.bulk-preview :is(#card-canvas, #preview-note, .card-preview-actions) { display: none !important; }
+#cards-view.bulk-preview #selection-fan {
+  display: grid !important; place-items: center; position: relative; isolation: isolate;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  width: 100%; aspect-ratio: 5 / 7;
+}
+#selection-fan > canvas {
+  grid-area: 1 / 1; width: var(--fan-width); height: auto; min-width: 0; min-height: 0; aspect-ratio: 5 / 7;
+  border-radius: 4% / 3%; transform-origin: 50% 85%;
+  box-shadow: 0 3px 8px rgb(0 23 14 / 24%), 1px 0 2px rgb(0 23 14 / 24%);
+}
+#selection-fan > canvas:first-child { box-shadow: 2px 6px 14px rgb(0 23 14 / 32%); }

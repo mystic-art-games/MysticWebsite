@@ -1284,6 +1284,78 @@ function cardTestingStatusLabel(status) {
 }
 
 const checkedCards = new Map();
+const fanLayers = new Map();
+let activeFanRenders = 0;
+
+async function paintFanLayer(layer) {
+  const { card, canvas, width } = layer;
+  const current = () => fanLayers.get(card.id) === layer;
+  if (card.fullArtTerrain) {
+    const image = new Image();
+    image.src = card.fullArtUrl;
+    await image.decode();
+    if (!current()) return;
+    const full = document.createElement('canvas');
+    drawFullArtCard(full, image, card.artFilter);
+    canvas.width = width;
+    canvas.height = Math.round(width * 1.4);
+    canvas.getContext('2d').drawImage(full, 0, 0, width, canvas.height);
+    return;
+  }
+  const artwork = card.artwork_id ? await getArtworkUrl(card.artwork_id).catch(() => '') : '';
+  if (current()) await renderCard(canvas, { ...card, author: cardAuthorText(card) }, artwork, current,
+    { getPixelWidth: () => width });
+}
+
+function paintPendingFanLayers() {
+  for (const layer of fanLayers.values()) {
+    if (activeFanRenders >= 3) break;
+    if (layer.started) continue;
+    layer.started = true;
+    activeFanRenders++;
+    void paintFanLayer(layer).then(() => { layer.canvas.style.visibility = ''; })
+      .catch(error => status(error.message, true))
+      .finally(() => {
+        activeFanRenders--;
+        paintPendingFanLayers();
+      });
+  }
+}
+
+function syncSelectionFan() {
+  const fan = $('#selection-fan');
+  const cards = checkedCards.size > 1 ? [...checkedCards.values()] : [];
+  if (!cards.length) {
+    fanLayers.clear();
+    fan.replaceChildren();
+    return;
+  }
+  // Keep the first few faces distinct, then compress the spread for large selections.
+  const spread = Math.min(20, 9 + (cards.length - 2) * 4);
+  fan.style.setProperty('--fan-width', (94 - spread * 1.1) + '%');
+  fan.setAttribute('aria-label', $('#selection-count').textContent);
+  for (const id of fanLayers.keys()) {
+    if (!checkedCards.has(String(id))) fanLayers.delete(id);
+  }
+  const faces = cards.map((card, index) => {
+    const width = index === 0 ? 720 : index < 6 ? 420 : 180;
+    let layer = fanLayers.get(card.id);
+    if (layer?.card !== card || layer.width !== width) {
+      const canvas = document.createElement('canvas');
+      canvas.style.visibility = 'hidden';
+      canvas.setAttribute('aria-label', localizedCardTitle(card));
+      layer = { card, canvas, width };
+      fanLayers.set(card.id, layer);
+    }
+    const position = index / (cards.length - 1) - 0.5;
+    layer.canvas.style.zIndex = String(cards.length - index);
+    layer.canvas.style.transform = `translateX(${position * 8}%) rotate(${position * spread}deg)`;
+    return layer.canvas;
+  });
+  fan.replaceChildren(...faces);
+  paintPendingFanLayers();
+}
+
 let selectionAnchor = null;
 const bulkEligible = card => ['Entity', 'Event'].includes(card.card_type) && !card.patron && !card.fullArtTerrain;
 function syncCardSelection() {
@@ -1306,6 +1378,7 @@ function syncCardSelection() {
   $('#selection-add').disabled = !eligible || !state.user;
   $('#selection-hint').hidden = eligible;
   $('#cards-view').classList.toggle('bulk-preview', count > 1);
+  syncSelectionFan();
   if (count === 1) {
     const only = checkedCards.values().next().value;
     if (only.id !== state.card?.id) selectCard(only);
