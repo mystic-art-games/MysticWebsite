@@ -1375,7 +1375,7 @@ function syncCardSelection() {
   $('#selection-actions').hidden = !count;
   $('#selection-count').textContent = t`Selected cards: ${count}`;
   const eligible = [...checkedCards.values()].every(bulkEligible);
-  $('#selection-add').disabled = !eligible || !state.user;
+  $('#selection-add').disabled = !eligible || !state.decks.some(ownsDeck);
   $('#selection-hint').hidden = eligible;
   $('#cards-view').classList.toggle('bulk-preview', count > 1);
   syncSelectionFan();
@@ -1771,9 +1771,13 @@ function canEditDeck(deck) {
   return Boolean(state.user && deck && (deck.owner_id === state.user.id || state.isAdmin));
 }
 
+function ownsDeck(deck) {
+  return Boolean(state.user?.id && deck.owner_id === state.user.id);
+}
+
 function updateAddToDeckButtons(card) {
   const isNonDeckCard = Boolean(card?.patron || card?.fullArtTerrain);
-  const disabled = !state.user || !card || isNonDeckCard || !state.decks.some(deck => state.isAdmin || deck.owner_id === state.user.id);
+  const disabled = !card || isNonDeckCard || !state.decks.some(ownsDeck);
   for (const id of ['add-to-deck', 'deck-add-to-deck', 'patron-add-to-deck']) {
     $(`#${id}`).hidden = id !== 'add-to-deck' || isNonDeckCard;
     $(`#${id}`).disabled = disabled;
@@ -1782,7 +1786,7 @@ function updateAddToDeckButtons(card) {
 
 function openAddToDeckModal(card) {
   if (!card || card.patron || card.fullArtTerrain || !requireAccount()) return;
-  const decks = state.decks.filter(deck => state.isAdmin || deck.owner_id === state.user.id);
+  const decks = state.decks.filter(ownsDeck);
   if (!decks.length) {
     if (Array.isArray(card)) {
       $('#selection-status').hidden = false;
@@ -3805,7 +3809,7 @@ $('#close-add-to-deck').addEventListener('click', closeAddToDeckModal);
 $('#cancel-add-to-deck').addEventListener('click', closeAddToDeckModal);
 $('#confirm-add-to-deck').addEventListener('click', async () => {
   const card = addToDeckCard;
-  const deck = state.decks.find(item => item.id === $('#add-to-deck-select').value);
+  const deck = state.decks.find(item => item.id === $('#add-to-deck-select').value && ownsDeck(item));
   if (!card || !deck || !state.user) return closeAddToDeckModal();
   const button = $('#confirm-add-to-deck');
   const stopLoading = setButtonLoading(button, 'Adding…');
@@ -3820,7 +3824,7 @@ $('#confirm-add-to-deck').addEventListener('click', async () => {
           card_id: item.id, copies: (existing.get(item.id) || 0) + 1,
         })).filter(item => item.copies <= 2);
         if (additions.length) {
-          await api.addDeckSelection(state.user.id, deck, additions, state.isAdmin);
+          await api.addDeckSelection(state.user.id, deck, additions);
           invalidateDeckFilterContents(deck.id);
         }
         message.textContent = t`Added to ${deck.name}: ${additions.length}. Skipped at copy limit: ${card.length - additions.length}.`;
@@ -3842,7 +3846,7 @@ $('#confirm-add-to-deck').addEventListener('click', async () => {
       closeAddToDeckModal();
       return status(t`${deck.name} already has two copies of ${localizedCardTitle(card)}.`);
     }
-    await api.setDeckCard(state.user.id, deck, card.id, copies + 1, state.isAdmin);
+    await api.setDeckCard(state.user.id, deck, card.id, copies + 1);
     invalidateDeckFilterContents(deck.id);
     if (state.deck?.id === deck.id) {
       state.deckCards = await api.listDeckCards(deck.id);
