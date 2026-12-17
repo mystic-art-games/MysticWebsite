@@ -1,4 +1,4 @@
-import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=card-selection-1';
+import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=clear-filters-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-selection-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=effect-spacing-2';
@@ -1195,10 +1195,22 @@ function renderActiveCardFilters(prefix, render, query = '') {
     if (summary.textContent !== t('No active filters')) summary.textContent = t('No active filters');
     return;
   }
-  if (summary.children.length === active.length && active.every(({ group, value, label, mode }, index) => {
+  if (summary.children.length === active.length + 1 && active.every(({ group, value, label, mode }, index) => {
     const data = summary.children[index].dataset;
     return data.group === group && data.value === value && data.label === label && data.mode === mode;
   })) return;
+  const clear = document.createElement('button');
+  clear.type = 'button';
+  clear.className = 'clear-card-filters';
+  clear.textContent = '×';
+  clear.title = t('Clear all filters');
+  clear.setAttribute('aria-label', clear.title);
+  clear.addEventListener('click', () => {
+    clearCardFilters(prefix);
+    if (prefix === 'card') $('#card-search').value = '';
+    render();
+    $(`#${prefix}-filter-trigger`).focus();
+  });
   summary.replaceChildren(...active.map(({ group, value, label, mode }, index) => {
     const excluded = mode === 'mixed';
     const chip = removableChip(label, excluded ? `Remove exclusion: ${label}` : `Remove filter: ${label}`, () => {
@@ -1225,7 +1237,7 @@ function renderActiveCardFilters(prefix, render, query = '') {
     }
     Object.assign(chip.dataset, { group, value, label, mode });
     return chip;
-  }));
+  }), clear);
 }
 
 function setCardFilterState(option, mode) {

@@ -703,6 +703,24 @@ body.dark-mode .card-search-suggestions .card-search-option:hover, body.dark-mod
   font-size: .78rem;
   overflow-wrap: anywhere;
 }
+.active-card-filters:has(> .clear-card-filters) {
+  position: relative;
+  padding-inline-end: 2.25rem;
+}
+.active-card-filters > .clear-card-filters {
+  position: absolute;
+  inset-inline-end: .2rem;
+  inset-block: 0;
+  margin-block: auto;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  min-height: 0;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+}
 .filter-menu {
   position: fixed;
   inset: auto;

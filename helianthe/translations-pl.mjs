@@ -303,6 +303,7 @@ export const polish = {
   "Select visible cards": "Zaznacz widoczne karty",
   "Select card {}": "Zaznacz kartę {}",
   "Clear selection": "Wyczyść zaznaczenie",
+  "Clear all filters": "Wyczyść wszystkie filtry",
   "Selected cards: {}": "Zaznaczone karty: {}",
   "Add selected cards to Deck ({})": "Dodaj zaznaczone karty do talii ({})",
   "Only Entities and Events can be added to a deck.": "Do talii można dodać tylko Ogniwa i Wydarzenia.",
