@@ -3522,11 +3522,6 @@ initializeCardColumns('card');
 initializeCardColumns('deck-card');
 $('#card-search').addEventListener('input', renderCardList);
 initializeCardFilters('card', ['Entity', 'Event', 'Patron', 'Terrain', 'Others'], renderCardList);
-$('#card-clear-filters').addEventListener('click', () => {
-  $('#card-search').value = '';
-  clearCardFilters('card');
-  renderCardList();
-});
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') || $('#cards-view').hidden) return;
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
@@ -3566,10 +3561,6 @@ document.addEventListener('keydown', event => {
   closeCardSearchSuggestions($('#deck-card-search'), $('#deck-card-search-suggestions'));
 });
 initializeCardFilters('deck-card', ['Entity', 'Event', 'Patron', 'Terrain', 'Others'], renderDeckCards);
-$('#deck-card-clear-filters').addEventListener('click', () => {
-  clearCardFilters('deck-card');
-  renderDeckCards();
-});
 $('#new-card').addEventListener('click', async () => {
   if (!requireAccount()) return;
   const create = $('#new-card');

@@ -220,7 +220,6 @@ export const polish = {
   "Choose Verdant Terrain to Protect": "Wybierz Teren Zieleni do ochrony",
   "Choose Verdant Terrain with an Entity": "Wybierz Teren Zieleni z kartą Ogniwa",
   "Greenweave cares for ecosystems so they can sustain life through increasingly long droughts. They protect wetlands, improve soil health, and diversify crops so the land can keep feeding people and sheltering other species.": "Siewcy dbają o ekosystemy, by mogły podtrzymywać życie mimo coraz dłuższych susz. Chronią mokradła, wzmacniają gleby i różnicują uprawy, by nadal żywić ludzi i dawać schronienie innym gatunkom.",
-  "Clear filters": "Wyczyść filtry",
   "Clear target": "Wyczyść cel",
   "Click Not Ready to change your deck.": "Wybierz „Nie jestem gotowy”, aby zmienić talię.",
   "Close add to deck dialog": "Zamknij okno dodawania do talii",
