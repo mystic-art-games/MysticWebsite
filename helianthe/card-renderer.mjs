@@ -240,6 +240,16 @@ export function showArtworkSpinner(container) {
   container.replaceChildren(spinner);
 }
 
+// Separate abilities after localization, leaving instructions within one resolution together.
+function spaceCardEffects(text, timing) {
+  const activation = new RegExp('([.!?])\\s+(?=' + timing.source + ')', timing.flags);
+  return text.trim()
+    .replace(activation, '$1\n\n')
+    .replace(/([.!?])\s+(?=(?:when shaped[, :]|przy kształtowaniu\b|when this entity becomes fully surrounded|gdy ze wszystkich stron|when this entity would be (?:removed|dissolved)|jeśli zostałoby usunięte))/giu, '$1\n\n')
+    .replace(/([.!?])\s+(?=(?:non-verdant entities|na sąsiednich terenach nie można|both patrons draw|obaj patroni dobierają|starting with you, both patrons|począwszy od ciebie, obaj patroni|if your patron favors|jeśli twój patron sprzyja|if there are at least 8 other|jeśli w grze jest co najmniej 8))/giu, '$1\n\n')
+    .replace(/([.!?])\s+(?=(?:draw 1 card\.?$|dobierz 1 kartę(?:\.?$| a następnie)|draw 2 cards, then discard|dobierz 2 karty, po czym|discard 2 cards\.?$|odrzuć 2 karty\.?$))/giu, '$1\n\n');
+}
+
 export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () => true, options = {}) {
   const type = card.card_type || card.type || 'Entity';
   const terrain = Object.hasOwn(terrainColors, card.terrain) ? card.terrain : null;
@@ -321,7 +331,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
   const effectLineHeight = options.largerText ? 1.16 : 1.25;
   const timing = /(?<!\p{L})(?:(?:O (?:każdym )?|Każdy )?(?:Świt|Świcie|Zmierzch|Zmierzchu|Zmierzu)(?: przeciwnika| Patrona \p{L}+)?|(?:(?:\p{L}+ Patron|Opponent)['’]s |Every |At (?:every )?)?(?:Dawn|Dusk)|Po (?:umieszczeniu|ujawnieniu|odzyskaniu|usunięciu)|Przy kształtowaniu|When (?:Placed|Revealed|Reclaimed|Removed|Shaped|Evoked)):/giu;
   const timingParts = new RegExp('(' + timing.source + ')', timing.flags);
-  const effect = (options.effect ?? localizedCardEffect(card)).trim();
+  const effect = spaceCardEffects(options.effect ?? localizedCardEffect(card), timing);
   // Keep each timing label together, even when it follows another sentence.
   const paragraphs = effect.split('\n').map(line => line.split(timingParts).flatMap((part, i) =>
     i % 2 ? [{ text: part, timing: true }] : part.split(/(\s+)/).filter(Boolean).map(text => ({ text }))
