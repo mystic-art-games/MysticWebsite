@@ -1455,9 +1455,9 @@ body.dark-mode .patron-card { border-color: #355947; background: #173f32; color:
 body.dark-mode .item-list button:hover:not(:disabled) { background: #204b3b; }
 body.dark-mode .item-list button.selected { border-color: #76a889; background: #285944; }
 body.dark-mode #profiles-view #profile-list .profile-list-entry,
-body.dark-mode #cards-view #card-list .card-list-item { border-bottom-color: #355947; background: transparent; }
+body.dark-mode #cards-view #card-list .card-list-item:not(.selected) { border-bottom-color: #355947; background: transparent; }
 body.dark-mode #profiles-view #profile-list .profile-list-entry:hover:not(:disabled),
-body.dark-mode #cards-view #card-list .card-list-item:hover:not(:disabled) { background: #204b3b; }
+body.dark-mode #cards-view #card-list .card-list-item:not(.selected):hover:not(:disabled) { background: #204b3b; }
 body.dark-mode #decks-view #deck-list .deck-list-item { border-bottom-color: #355947; background: transparent; }
 body.dark-mode #decks-view #deck-list .deck-list-item:hover:not(:disabled) { background: #204b3b; }
 body.dark-mode #decks-view #deck-list .deck-list-item.selected { border-bottom-color: #416853; background: #285944; }
@@ -2022,7 +2022,7 @@ body.dark-mode #profile-new-deck:hover:not(:disabled) { filter: brightness(1.12)
 body.dark-mode #profile-form #delete-account { border-color: rgba(224, 143, 132, .5); background: linear-gradient(145deg, rgba(84, 20, 21, .72), rgba(137, 35, 31, .66) 46%, rgba(153, 43, 36, .64) 100%); color: #ffe8e3; box-shadow: inset 1px 1px 0 rgba(255, 232, 227, .28), 0 6px 16px rgba(40, 10, 8, .3); }
 body.dark-mode #profile-form #delete-account:hover:not(:disabled) { filter: brightness(1.12); box-shadow: inset 1px 1px 0 rgba(255, 232, 227, .34), 0 6px 16px rgba(40, 10, 8, .38); }
 #profiles-view #profile-list .profile-list-entry,
-#cards-view #card-list .card-list-item { border-bottom-color: transparent !important; }
+#cards-view #card-list .card-list-item:not(.selected) { border-bottom-color: transparent !important; }
 @media (max-width: 850px) {
   body.dark-mode #about-view > .about-panel {
     backdrop-filter: none !important;
