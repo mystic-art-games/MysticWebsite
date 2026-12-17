@@ -387,6 +387,15 @@ export function createCommunityApi(client) {
       return result(await client.from('deck_cards').select('card_id,copies').eq('deck_id', deckId));
     },
 
+    async addDeckSelection(userId, deck, entries, isAdmin = false) {
+      if (!userId || (deck?.owner_id !== userId && !isAdmin)) throw new Error(t('Only the deck owner or designated administrator can change its cards.'));
+      const rows = entries.map(({ card_id, copies }) => {
+        if (!card_id || ![1, 2].includes(copies)) throw new Error(t('Copies must be between 0 and 3.'));
+        return { deck_id: deck.id, card_id, copies };
+      });
+      return result(await client.from('deck_cards').upsert(rows, { onConflict: 'deck_id,card_id' }).select());
+    },
+
     async setDeckCard(userId, deck, cardId, copies, isAdmin = false) {
       if (!userId || (deck?.owner_id !== userId && !isAdmin)) throw new Error(t('Only the deck owner or designated administrator can change its cards.'));
       if (!cardId || !Number.isInteger(copies) || copies < 0 || copies > 3) throw new Error(t('Copies must be between 0 and 3.'));

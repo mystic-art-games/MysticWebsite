@@ -2636,3 +2636,23 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 .card-sort-level .sort-control { padding: 0; font-size: 1rem; height: 2rem; }
 .card-sort-menu button:disabled { opacity: .4; }
 .card-sort-menu .sort-apply { margin-inline-start: auto; padding: .35rem .85rem; font-size: .8rem; font-weight: 800; border-radius: .55rem; }
+
+/* Card selection stays available in the list on narrow screens. */
+#cards-view .card-table-shell { --card-icons-width: calc(var(--card-picker-width) + 1.65rem); }
+#cards-view #card-list .card-list-icons { max-width: none; }
+#cards-view :is(.card-check, #select-visible) {
+  width: 1.05rem; height: 1.05rem; min-height: 0; flex: none; padding: 0;
+  margin: 0 .35rem 0 0; accent-color: #238653; cursor: pointer;
+}
+#select-visible { grid-column: icons; grid-row: 1; align-self: center; justify-self: start; }
+#cards-view #card-column-trigger { margin-left: 1.65rem; }
+#selection-actions:not([hidden]) {
+  display: flex; align-items: center; gap: .4rem; flex-wrap: wrap;
+  padding: .45rem 0; font-size: .88rem; flex: none;
+}
+#selection-count { margin-right: auto; }
+#selection-actions button { min-height: 2rem; padding: .25rem .65rem; font-size: inherit; }
+#selection-hint { flex-basis: 100%; }
+#selection-status { display: block; padding-block: .25rem; }
+#selection-back, #cards-view.bulk-preview :is(#card-canvas, #preview-note, .card-preview-actions) { display: none !important; }
+#cards-view.bulk-preview #selection-back { display: block !important; width: 100%; aspect-ratio: 5 / 7; border-radius: 4%; }

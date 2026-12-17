@@ -1,6 +1,6 @@
-import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=editor-tags-1';
+import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=card-selection-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
-import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=polish-card-fields-1';
+import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-selection-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=effect-spacing-2';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=polish-card-fields-1';
@@ -1283,7 +1283,56 @@ function cardTestingStatusLabel(status) {
   return status === 'ready' ? t('Balanced') : t('Needs Balancing');
 }
 
+const checkedCards = new Map();
+let selectionAnchor = null;
+const bulkEligible = card => ['Entity', 'Event'].includes(card.card_type) && !card.patron && !card.fullArtTerrain;
+function syncCardSelection() {
+  const count = checkedCards.size;
+  const rows = [...$('#card-list').querySelectorAll('[data-card-id]')];
+  let visible = 0;
+  for (const row of rows) {
+    const checked = checkedCards.has(row.dataset.cardId);
+    if (checked) visible++;
+    row.querySelector('.card-check').checked = checked;
+    row.classList.toggle('selected', count ? checked : row.dataset.cardId === String(state.card?.id));
+  }
+  const all = $('#select-visible');
+  all.checked = visible > 0 && visible === rows.length;
+  all.indeterminate = visible > 0 && visible < rows.length;
+  all.disabled = !rows.length;
+  $('#selection-actions').hidden = !count;
+  $('#selection-count').textContent = t`Selected cards: ${count}`;
+  const eligible = [...checkedCards.values()].every(bulkEligible);
+  $('#selection-add').disabled = !eligible || !state.user;
+  $('#selection-hint').hidden = eligible;
+  $('#cards-view').classList.toggle('bulk-preview', count > 1);
+  if (count === 1) {
+    const only = checkedCards.values().next().value;
+    if (only.id !== state.card?.id) selectCard(only);
+  }
+}
+
+function changeSelection(cards, checked) {
+  for (const card of cards) {
+    if (checked) checkedCards.set(String(card.id), card);
+    else checkedCards.delete(String(card.id));
+  }
+  if (!checkedCards.size) selectionAnchor = null;
+  else if (checked && cards.length === 1) selectionAnchor = cards[0].id;
+  if (!$('#selection-pdf').dataset.exporting) $('#selection-status').hidden = true;
+  syncCardSelection();
+}
+
+$('#selection-clear').addEventListener('click', () => changeSelection([...checkedCards.values()], false));
+$('#selection-add').addEventListener('click', () => openAddToDeckModal([...checkedCards.values()]));
+$('#select-visible').addEventListener('change', event => {
+  const cards = new Map([...state.cards, ...patronCards, ...terrainCards].map(card => [String(card.id), card]));
+  const visible = [...$('#card-list').querySelectorAll('[data-card-id]')].map(row => cards.get(row.dataset.cardId)).filter(Boolean);
+  changeSelection(visible, event.target.checked);
+});
+
 function selectCardFromList(card) {
+  if (checkedCards.size) changeSelection([...checkedCards.values()], false);
   if (state.card === card) {
     $('#cards-view').classList.add('mobile-editor-open');
     document.body.classList.add('mobile-editor-visible');
@@ -1294,6 +1343,7 @@ function selectCardFromList(card) {
 
 function syncSelectedCardRow(cardId) {
   const list = $('#card-list');
+  if (checkedCards.size) return;
   list.querySelector('.card-list-item.selected')?.classList.remove('selected');
   if (cardId != null) [...list.children].find(row => row.dataset.cardId === String(cardId))?.classList.add('selected');
 }
@@ -1522,13 +1572,27 @@ function renderCardList() {
     return matchesDeck(card);
   });
   renderCollectionSummary(filteredCards);
-  for (const card of sortedCards(filteredCards, 'card', labels)) {
+  const ordered = sortedCards(filteredCards, 'card', labels);
+  function selectRange(card, checked) {
+    const start = ordered.findIndex(item => item.id === (selectionAnchor ?? state.card?.id));
+    const end = ordered.indexOf(card);
+    changeSelection(start < 0 ? [card] : ordered.slice(Math.min(start, end), Math.max(start, end) + 1), checked);
+  }
+  for (const card of ordered) {
     const row = document.createElement('div');
     row.className = `card-list-item${state.card?.id === card.id ? ' selected' : ''}`;
     row.tabIndex = 0;
     row.setAttribute('role', 'listitem');
     row.addEventListener('click', event => {
-      if (!event.target.closest('select')) selectCardFromList(card);
+      if (event.target.closest('select, input, button, label')) return;
+      if (event.shiftKey) {
+        selectRange(card, true);
+      } else if (event.ctrlKey || event.metaKey) {
+        if (!checkedCards.size && state.card && state.card.id !== card.id && [...list.children].some(item => item.dataset.cardId === String(state.card.id))) {
+          checkedCards.set(String(state.card.id), state.card);
+        }
+        changeSelection([card], !checkedCards.has(String(card.id)));
+      } else selectCardFromList(card);
     });
     row.addEventListener('keydown', event => {
       if (event.target !== row || (event.key !== 'Enter' && event.key !== ' ')) return;
@@ -1549,11 +1613,27 @@ function renderCardList() {
     const title = document.createElement('span');
     title.className = `card-list-title ${terrainClass(card.terrain)}`;
     title.textContent = localizedCardTitle(card);
-    row.append(cardListIcons(card), title);
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.className = 'card-check';
+    check.setAttribute('aria-label', t`Select card ${localizedCardTitle(card)}`);
+    check.addEventListener('click', event => {
+      if (event.shiftKey) selectRange(card, check.checked);
+      else changeSelection([card], check.checked);
+    });
+    const icons = cardListIcons(card);
+    icons.prepend(check);
+    row.append(icons, title);
     appendCardColumns(row, card, labels);
     list.append(row);
   }
   if (!list.childElementCount) list.textContent = t('No cards found.');
+  const current = new Map(allCards.map(card => [String(card.id), card]));
+  for (const id of checkedCards.keys()) {
+    if (current.has(id)) checkedCards.set(id, current.get(id));
+    else checkedCards.delete(id);
+  }
+  syncCardSelection();
   sizeCardColumns();
 }
 
@@ -1630,9 +1710,15 @@ function updateAddToDeckButtons(card) {
 function openAddToDeckModal(card) {
   if (!card || card.patron || card.fullArtTerrain || !requireAccount()) return;
   const decks = state.decks.filter(deck => state.isAdmin || deck.owner_id === state.user.id);
-  if (!decks.length) return status(t('Create a deck before adding cards.'), true);
+  if (!decks.length) {
+    if (Array.isArray(card)) {
+      $('#selection-status').hidden = false;
+      $('#selection-status').textContent = t('Create a deck before adding cards.');
+    }
+    return status(t('Create a deck before adding cards.'), true);
+  }
   addToDeckCard = card;
-  $('#add-to-deck-title').textContent = t`Add ${localizedCardTitle(card)} to Deck`;
+  $('#add-to-deck-title').textContent = Array.isArray(card) ? t`Add selected cards to Deck (${card.length})` : t`Add ${localizedCardTitle(card)} to Deck`;
   const select = $('#add-to-deck-select');
   select.replaceChildren(...decks.map(deck => new Option(deck.name, deck.id)));
   $('#add-to-deck-modal').hidden = false;
@@ -3651,6 +3737,32 @@ $('#confirm-add-to-deck').addEventListener('click', async () => {
   const button = $('#confirm-add-to-deck');
   const stopLoading = setButtonLoading(button, 'Adding…');
   try {
+    if (Array.isArray(card)) {
+      const message = $('#selection-status');
+      message.hidden = false;
+      message.textContent = t('Adding…');
+      try {
+        const existing = new Map((await api.listDeckCards(deck.id)).map(entry => [entry.card_id, Number(entry.copies)]));
+        const additions = card.filter(bulkEligible).map(item => ({
+          card_id: item.id, copies: (existing.get(item.id) || 0) + 1,
+        })).filter(item => item.copies <= 2);
+        if (additions.length) {
+          await api.addDeckSelection(state.user.id, deck, additions, state.isAdmin);
+          invalidateDeckFilterContents(deck.id);
+        }
+        message.textContent = t`Added to ${deck.name}: ${additions.length}. Skipped at copy limit: ${card.length - additions.length}.`;
+      } catch (error) {
+        message.textContent = error.message;
+        return;
+      } finally {
+        closeAddToDeckModal();
+      }
+      if (state.deck?.id === deck.id) {
+        state.deckCards = await api.listDeckCards(deck.id);
+        renderDeckCards();
+      }
+      return;
+    }
     const deckCards = state.deck?.id === deck.id ? state.deckCards : await api.listDeckCards(deck.id);
     const copies = deckCards.find(item => item.card_id === card.id)?.copies || 0;
     if (copies >= 2) {
@@ -3867,19 +3979,36 @@ $('#download-all-cards').addEventListener('click', async () => {
     return card && entry.copies > 0 ? [{ card, copies: Number(entry.copies) }] : [];
   });
   const patron = patronCardByName(patronByName(deck.patron_name)?.name);
-  const total = cards.reduce((count, entry) => count + entry.copies, patron ? 1 : 0);
-  if (!total) return;
-  const button = $('#download-all-cards');
-  const message = $('#deck-download-status');
+  if (patron) cards.unshift({ card: patron, copies: 1 });
+  await exportCardSheets(cards, deck.name, $('#download-all-cards'), $('#deck-download-status'));
+  renderDeckSummary();
+});
+
+$('#selection-pdf').addEventListener('click', async () => {
+  const cards = [...checkedCards.values()].map(card => ({ card, copies: 1 }));
+  await exportCardSheets(cards, t('Cards'), $('#selection-pdf'), $('#selection-status'));
+});
+
+async function exportCardSheets(cards, filename, button, message) {
+  const total = cards.reduce((count, entry) => count + entry.copies, 0);
+  if (!total || button.dataset.exporting) return;
   const stopLoading = setButtonLoading(button, 'Preparing…');
   button.dataset.exporting = 'true';
   message.hidden = false;
   try {
     const pdf = new CardSheetPDF();
     let rendered = 0;
-    for (const { card, copies } of [...(patron ? [{ card: patron, copies: 1 }] : []), ...cards]) {
-      message.textContent = t`Rendering ${++rendered} of ${cards.length + (patron ? 1 : 0)} card designs…`;
+    for (const { card, copies } of cards) {
+      message.textContent = t`Rendering ${++rendered} of ${cards.length} card designs…`;
       const canvas = document.createElement('canvas');
+      if (card.fullArtTerrain) {
+        const image = new Image();
+        image.src = card.fullArtUrl;
+        await image.decode();
+        drawFullArtCard(canvas, image, card.artFilter);
+        await pdf.addCard(canvas, copies);
+        continue;
+      }
       let artworkUrl = '';
       if (card.artwork_id) {
         try { artworkUrl = await getArtworkUrl(card.artwork_id); }
@@ -3891,7 +4020,7 @@ $('#download-all-cards').addEventListener('click', async () => {
     }
     message.textContent = t`Preparing ${Math.ceil(total / 9)} print sheets…`;
     const documentBlob = pdf.toBlob();
-    const name = String(deck.name || 'Deck').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/[. ]+$/g, '') || 'Deck';
+    const name = String(filename || 'Deck').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/[. ]+$/g, '') || 'Deck';
     const url = URL.createObjectURL(documentBlob);
     const link = document.createElement('a');
     link.href = url;
@@ -3905,9 +4034,8 @@ $('#download-all-cards').addEventListener('click', async () => {
   } finally {
     delete button.dataset.exporting;
     stopLoading();
-    renderDeckSummary();
   }
-});
+}
 $('#edit-deck').addEventListener('click', openDeckEdit);
 $('#deck-edit-backdrop').addEventListener('click', closeDeckEdit);
 $('#close-deck-edit').addEventListener('click', closeDeckEdit);
