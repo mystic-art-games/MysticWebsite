@@ -9,7 +9,8 @@ export function setupGlossary(language, initReferenceList) {
     local('Cards and zones', 'Karty i obszary gry'),
     local('Keywords', 'Słowa kluczowe'),
     local('States and resources', 'Stany i zasoby'),
-    local('Phases and timing', 'Fazy i momenty aktywacji')
+    local('Phases and timing', 'Fazy i momenty aktywacji'),
+    local('Lore', 'Pojęcia fabularne')
   ];
   const groups = [
     ['Vision','Adjacent','Connected Flow group'],
@@ -72,6 +73,74 @@ export function setupGlossary(language, initReferenceList) {
   add(4,'Until end of turn','Do końca tury','The effect expires after Dusk effects resolve, before discarding down to the hand limit.','Efekt wygasa po rozpatrzeniu efektów Zmierzchu, przed odrzuceniem nadmiaru kart z ręki.');
 
   const normalize = s => s.toLowerCase().replaceAll('ł','l').normalize('NFD').replace(/\p{M}/gu,'').trim();
+  function greenweaveTerm(en, polish, english, polishText, aliases = '') {
+    add(5, en, polish, english, polishText, 'Greenweave Siewcy Siewców ' + aliases);
+  }
+  greenweaveTerm('Sylvarium',
+    'Sylwarium',
+    'A self-tending forest nursery that Greenweave moves once the young trees can thrive on their own.',
+    'Samoczynna szkółka leśna. Gdy młode drzewa radzą już sobie bez opieki, Siewcy przenoszą szkółkę w kolejne miejsce.',
+    'Wandering Sylvarium Wędrowne Sylwarium');
+  greenweaveTerm('Firstsow',
+    'Pierwosiew',
+    'The first sowing on bare ground. Hardy pioneer plants bind the soil with their roots, preparing it for later crops.',
+    'Pierwszy zasiew na odsłoniętej ziemi. Siewcy wybierają odporne rośliny pionierskie, których korzenie wiążą glebę i przygotowują ją pod kolejne uprawy.',
+    'Firstsow Courtyard Dziedziniec Pierwosiewu');
+  greenweaveTerm('Genotheca',
+    'Genoteka',
+    'A living archive of seeds, cuttings and plant tissue. Each sample comes with notes from the growers.',
+    'Żywe archiwum nasion, sadzonek i tkanek roślinnych. Do każdej próbki Siewcy dołączają zapiski osób, które opiekowały się rośliną mateczną.');
+  greenweaveTerm('Bioweaver',
+    'Biotkacz',
+    'A specialist who selects plants, fungi and microbes so that each species helps others take root.',
+    'Specjalista, który dobiera rośliny, grzyby i drobnoustroje tak, by jedne gatunki ułatwiały innym zasiedlenie danego miejsca.',
+    'Biotkacze Bioweavers');
+  greenweaveTerm('Floranaut',
+    'Floronauta',
+    'An explorer who maps unfamiliar habitats and brings samples back to the Genotheca.',
+    'Badacz, który wyrusza na wyprawy do nieznanych siedlisk, sporządza ich mapy i przywozi próbki do Genoteki.');
+  greenweaveTerm('Rootweave',
+    'Korzeniosplot',
+    'A network of roots and fungal threads cultivated by Bioweavers to link isolated patches of vegetation.',
+    'Sieć korzeni i strzępek grzybni, którą Biotkacze rozwijają między oddzielonymi od siebie skupiskami roślin.');
+  greenweaveTerm('Livingsoil',
+    'Żywogleba',
+    'Soil enriched with communities of microbes chosen to support the roots of a particular crop.',
+    'Gleba wzbogacona przez Siewców o zespoły drobnoustrojów dobrane do potrzeb konkretnej uprawy.');
+  greenweaveTerm('Phytocradle',
+    'Fitokolebka',
+    'A germination chamber that adjusts light, heat and humidity as seedlings grow.',
+    'Komora do kiełkowania nasion. W miarę wzrostu siewek dostosowuje światło, temperaturę i wilgotność.');
+  greenweaveTerm('Seedbot',
+    'Siewomat',
+    'An autonomous robot that measures soil moisture to choose where and how deep to sow each seed.',
+    'Autonomiczny robot siewny. Mierzy wilgotność gleby i na tej podstawie wybiera miejsce oraz głębokość wysiewu każdego nasiona.');
+  greenweaveTerm('Bioloom',
+    'Biokrosno',
+    'An adjustable frame that guides growing shoots into interlocking shapes. Greenweave uses it to grow walls and shelters.',
+    'Ruchomy stelaż, który prowadzi rosnące pędy tak, by się przeplatały. Siewcy hodują w ten sposób ściany i zadaszenia.');
+  greenweaveTerm('Biobastion',
+    'Biobastion',
+    'A living barrier grown on a Bioloom. Its woven branches shield young plants from wind and its roots anchor the soil.',
+    'Żywa osłona wyhodowana na Biokrośnie. Splecione gałęzie chronią młode rośliny przed wiatrem, a korzenie utrzymują ziemię na miejscu.');
+  greenweaveTerm('Ecosounder',
+    'Ekosondator',
+    'A field specialist who reads soil probes and listens to recordings of birds and insects to track the return of species.',
+    'Badacz, który analizuje odczyty sond glebowych i nagrania głosów ptaków oraz owadów. W ten sposób sprawdza, jakie gatunki wracają na badany obszar.',
+    'Ecosounders Ekosondatorzy');
+  greenweaveTerm('Biodeconstruction',
+    'Biodekonstrukcja',
+    'Greenweave uses selected fungi and enzymes to break down worn plant-fibre structures and recover their materials.',
+    'Siewcy wykorzystują dobrane grzyby i enzymy do rozkładania zużytych konstrukcji z włókien roślinnych i odzyskiwania surowców.');
+  greenweaveTerm('Microseeding',
+    'Mikrozasiew',
+    'Introducing small doses of beneficial microbes into the soil around developing roots.',
+    'Wprowadzanie niewielkich porcji pożytecznych drobnoustrojów do gleby wokół rozwijających się korzeni.');
+  greenweaveTerm('Biotranslocation',
+    'Biotranslokacja',
+    'Moving a living community to a new habitat. Greenweave transports plants with the soil, fungi and microbes surrounding their roots.',
+    'Przenoszenie zespołu organizmów do nowego siedliska. Siewcy przewożą rośliny wraz z glebą, grzybami i drobnoustrojami otaczającymi korzenie.');
+
   terms.sort((a,b) => a.textContent.localeCompare(b.textContent,language));
   const controls = document.createElement('div');
   controls.className = 'glossary-controls';
