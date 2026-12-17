@@ -2317,7 +2317,8 @@ function renderDeckList() {
     const title = document.createElement('span');
     title.className = 'deck-list-title-wrap';
     const name = document.createElement('strong');
-    name.className = 'deck-list-title';
+    const patron = patronByName(deck.patron_name || DEFAULT_PATRON_NAME);
+    name.className = 'deck-list-title patron-picker-terrain-' + patronPickerTerrain(patron).toLowerCase();
     name.textContent = deck.name;
     title.append(name);
     const meta = document.createElement('small');
@@ -2367,6 +2368,7 @@ function renderDeckHeader() {
   $('#deck-detail-name').textContent = deck?.name || '';
   fitDeckTitle();
   const patron = deck && patronByName(deck.patron_name || DEFAULT_PATRON_NAME);
+  $('#deck-detail-name').className = 'patron-picker-terrain-' + patronPickerTerrain(patron).toLowerCase();
   const patronDetail = $('#deck-detail-patron');
   patronDetail.hidden = editable || !patron;
   const patronSelect = $('#deck-patron-select');

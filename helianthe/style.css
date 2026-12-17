@@ -335,10 +335,10 @@ body.dark-mode #decks-view.deck-detail-open .deck-detail-toolbar .deck-summary-c
 .patron-picker-terrain-flow .patron-picker-icon { background-image: url('./assets/Type_Patron_Flow.svg?v=faction-outline-2'); }
 .patron-picker-terrain-verdant .patron-picker-icon { background-image: url('./assets/Type_Patron_Verdant.svg?v=faction-outline-2'); }
 .patron-picker-terrain-radiance .patron-picker-icon { background-image: url('./assets/Type_Patron_Radiance.svg?v=faction-outline-2'); }
-.patron-picker :is(.patron-picker-trigger, .patron-picker-option).patron-picker-terrain-flow { color: #35758e; }
-.patron-picker :is(.patron-picker-trigger, .patron-picker-option).patron-picker-terrain-radiance { color: #a87318; }
-.patron-picker :is(.patron-picker-trigger, .patron-picker-option).patron-picker-terrain-symbiosis { color: #784997; }
-.patron-picker :is(.patron-picker-trigger, .patron-picker-option).patron-picker-terrain-verdant { color: #488057; }
+:is(.patron-picker .patron-picker-trigger, .patron-picker .patron-picker-option, .deck-list-title, .deck-detail-patron, #deck-detail-name).patron-picker-terrain-flow { color: #35758e; }
+:is(.patron-picker .patron-picker-trigger, .patron-picker .patron-picker-option, .deck-list-title, .deck-detail-patron, #deck-detail-name).patron-picker-terrain-radiance { color: #a87318; }
+:is(.patron-picker .patron-picker-trigger, .patron-picker .patron-picker-option, .deck-list-title, .deck-detail-patron, #deck-detail-name).patron-picker-terrain-symbiosis { color: #784997; }
+:is(.patron-picker .patron-picker-trigger, .patron-picker .patron-picker-option, .deck-list-title, .deck-detail-patron, #deck-detail-name).patron-picker-terrain-verdant { color: #488057; }
 body.dark-mode .patron-picker-trigger { border-color: #587965; background: #0d2b23; color: #e5eee0; }
 .patron-picker-trigger:hover:not(:disabled) { background-color: #e0ebda; }
 body.dark-mode .patron-picker-trigger:hover:not(:disabled) { background-color: #285944; }
@@ -346,10 +346,10 @@ body.dark-mode :is(.patron-picker-trigger, .favorite-card-trigger)::after { bord
 body.dark-mode .patron-picker-menu { border-color: #416853; background: #173f32; }
 body.dark-mode .patron-picker-option { background: transparent; color: #e5eee0; }
 body.dark-mode .patron-picker-option:hover:not(:disabled), body.dark-mode .patron-picker-option:focus-visible { background: #285944; }
-body.dark-mode .patron-picker :is(.patron-picker-trigger, .patron-picker-option).patron-picker-terrain-flow { color: #77b8d1; }
-body.dark-mode .patron-picker :is(.patron-picker-trigger, .patron-picker-option).patron-picker-terrain-radiance { color: #e0b65a; }
-body.dark-mode .patron-picker :is(.patron-picker-trigger, .patron-picker-option).patron-picker-terrain-symbiosis { color: #bc91dc; }
-body.dark-mode .patron-picker :is(.patron-picker-trigger, .patron-picker-option).patron-picker-terrain-verdant { color: #91c99e; }
+body.dark-mode :is(.patron-picker .patron-picker-trigger, .patron-picker .patron-picker-option, .deck-list-title, .deck-detail-patron, #deck-detail-name).patron-picker-terrain-flow { color: #77b8d1; }
+body.dark-mode :is(.patron-picker .patron-picker-trigger, .patron-picker .patron-picker-option, .deck-list-title, .deck-detail-patron, #deck-detail-name).patron-picker-terrain-radiance { color: #e0b65a; }
+body.dark-mode :is(.patron-picker .patron-picker-trigger, .patron-picker .patron-picker-option, .deck-list-title, .deck-detail-patron, #deck-detail-name).patron-picker-terrain-symbiosis { color: #bc91dc; }
+body.dark-mode :is(.patron-picker .patron-picker-trigger, .patron-picker .patron-picker-option, .deck-list-title, .deck-detail-patron, #deck-detail-name).patron-picker-terrain-verdant { color: #91c99e; }
 @media (max-width: 760px) {
   #decks-view.deck-detail-open .deck-detail-toolbar { grid-template-columns: auto minmax(0, 1fr); column-gap: .4rem; }
   .deck-detail-topbar { row-gap: .35rem; }
