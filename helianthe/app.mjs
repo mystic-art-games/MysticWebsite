@@ -3404,9 +3404,8 @@ function initializeCardSort(prefix, render) {
 
   function updateTrigger() {
     const summary = levels.map(({ key, desc }) => fields.get(key) + (desc ? ' ↓' : ' ↑')).join(' · ');
-    trigger.title = summary;
-    trigger.setAttribute('aria-label', t('Sort by') + ' ' + summary);
-    trigger.textContent = t('Sort') + (levels.length > 1 ? ' (' + levels.length + ')' : levels[0].desc ? ' ↓' : ' ↑');
+    trigger.title = t('Sort by') + ' ' + summary;
+    trigger.setAttribute('aria-label', trigger.title);
   }
 
   function draw() {

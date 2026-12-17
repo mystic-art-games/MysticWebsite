@@ -2624,6 +2624,7 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 }
 
 .card-sort-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.sort-trigger { display: inline-flex; align-items: center; justify-content: center; width: var(--card-picker-width); }
 .card-sort-menu.filter-menu { width: min(21rem, calc(100vw - 12px)); }
 .card-sort-menu .filter-menu-options { max-height: min(27rem, var(--filter-menu-space, 36vh)); }
 .card-sort-level { display: grid; grid-template-columns: 2rem 1rem minmax(0, 1fr) repeat(2, 2rem); align-items: center; gap: .3rem; font-size: .82rem; font-weight: 800; }
