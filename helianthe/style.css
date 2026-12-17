@@ -544,7 +544,7 @@ body.dark-mode .patron-detail-panel::-webkit-scrollbar-thumb {
   #cards-view > .sidebar #card-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
   #cards-view > .editor-panel { width: 100%; justify-self: start; }
   #cards-view > .editor-panel .card-layout { display: flex; flex: 1 1 auto; justify-content: center; width: 100%; min-height: 0; }
-  #cards-view > .editor-panel .card-preview-shell { align-self: stretch; width: 100%; min-height: 0; padding: 1.6rem .75rem .4rem; overflow-y: auto; scrollbar-width: none; }
+  #cards-view > .editor-panel .card-preview-shell { align-self: stretch; justify-content: safe center; width: 100%; min-height: 0; padding: .4rem .75rem; overflow-y: auto; scrollbar-width: none; }
   #cards-view > .editor-panel { overflow: visible; }
   #cards-view > .editor-panel form label { margin: .25rem 0; }
   #cards-view > .editor-panel .actions { margin-top: .65rem; }
@@ -608,14 +608,11 @@ body.dark-mode .patron-detail-panel::-webkit-scrollbar-thumb {
   }
   #decks-view .deck-card-layout { grid-template-rows: minmax(0, 1fr); }
   #decks-view .deck-card-preview-shell,
-  #decks-view .deck-patron-preview-shell { height: 100%; min-height: 0; overflow: visible; container-type: size; justify-content: flex-end; }
+  #decks-view .deck-patron-preview-shell { height: 100%; min-height: 0; overflow: visible; container-type: size; justify-content: safe center; }
   #decks-view .deck-card-table { grid-column: 1; grid-row: 1; }
   #decks-view .deck-card-preview-shell { grid-column: 2; grid-row: 1; }
   #decks-view .deck-patron-preview-shell { grid-column: 3; grid-row: 1; }
   #decks-view .deck-card-table-shell .art-scroll-wrap > .deck-cards { height: 100%; padding-right: calc(var(--deck-table-rail-inset) + .15rem); max-height: none; overflow-y: auto; }
-}
-@media (min-width: 851px) and (max-height: 850px) {
-  #cards-view > .editor-panel .card-preview-shell { padding-top: .4rem; }
 }
 .profile-group-title { margin-top: .9rem; color: #50705e; font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
 .profile-group-title:first-child { margin-top: .2rem; }
