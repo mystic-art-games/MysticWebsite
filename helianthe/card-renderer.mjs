@@ -1,4 +1,4 @@
-import { localizedCardTitle, localizedCardEffect } from './card-localization.mjs?v=polish-card-fields-1';
+import { localizedCardTitle, localizedCardEffect } from './card-localization.mjs?v=term-case-1';
 // All cards share the editor's 750 × 1050 drawing geometry. Editor previews
 // and PNG exports use a 1500 × 2100 bitmap.
 const ASSETS = new URL('./assets/', import.meta.url);

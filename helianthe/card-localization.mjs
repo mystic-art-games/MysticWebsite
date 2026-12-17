@@ -122,7 +122,7 @@ function localizePatronParagraph(paragraph) {
     return translated ? 'Credo: „' + translated + '”' : paragraph;
   }
   const translated = Object.hasOwn(polishPatronRules, text) ? polishPatronRules[text] : t(text);
-  return translated === text ? paragraph : patronLabels[label] + ': ' + translated;
+  return translated === text ? paragraph : patronLabels[label] + ': ' + capitalizePolishGameTerms(translated);
 }
 
 // Published Polish overrides may still use the old term even when their source matches.
@@ -160,7 +160,7 @@ export function polishCardEffect(card) {
   }
   const translation = polishByTitle.get(card.title);
   // A changed source effect must keep its current wording until it is translated.
-  return translation?.effect === normalizeEffect(original) ? translation.translatedEffect || '' : '';
+  return translation?.effect === normalizeEffect(original) ? capitalizePolishGameTerms(translation.translatedEffect || '') : '';
 }
 
 function concisePolishTargets(text) {
@@ -176,8 +176,20 @@ function concisePolishTargets(text) {
     .replace('usuń to Ogniwo. Jeśli jej Teren', 'usuń to Ogniwo. Jeśli jego Teren');
 }
 
+const markerOrState = /(?<!\p{L})(?:kryzys(?:u|owi|em|ie|y|ów|om|ami|ach)?|ochron(?:a|y|ie|ę|ą|o|om|ami|ach)?|użyźnie(?:ni(?:e|a|u|em|om|ami|ach)|ń)|lumen(?:u|a|owi|em|ie|y|ów|om|ami|ach)?|(?:chronion|użyźnion)(?:y|a|e|ą|ego|ej|emu|ym|ych|ymi)|(?:chronieni|użyźnieni))(?!\p{L})/giu;
+
+function polishTermCase(text) {
+  return text.replace(/^(?!\s*(?:Credo|Coredo):).+$/gm, line => line
+    .replace(/(?<!\p{L})(?:archiw(?:um|a|ów|om|ami|ach)|horyzon(?:cie|t(?:u|owi|em|y|ów|om|ami|ach)?))(?!\p{L})/giu,
+      word => word[0].toUpperCase() + word.slice(1))
+    .replace(markerOrState, (word, index) => {
+      const start = /(?:^|[.!?:])\s*$/u.test(line.slice(0, index));
+      return (start ? word[0].toUpperCase() : word[0].toLowerCase()) + word.slice(1);
+    }));
+}
+
 export function capitalizePolishGameTerms(text) {
-  return text.replace(/^(?!\s*(?:Credo|Coredo):).+$/gm, line =>
+  return polishTermCase(text).replace(/^(?!\s*(?:Credo|Coredo):).+$/gm, line =>
     concisePolishTargets(polishPhaseLabels(polishActionLabels(line))).replace(/(?<!\p{L})(?:region(?:u|owi|em|ie|y|ów|om|ami|ach)?|stref(?:a|y|ie|ę|ą|o|om|ami|ach)?|teren(?:u|em|ie|y|ów|om|ami|ach)?|wydarze(?:ń|ni(?:e|a|u|em|om|ami|ach))|ogniw(?:o|a|u|em|ie|om|ami|ach)?|patron(?:a|em|ie|i|owie|ów|om|ami|ach)?)(?!\p{L})/gu,
       word => word[0].toUpperCase() + word.slice(1)));
 }
