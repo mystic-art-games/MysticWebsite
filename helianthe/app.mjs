@@ -1620,6 +1620,11 @@ function appendCardColumns(row, card, { setLabels, onlineStatusLabels, statusLab
   row.append(meta);
 }
 
+function deckColorClass(deck) {
+  const patron = patronByName(deck.patron_name || DEFAULT_PATRON_NAME);
+  return 'patron-picker-terrain-' + patronPickerTerrain(patron).toLowerCase();
+}
+
 function deckMembershipFilter(prefix, list, render, query = '') {
   const decksById = new Map(state.decks.map(deck => [deck.id, deck]));
   const deckOptions = [...decksById.values()].sort((a, b) => a.name.localeCompare(b.name));
@@ -1627,6 +1632,14 @@ function deckMembershipFilter(prefix, list, render, query = '') {
   $('#' + prefix + '-filter-deck').parentElement.hidden = !deckOptions.length;
   const deckFilter = cardFilterStates(prefix + "-filter-deck");
   renderActiveCardFilters(prefix, render, query);
+  const group = prefix + '-filter-deck';
+  for (const element of document.querySelectorAll(`#${group} .filter-option, #${prefix}-active-filters [data-group="${group}"]`)) {
+    const deck = decksById.get(element.dataset.value);
+    if (!deck) continue;
+    if (element.dataset.colorClass) element.classList.remove(element.dataset.colorClass);
+    element.dataset.colorClass = deckColorClass(deck);
+    element.classList.add('deck-choice', element.dataset.colorClass);
+  }
   for (const id of deckFilter.keys()) {
     if (!deckFilterContents.has(id)) loadDeckFilterContents(id);
   }
@@ -1820,7 +1833,13 @@ function openAddToDeckModal(card) {
   addToDeckCard = card;
   $('#add-to-deck-title').textContent = Array.isArray(card) ? t`Add selected cards to Deck (${card.length})` : t`Add ${localizedCardTitle(card)} to Deck`;
   const select = $('#add-to-deck-select');
-  select.replaceChildren(...decks.map(deck => new Option(deck.name, deck.id)));
+  select.replaceChildren(...decks.map(deck => {
+    const option = new Option(deck.name, deck.id);
+    option.className = 'deck-choice ' + deckColorClass(deck);
+    return option;
+  }));
+  select.onchange = () => { select.className = select.selectedOptions[0]?.className || ''; };
+  select.onchange();
   $('#add-to-deck-modal').hidden = false;
   document.body.classList.add('auth-modal-open');
   select.focus();
@@ -2317,8 +2336,7 @@ function renderDeckList() {
     const title = document.createElement('span');
     title.className = 'deck-list-title-wrap';
     const name = document.createElement('strong');
-    const patron = patronByName(deck.patron_name || DEFAULT_PATRON_NAME);
-    name.className = 'deck-list-title patron-picker-terrain-' + patronPickerTerrain(patron).toLowerCase();
+    name.className = 'deck-list-title ' + deckColorClass(deck);
     name.textContent = deck.name;
     title.append(name);
     const meta = document.createElement('small');
