@@ -2626,10 +2626,17 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 .card-sort-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .card-sort-menu.filter-menu { width: min(21rem, calc(100vw - 12px)); }
 .card-sort-menu .filter-menu-options { max-height: min(27rem, var(--filter-menu-space, 36vh)); }
-.card-sort-level { display: grid; grid-template-columns: 1rem minmax(0, 1fr) repeat(3, 2rem); align-items: center; gap: .3rem; font-size: .82rem; font-weight: 800; }
+.card-sort-level { display: grid; grid-template-columns: 2rem 1rem minmax(0, 1fr) repeat(2, 2rem); align-items: center; gap: .3rem; font-size: .82rem; font-weight: 800; }
+.card-sort-level .sort-grip { display: grid; place-items: center; height: 2rem; padding: 0; border: 0; background: transparent; color: inherit; cursor: grab; touch-action: none; user-select: none; }
+.sort-grip::before { content: ''; width: 12px; height: 18px; background: radial-gradient(circle, currentColor 1.5px, transparent 1.7px) 0 0 / 6px 6px; }
+.sort-grip:disabled { cursor: default; }
+.card-sort-level.dragging { z-index: 1; background: #edf4e9; border-radius: .55rem; box-shadow: 0 3px 12px #16373740; }
+.dark-mode .card-sort-level.dragging { background: #285944; }
+.card-sort-level.dragging .sort-grip { cursor: grabbing; }
 .card-sort-level select { min-width: 0; width: 100%; font: inherit; padding: .3rem; }
 .card-sort-level .sort-control { padding: 0; font-size: 1rem; height: 2rem; }
 .card-sort-menu button:disabled { opacity: .4; }
+.card-sort-menu .sort-apply { margin-inline-start: auto; padding: .35rem .85rem; font-size: .8rem; font-weight: 800; border-radius: .55rem; }
 @media (max-width: 600px) {
   .card-filters { grid-template-columns: auto minmax(0, 1fr); }
   .card-filters > .card-sort-actions { grid-column: 1 / -1; }

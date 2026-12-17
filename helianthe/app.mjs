@@ -3387,21 +3387,29 @@ function initializeCardSort(prefix, render) {
   const fields = new Map([['name', t('Card name')], ['type', t('Type')], ['faction', t('Faction')],
     ['status', t('Status')], ['online', t('Online')], ['set', t('Set')], ['author', t('Author')]]);
   if (prefix === 'deck-card') fields.set('copies', t('Copies'));
-  const levels = [{ key: 'name', desc: false }];
-  cardSorts.set(prefix, levels);
+  let levels = [{ key: 'name', desc: false }];
+  const snapshot = () => levels.map(level => ({ ...level }));
+  cardSorts.set(prefix, snapshot());
   initializePickerMenu(trigger, menu, trigger);
+  menu.addEventListener('beforetoggle', event => {
+    if (event.newState !== 'open') return;
+    levels = cardSorts.get(prefix).map(level => ({ ...level }));
+    draw();
+  });
 
   function update(focusIndex) {
     draw();
-    render();
     options.querySelectorAll('select')[focusIndex]?.focus();
   }
 
-  function draw() {
+  function updateTrigger() {
     const summary = levels.map(({ key, desc }) => fields.get(key) + (desc ? ' ↓' : ' ↑')).join(' · ');
     trigger.title = summary;
     trigger.setAttribute('aria-label', t('Sort by') + ' ' + summary);
     trigger.textContent = t('Sort') + (levels.length > 1 ? ' (' + levels.length + ')' : levels[0].desc ? ' ↓' : ' ↑');
+  }
+
+  function draw() {
     options.replaceChildren();
     const available = [...fields.keys()].filter(key => !levels.some(level => level.key === key));
     levels.forEach((level, index) => {
@@ -3422,17 +3430,71 @@ function initializeCardSort(prefix, render) {
       };
       const direction = action(level.desc ? '↓' : '↑', level.desc ? t('Descending') : t('Ascending'),
         () => { level.desc = !level.desc; update(index); });
-      const move = action('⇧', t('Move up'), () => {
-        levels.splice(index - 1, 0, levels.splice(index, 1)[0]);
-        update(index - 1);
+      const handle = document.createElement('button');
+      handle.type = 'button';
+      handle.className = 'sort-grip';
+      handle.disabled = levels.length === 1;
+      handle.title = t('Drag to reorder or use the up and down arrow keys');
+      handle.setAttribute('aria-label', handle.title + ' · ' + fields.get(level.key));
+      function moveTo(target) {
+        if (target === index || target < 0 || target >= levels.length) return;
+        levels.splice(target, 0, levels.splice(index, 1)[0]);
+        draw();
+        options.querySelectorAll('.sort-grip')[target].focus();
+      }
+      handle.addEventListener('keydown', event => {
+        if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+        event.preventDefault();
+        moveTo(index + (event.key === 'ArrowUp' ? -1 : 1));
       });
-      move.disabled = index === 0;
+      handle.addEventListener('pointerdown', event => {
+        if (!event.isPrimary || event.button !== 0 || options.querySelector('.dragging')) return;
+        const rows = [...options.querySelectorAll('.card-sort-level')];
+        const centers = rows.map(item => item.offsetTop + item.offsetHeight / 2);
+        const bounds = options.getBoundingClientRect();
+        const start = event.clientY + options.scrollTop;
+        let y = event.clientY;
+        let target = index;
+        let frame;
+        handle.setPointerCapture(event.pointerId);
+        row.classList.add('dragging');
+        function position(final = false) {
+          if (!menu.matches(':popover-open') || !handle.isConnected) return;
+          const speed = final ? 0 : y < bounds.top + 20 ? -5 : y > bounds.bottom - 20 ? 5 : 0;
+          if (speed) options.scrollTop += speed;
+          const delta = y + options.scrollTop - start;
+          const center = centers[index] + delta;
+          target = centers.reduce((best, value, i) =>
+            Math.abs(value - center) < Math.abs(centers[best] - center) ? i : best, index);
+          rows.forEach((item, i) => {
+            const slot = i < index && i >= target ? i + 1 : i > index && i <= target ? i - 1 : i;
+            item.style.translate = '0 ' + (i === index ? delta : centers[slot] - centers[i]) + 'px';
+          });
+          if (!final) frame = requestAnimationFrame(() => position());
+        }
+        const track = e => { if (e.pointerId === event.pointerId) y = e.clientY; };
+        function finish(e) {
+          if (e.pointerId !== event.pointerId) return;
+          cancelAnimationFrame(frame);
+          if (e.type === 'pointerup') { y = e.clientY; position(true); }
+          handle.removeEventListener('pointermove', track);
+          handle.removeEventListener('pointerup', finish);
+          handle.removeEventListener('lostpointercapture', finish);
+          row.classList.remove('dragging');
+          rows.forEach(item => item.style.removeProperty('translate'));
+          if (e.type === 'pointerup') moveTo(target);
+        }
+        handle.addEventListener('pointermove', track);
+        handle.addEventListener('pointerup', finish);
+        handle.addEventListener('lostpointercapture', finish);
+        position();
+      });
       const remove = action('×', t('Remove sort level'), () => {
         levels.splice(index, 1);
         update(Math.min(index, levels.length - 1));
       });
       remove.disabled = levels.length === 1;
-      row.append(String(index + 1), select, direction, move, remove);
+      row.append(handle, String(index + 1), select, direction, remove);
       options.append(row);
     });
     const footer = document.createElement('div');
@@ -3442,12 +3504,15 @@ function initializeCardSort(prefix, render) {
       update(levels.length - 1);
     }, 'card-tag sort-control');
     add.disabled = !available.length;
-    footer.append(add, button(t('Reset sorting'), () => {
-      levels.splice(0, levels.length, { key: 'name', desc: false });
-      update(0);
-    }, 'card-tag sort-control'));
+    footer.append(add, button(t('Apply'), () => {
+      cardSorts.set(prefix, snapshot());
+      updateTrigger();
+      menu.hidePopover();
+      render();
+    }, 'action-add-save sort-apply'));
     options.append(footer);
   }
+  updateTrigger();
   draw();
 }
 
