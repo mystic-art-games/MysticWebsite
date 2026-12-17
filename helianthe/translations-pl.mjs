@@ -1,5 +1,13 @@
 // Keep English source strings as keys and Polish copy as values.
 export const polish = {
+  "Sort": "Sortuj",
+  "Sort by": "Sortuj według",
+  "Ascending": "Rosnąco",
+  "Descending": "Malejąco",
+  "Move up": "Przenieś wyżej",
+  "Remove sort level": "Usuń poziom",
+  "Add level": "Dodaj poziom",
+  "Reset sorting": "Przywróć A–Z",
   "Entity cards are stronger than Event cards.": "Karty Ogniw są mocniejsze od kart Wydarzeń.",
   "Event cards are stronger than Entity cards.": "Karty Wydarzeń są mocniejsze od kart Ogniw.",
   "Special rewards for forming a single connected group of Flow Terrain.": "Specjalne korzyści za tworzenie jednej połączonej grupy Terenów Przepływu.",

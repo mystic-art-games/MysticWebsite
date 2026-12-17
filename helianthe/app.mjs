@@ -1522,7 +1522,7 @@ function renderCardList() {
     return matchesDeck(card);
   });
   renderCollectionSummary(filteredCards);
-  for (const card of filteredCards.sort((a, b) => localizedCardTitle(a).localeCompare(localizedCardTitle(b)))) {
+  for (const card of sortedCards(filteredCards, 'card', labels)) {
     const row = document.createElement('div');
     row.className = `card-list-item${state.card?.id === card.id ? ' selected' : ''}`;
     row.tabIndex = 0;
@@ -2226,7 +2226,8 @@ function renderDeckCards() {
   const list = $('#deck-cards');
   list.replaceChildren();
   if (!state.deck) { renderDeckSummary(); return; }
-  const deckCards = state.cards.filter(card => state.deckCards.some(item => item.card_id === card.id && item.copies > 0));
+  const copiesById = new Map(state.deckCards.map(item => [item.card_id, item.copies]));
+  const deckCards = state.cards.filter(card => copiesById.get(card.id) > 0);
   renderTagFilters('deck-card-filter-tags', deckCards, renderDeckCards);
   const filters = readCardFilters('deck-card');
   const matchesDeck = deckMembershipFilter('deck-card', list, renderDeckCards);
@@ -3349,6 +3350,109 @@ function initializeCardColumns(prefix) {
   applyColumns();
   resize();
 }
+
+const cardSorts = new Map();
+
+function sortedCards(cards, prefix, labels, copies) {
+  const levels = cardSorts.get(prefix) || [];
+  const collator = new Intl.Collator(language, { numeric: true, sensitivity: 'accent' });
+  const fields = {
+    name: localizedCardTitle,
+    copies: card => copies.get(card.id),
+    type: card => t(card.filterType || card.card_type),
+    faction: card => !card.terrain || card.terrain === 'none' ? 'Nomads' : terrainLabel(card.terrain),
+    status: card => card.fullArtTerrain ? '' : labels.statusLabels.get(card.testing_status || 'draft'),
+    online: card => card.fullArtTerrain ? '' : labels.onlineStatusLabels.get(card.online_status || 'todo'),
+    set: card => labels.setLabels.get(card.card_set || '') ?? card.card_set,
+    author: card => cardAuthorNames(card).join(', '),
+  };
+  const rows = cards.map(card => ({
+    card, name: localizedCardTitle(card),
+    keys: levels.map(level => fields[level.key](card) ?? ''),
+  }));
+  rows.sort((a, b) => {
+    for (const [i, level] of levels.entries()) {
+      const result = collator.compare(a.keys[i], b.keys[i]);
+      if (result) return level.desc ? -result : result;
+    }
+    return collator.compare(a.name, b.name);
+  });
+  return rows.map(row => row.card);
+}
+
+function initializeCardSort(prefix, render) {
+  const trigger = $('#' + prefix + '-sort-trigger');
+  const menu = $('#' + prefix + '-sort-menu');
+  const options = menu.querySelector('.filter-menu-options');
+  const fields = new Map([['name', t('Card name')], ['type', t('Type')], ['faction', t('Faction')],
+    ['status', t('Status')], ['online', t('Online')], ['set', t('Set')], ['author', t('Author')]]);
+  if (prefix === 'deck-card') fields.set('copies', t('Copies'));
+  const levels = [{ key: 'name', desc: false }];
+  cardSorts.set(prefix, levels);
+  initializePickerMenu(trigger, menu, trigger);
+
+  function update(focusIndex) {
+    draw();
+    render();
+    options.querySelectorAll('select')[focusIndex]?.focus();
+  }
+
+  function draw() {
+    const summary = levels.map(({ key, desc }) => fields.get(key) + (desc ? ' ↓' : ' ↑')).join(' · ');
+    trigger.title = summary;
+    trigger.setAttribute('aria-label', t('Sort by') + ' ' + summary);
+    trigger.textContent = t('Sort') + (levels.length > 1 ? ' (' + levels.length + ')' : levels[0].desc ? ' ↓' : ' ↑');
+    options.replaceChildren();
+    const available = [...fields.keys()].filter(key => !levels.some(level => level.key === key));
+    levels.forEach((level, index) => {
+      const row = document.createElement('div');
+      row.className = 'card-sort-level';
+      const select = document.createElement('select');
+      select.setAttribute('aria-label', t('Sort by') + ' ' + (index + 1));
+      for (const [key, label] of fields) {
+        if (key === level.key || available.includes(key)) select.add(new Option(label, key));
+      }
+      select.value = level.key;
+      select.addEventListener('change', () => { level.key = select.value; update(index); });
+      const action = (symbol, label, handler) => {
+        const control = button(symbol, handler, 'card-tag sort-control');
+        control.title = label;
+        control.setAttribute('aria-label', label + ' · ' + fields.get(level.key));
+        return control;
+      };
+      const direction = action(level.desc ? '↓' : '↑', level.desc ? t('Descending') : t('Ascending'),
+        () => { level.desc = !level.desc; update(index); });
+      const move = action('⇧', t('Move up'), () => {
+        levels.splice(index - 1, 0, levels.splice(index, 1)[0]);
+        update(index - 1);
+      });
+      move.disabled = index === 0;
+      const remove = action('×', t('Remove sort level'), () => {
+        levels.splice(index, 1);
+        update(Math.min(index, levels.length - 1));
+      });
+      remove.disabled = levels.length === 1;
+      row.append(String(index + 1), select, direction, move, remove);
+      options.append(row);
+    });
+    const footer = document.createElement('div');
+    footer.className = 'card-sort-actions';
+    const add = button(t('Add level'), () => {
+      levels.push({ key: available[0], desc: false });
+      update(levels.length - 1);
+    }, 'card-tag sort-control');
+    add.disabled = !available.length;
+    footer.append(add, button(t('Reset sorting'), () => {
+      levels.splice(0, levels.length, { key: 'name', desc: false });
+      update(0);
+    }, 'card-tag sort-control'));
+    options.append(footer);
+  }
+  draw();
+}
+
+initializeCardSort('card', renderCardList);
+initializeCardSort('deck-card', renderDeckCards);
 
 initializeCardColumns('card');
 initializeCardColumns('deck-card');
