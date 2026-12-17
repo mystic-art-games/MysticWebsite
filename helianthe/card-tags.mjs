@@ -1,3 +1,4 @@
+import { cardRuleTitle } from './card-rule-titles.mjs';
 import { t } from './i18n.mjs?v=1';
 // Strategy tags are editorial labels. They do not change card rules.
 export const CARD_TAGS = [
@@ -58,4 +59,4 @@ export const CARD_TAG_SEED = Object.freeze(Object.entries(TITLES_BY_TAG).reduce(
   return cards;
 }, {}));
 
-export const seedTagsForCard = title => CARD_TAG_SEED[title] || [];
+export const seedTagsForCard = title => CARD_TAG_SEED[cardRuleTitle(title)] || [];

@@ -1,3 +1,4 @@
+import { cardRuleTitle } from './card-rule-titles.mjs';
 import { t } from './i18n.mjs?v=1';
 import { canEntangle } from './play-flow-network.mjs';
 import { normalizedPlayEffect, terrainLabel } from './terrain-labels.mjs';
@@ -26,7 +27,7 @@ const shapeRules = {
 };
 
 export function entityEffectKind(card, action) {
-  const rule = (action === 'shape' ? shapeRules : placementRules)[card.title];
+  const rule = (action === 'shape' ? shapeRules : placementRules)[cardRuleTitle(card.title)];
   const effect = normalizedPlayEffect(card.effect);
   if (rule?.[0] === 'through_fire_reborn') return effect.replace(/\.$/, '') === rule[1] ? rule[0] : null;
   return Array.isArray(rule) && rule[1] === effect ? rule[0] : null;

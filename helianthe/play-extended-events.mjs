@@ -1,3 +1,4 @@
+import { cardRuleTitle } from './card-rule-titles.mjs';
 import { t } from './i18n.mjs?v=1';
 import { canEntangle, flowGroup, nodesShareSide as adjacent } from './play-flow-network.mjs';
 import { localizedCardTitle } from './card-localization.mjs?v=polish-card-fields-1';
@@ -134,7 +135,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
         return boardStep(transform.label, board, (_, key) => transform.boardTargets.includes(key));
       }
       if (count === 1 && !entityEffectsSuppressed(board, source)
-        && ['Equatorial Forests', 'Garden of Shared Roots'].includes(first.entity?.title))
+        && ['Equatorial Forests', 'Garden of Shared Roots'].includes(cardRuleTitle(first.entity?.title)))
         return boardStep(t('Choose an empty Zone for its When Placed effect'), board,
           (node, key) => empty(node) && !vigilBlocksCreation(board, key) && (first.entity?.title === 'Garden of Shared Roots'
             ? adjacent(source, key) : visibleCells(board).some(other => terrain(other.node) && adjacent(key, other.key))));

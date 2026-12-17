@@ -1,3 +1,4 @@
+import { cardRuleTitle } from './card-rule-titles.mjs';
 import { t, translateMarkup } from './i18n.mjs?v=1';
 import { localizedCardTitle } from './card-localization.mjs?v=polish-card-fields-1';
 import { normalizedPlayEffect, terrainLabel, cardEffectLabel, routeLabel } from './terrain-labels.mjs';
@@ -396,10 +397,10 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   function eventSupport(card) {
     if (card?.card_type === 'Event' && !String(card.effect || '').trim()) return ['', 'none', ''];
     const effect = normalizedPlayEffect(card?.effect);
-    const rule = eventEffects[card?.title];
+    const rule = eventEffects[cardRuleTitle(card?.title)];
     if (rule?.[0] === effect) return rule;
-    return printedEventEffects[card?.title]?.find(([text]) => text === effect)
-      ?? (extendedEventRules[card?.title]?.[0] === effect ? extendedEventRules[card.title] : null);
+    return printedEventEffects[cardRuleTitle(card?.title)]?.find(([text]) => text === effect)
+      ?? (extendedEventRules[cardRuleTitle(card?.title)]?.[0] === effect ? extendedEventRules[cardRuleTitle(card.title)] : null);
   }
   function unavailableEventReason(card) {
     if (card?.title === 'Skyfire') {
@@ -740,7 +741,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
   }
   function dreamwellCreatesTerrain(card) {
     const effect = normalizedPlayEffect(card?.effect);
-    return card?.title === 'Dreamwell Courtyard' && ['Verdant', 'Evergreen'].includes(card.terrain)
+    return cardRuleTitle(card?.title) === 'Dreamwell Courtyard' && ['Verdant', 'Evergreen'].includes(card.terrain)
       && /^create verdant terrain, then (?:place|put) this entity there\.$/.test(effect);
   }
   function workshopCreatesTerrain(card) {
@@ -779,13 +780,13 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       && /^radiant patron’s dawn: luminate 1\b/.test(effect)) return 'efficient_grid';
     if (card?.title === 'Solar Converter'
       && /^dawn: you (?:can|may) remove 2 lumen counters? from terrain this entity is placed on,? to put a shield or crisis counter on an adjacent terrain\.?$/.test(effect)) return 'solar_converter';
-    if (card?.title === 'Orchard Warden'
+    if (cardRuleTitle(card?.title) === 'Orchard Warden'
       && ['dawn: fertilize 1 on adjacent node.',
         "verdant patron’s dawn: fertilize 1 on an adjacent empty node."].includes(effect)) return 'orchard_warden';
-    if (card?.title === 'Expansive Ivy'
+    if (cardRuleTitle(card?.title) === 'Expansive Ivy'
       && ['dawn: fertilize an adjacent node with no terrain. then if there are 4 or more adjacent verdant terrains, draw a card.',
         "verdant patron’s dawn: fertilize 1 on an adjacent node. then if there are 4 or more adjacent verdant terrains, draw 1 card."].includes(effect.replace(/\b(?:you )?may fertilize\b/, 'fertilize').replace(/\b[23] or more adjacent verdant terrains\b/, '4 or more adjacent verdant terrains'))) return 'expansive_ivy';
-    if (card?.title === 'Bramble Briar'
+    if (cardRuleTitle(card?.title) === 'Bramble Briar'
       && effect === "verdant patron’s dawn: remove two empty verdant terrains to reclaim an event from the archive to your hand. if you can't, remove this entity.") return 'bramble_briar';
     if (card?.title === 'Garden of Shared Roots'
       && effect === 'when placed: you may create any terrain on an adjacent blank node. dawn: draw 1 card if the terrain under this entity is entangled.') return 'garden_shared_roots';
@@ -1160,7 +1161,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       extra.hidden = true;
       next.hidden = false;
       next.disabled = !canResolve || phaseBusy;
-      next.textContent = canResolve ? t('Resolve Equatorial Forests') : t('Waiting for Equatorial Forests');
+      next.textContent = canResolve ? t('Resolve Mobile Tree Nursery') : t('Waiting for Mobile Tree Nursery');
     }
     next.parentElement.hidden = phases.hidden;
     syncAutomaticPhase();
@@ -2311,7 +2312,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     renderTurnPhase();
     try {
       const target = targets.length
-        ? await chooseEffectBoardTarget('Choose an empty Zone for Equatorial Forests', targets)
+        ? await chooseEffectBoardTarget('Choose an empty Zone for Mobile Tree Nursery', targets)
         : null;
       if (target === undefined || expected !== epoch || room?.id !== roomId) return;
       await rpc('play_resolve_forest_reaction', { p_room_id: roomId, p_source: source, p_target: target });
@@ -2758,7 +2759,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       });
       const recall = ['spark_discard_recall', 'sunken_archive'].includes(kind);
       if ((step && !step.options.length) || (recall && !step)) {
-        return kind === 'lilac_overgrowth' ? 'Lilac Overgrowth needs an Entity adjacent to two Verdant Terrain cards.'
+        return kind === 'lilac_overgrowth' ? 'Directed Growth needs an Entity adjacent to two Verdant Terrain cards.'
           : 'There is no legal target for this Event.';
       }
     } else if (kind === 'recall_event') {
@@ -3096,7 +3097,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     return { ...card, effect };
   }
   function updatedIvyEffect(card) {
-    return card.title === 'Expansive Ivy' && beginningEffectKind(card) === 'expansive_ivy'
+    return cardRuleTitle(card.title) === 'Expansive Ivy' && beginningEffectKind(card) === 'expansive_ivy'
       ? card.effect.replace(/\b[34] or more adjacent verdant terrains\b/i, text => `2${text.slice(1)}`) : card.effect;
   }
   function renderArchiveGallery() {
@@ -3794,7 +3795,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       if (expected === epoch && room?.id === roomId) await loadGameState(true);
       if (expected === epoch && room?.id === roomId && discardFlights.size) await archivePreviews.self.ready;
       const drawNotice = result?.drawn ? ` · drew ${result.drawn}`
-        : card.title === 'Verdant Vineroots' && rule[1] === 'fertilize_draw' && result?.drawn === 0 ? ' · Horizon and Archive are empty' : '';
+        : cardRuleTitle(card.title) === 'Verdant Vineroots' && rule[1] === 'fertilize_draw' && result?.drawn === 0 ? ' · Horizon and Archive are empty' : '';
       if (expected === epoch && room?.id === roomId) eventNotice(`${localizedCardTitle(result?.title ? result : card)} evoked${drawNotice}${result?.applied ? t(' · board updated') : ''}.`, true);
     } catch (error) {
       if (expected === epoch && room?.id === roomId) {
@@ -3881,7 +3882,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       'River Pact Crossing': 'this entity can be evoked only on a non-flow terrain. both patrons draw 1 card. when shaped, draw 1 card.',
     };
     const normalizedEffect = normalizedPlayEffect(card.effect);
-    const knownEntryEffect = !suppressed && entryEffects[card.title] === normalizedEffect;
+    const knownEntryEffect = !suppressed && entryEffects[cardRuleTitle(card.title)] === normalizedEffect;
     const hasOngoingEffect = suppressed || passiveEntityKind(card) || beginningEffectKind(card) || (card.title === 'Depthcloak' && entityEffectKind(card, 'shape') === 'protect_any')
       || (card.title === "Nautilus's Thought" && normalizedEffect === 'while this entity is on symbiosis terrain, it counts as 2 symbiosis entities toward your dreamwardens vision.');
     const kupalaNight = !suppressed && action === 'place' && card.title === 'Kupala Night'
