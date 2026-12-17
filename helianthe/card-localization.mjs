@@ -173,9 +173,7 @@ function concisePolishTargets(text) {
     .replace(/\bto Ogniwo zmienia typ na Przepływ\. Jeśli zostałaby usunięta/giu, 'To Ogniwo zmienia typ na Przepływ. Jeśli zostałoby usunięte')
     .replace('pod tym Ogniwem, nawet jeśli się nie przemieściła', 'pod tym Ogniwem, nawet jeśli się nie przemieściło')
     .replace('grupie Zieleni tej karty', 'grupie Zieleni tego Ogniwa')
-    .replace('usuń to Ogniwo. Jeśli jej Teren', 'usuń to Ogniwo. Jeśli jego Teren')
-    .replace(/\bdowoln(?:y|a|ą|e|ego|ej|ym|ych) (?=(?:(?:pust\p{L}+|sąsiedni\p{L}*|chronion\p{L}+|inn\p{L}+) )*(?:Teren\p{L}*|Stref\p{L}*|Wydarzeni\p{L}*|Ogniw\p{L}*|kart\p{L}* Ogniwa)(?!\p{L}))/giu,
-      (word, offset, source) => /(?:umieścić|umieść|wywołać|wywołaj)(?: to Ogniwo)? na $/i.test(source.slice(0, offset)) ? word : '');
+    .replace('usuń to Ogniwo. Jeśli jej Teren', 'usuń to Ogniwo. Jeśli jego Teren');
 }
 
 export function capitalizePolishGameTerms(text) {
