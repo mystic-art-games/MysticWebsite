@@ -1161,7 +1161,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       extra.hidden = true;
       next.hidden = false;
       next.disabled = !canResolve || phaseBusy;
-      next.textContent = canResolve ? t('Resolve Mobile Tree Nursery') : t('Waiting for Mobile Tree Nursery');
+      next.textContent = canResolve ? t('Resolve Wandering Sylvarium') : t('Waiting for Wandering Sylvarium');
     }
     next.parentElement.hidden = phases.hidden;
     syncAutomaticPhase();
@@ -2312,7 +2312,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     renderTurnPhase();
     try {
       const target = targets.length
-        ? await chooseEffectBoardTarget('Choose an empty Zone for Mobile Tree Nursery', targets)
+        ? await chooseEffectBoardTarget('Choose an empty Zone for Wandering Sylvarium', targets)
         : null;
       if (target === undefined || expected !== epoch || room?.id !== roomId) return;
       await rpc('play_resolve_forest_reaction', { p_room_id: roomId, p_source: source, p_target: target });
@@ -2759,7 +2759,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
       });
       const recall = ['spark_discard_recall', 'sunken_archive'].includes(kind);
       if ((step && !step.options.length) || (recall && !step)) {
-        return kind === 'lilac_overgrowth' ? 'Directed Growth needs an Entity adjacent to two Verdant Terrain cards.'
+        return kind === 'lilac_overgrowth' ? 'Guided Succession needs an Entity adjacent to two Verdant Terrain cards.'
           : 'There is no legal target for this Event.';
       }
     } else if (kind === 'recall_event') {
