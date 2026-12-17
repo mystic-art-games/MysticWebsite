@@ -2652,14 +2652,14 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 .card-sort-menu .sort-apply { margin-inline-start: auto; padding: .35rem .85rem; font-size: .8rem; font-weight: 800; border-radius: .55rem; }
 
 /* Card selection stays available in the list on narrow screens. */
-#cards-view .card-table-shell { --card-icons-width: calc(var(--card-picker-width) + 1.65rem); }
+#cards-view .card-table-shell { --check-inset: .25rem; --card-icons-width: calc(var(--card-picker-width) + 1.65rem + var(--check-inset)); }
 #cards-view #card-list .card-list-icons { max-width: none; }
 #cards-view :is(.card-check, #select-visible) {
   width: 1.05rem; height: 1.05rem; min-height: 0; flex: none; padding: 0;
-  margin: 0 .35rem 0 0; accent-color: #238653; cursor: pointer;
+  margin: 0 .35rem 0 var(--check-inset); accent-color: #238653; cursor: pointer;
 }
 #select-visible { grid-column: icons; grid-row: 1; align-self: center; justify-self: start; }
-#cards-view #card-column-trigger { margin-left: 1.65rem; }
+#cards-view #card-column-trigger { margin-left: calc(1.65rem + var(--check-inset)); }
 #selection-actions:not([hidden]) {
   display: flex; align-items: center; gap: .4rem; flex-wrap: wrap;
   padding: .45rem 0; font-size: .88rem; flex: none;
