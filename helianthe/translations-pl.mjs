@@ -50,6 +50,8 @@ export const polish = {
   "Affect with Crisis": "Nałóż kryzys",
   "After creating an account, confirm your email address. The link opens the site with your new session.": "Po utworzeniu konta potwierdź adres e-mail. Link otworzy stronę z nową sesją.",
   "All Cards": "Wszystkie",
+  "Unique Entities": "Unikalne Ogniwa",
+  "Unique Events": "Unikalne Wydarzenia",
   "All cards summary": "Podsumowanie kart",
   "All Decks": "Wszystkie talie",
   "All tables": "Wszystkie stoły",

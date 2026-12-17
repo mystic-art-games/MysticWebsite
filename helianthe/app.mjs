@@ -2453,6 +2453,7 @@ function renderDeckSummary() {
   if (!state.deck) return;
 
   const typeCounts = { 'All Cards': 0, Entity: 0, Event: 0 };
+  const uniqueIds = { Entity: new Set(), Event: new Set() };
   const terrainCounts = { Symbiosis: 0, Flow: 0, Verdant: 0, Radiance: 0, Nomads: 0 };
   for (const entry of state.deckCards) {
     const copies = Number(entry.copies) || 0;
@@ -2460,10 +2461,13 @@ function renderDeckSummary() {
     if (!card || copies < 1 || !Object.hasOwn(typeCounts, card.card_type)) continue;
     typeCounts['All Cards'] += copies;
     typeCounts[card.card_type] += copies;
+    uniqueIds[card.card_type].add(card.id);
     const terrain = Object.hasOwn(terrainCounts, card.terrain) ? card.terrain : 'Nomads';
     terrainCounts[terrain] += copies;
   }
 
+  typeCounts['Unique Entities'] = uniqueIds.Entity.size;
+  typeCounts['Unique Events'] = uniqueIds.Event.size;
   summary.append(summaryGroup(typeCounts), summaryGroup(terrainCounts, true));
 }
 
