@@ -2325,8 +2325,7 @@ button:is(#cancel-deck-edit, #play-cancel-name) {
   box-shadow: var(--deck-glass-shadow);
   backdrop-filter: blur(8px);
 }
-#profiles-view #profile-list .profile-list-entry.selected .profile-list-main > span:last-child,
-#decks-view #deck-cards .deck-card-row.selected .card-list-title {
+#profiles-view #profile-list .profile-list-entry.selected .profile-list-main > span:last-child {
   color: light-dark(#000, #fff);
 }
 
