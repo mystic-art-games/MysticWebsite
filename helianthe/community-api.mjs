@@ -117,8 +117,8 @@ export function cardInput(form) {
     effect: text(form.effect, 6000),
     ...(form.polish_name === undefined ? {} : { polish_name: text(form.polish_name, 200) }),
     ...(form.polish_effect === undefined ? {} : {
-      polish_effect: text(form.polish_effect, 6000) || null,
-      polish_effect_source: form.polish_effect ? text(form.polish_effect_source, 6000) : null,
+      polish_effect: form.polish_effect === null ? null : text(form.polish_effect, 6000),
+      polish_effect_source: form.polish_effect === null ? null : text(form.polish_effect_source, 6000),
     }),
     author: text(form.author, 500),
     author_ids: Array.isArray(form.author_ids) ? form.author_ids : [],

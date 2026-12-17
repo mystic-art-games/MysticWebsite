@@ -1896,9 +1896,9 @@ function polishTranslationPatch(fields, card) {
     patch.polish_name = polishCardTitle(card);
   }
   if (editedPolishFields.has('polish_effect')) {
-    patch.polish_effect = capitalizePolishGameTerms(fields.polish_effect.value.trim()) || null;
-    patch.polish_effect_source = patch.polish_effect === null ? null : fields.effect.value.trim();
-  } else if (card && !card.polish_effect?.trim() && fields.effect.value === cardEffectLabel(card.effect)) {
+    patch.polish_effect = capitalizePolishGameTerms(fields.polish_effect.value.trim());
+    patch.polish_effect_source = fields.effect.value.trim();
+  } else if (card && card.polish_effect == null && fields.effect.value === cardEffectLabel(card.effect)) {
     const translated = polishCardEffect(card);
     if (translated) {
       patch.polish_effect = polishPlacedTiming(capitalizePolishGameTerms(translated));

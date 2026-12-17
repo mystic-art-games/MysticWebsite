@@ -147,6 +147,8 @@ export function polishRouteEffect(effect, source) {
 }
 
 export function polishCardEffect(card) {
+  // An explicit blank suppresses dictionary translations. Null means untranslated.
+  if (storedTranslationField(card, 'polish_effect') === '') return '';
   const original = cardEffectLabel(card?.effect);
   const manual = storedTranslationField(card, 'polish_effect')?.trim();
   const manualSource = storedTranslationField(card, 'polish_effect_source');
@@ -187,6 +189,7 @@ export function polishPlacedTiming(text) {
 }
 
 export function localizedCardEffect(card, locale = language) {
+  if (locale === 'pl' && storedTranslationField(card, 'polish_effect') === '') return '';
   const effect = (locale === 'pl' && polishCardEffect(card)) || cardEffectLabel(card?.effect);
   return locale === 'pl' ? polishPlacedTiming(effect) : effect;
 }

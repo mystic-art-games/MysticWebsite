@@ -321,7 +321,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
   const effectLineHeight = options.largerText ? 1.16 : 1.25;
   const timing = /(?<!\p{L})(?:(?:O (?:każdym )?|Każdy )?(?:Świt|Świcie|Zmierzch|Zmierzchu|Zmierzu)(?: przeciwnika| Patrona \p{L}+)?|(?:(?:\p{L}+ Patron|Opponent)['’]s |Every |At (?:every )?)?(?:Dawn|Dusk)|Po (?:umieszczeniu|ujawnieniu|odzyskaniu|usunięciu)|Przy kształtowaniu|When (?:Placed|Revealed|Reclaimed|Removed|Shaped|Evoked)):/giu;
   const timingParts = new RegExp('(' + timing.source + ')', timing.flags);
-  const effect = (options.effect ?? localizedCardEffect(card)).trim() || 'Card effect text…';
+  const effect = (options.effect ?? localizedCardEffect(card)).trim();
   // Keep each timing label together, even when it follows another sentence.
   const paragraphs = effect.split('\n').map(line => line.split(timingParts).flatMap((part, i) =>
     i % 2 ? [{ text: part, timing: true }] : part.split(/(\s+)/).filter(Boolean).map(text => ({ text }))
