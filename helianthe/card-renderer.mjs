@@ -354,12 +354,19 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
     }
     return lines;
   }
+  const lineAdvance = (line, size) => size * effectLineHeight / (line.length ? 1 : 3);
   function fitText() {
     for (let size = options.largerText ? 41 : 34; size >= 18; size--) {
       const lines = wrapText(size);
-      const verticalLimit = Math.floor((effectBottom - effectTop) / (size * effectLineHeight)) + 1;
-      if (lines.length <= Math.min(8, verticalLimit)) return { lines, size, clipped: false };
-      if (size === 18) return { lines: lines.slice(0, 8), size, clipped: true };
+      const maxOffset = Math.min(effectBottom - effectTop, 7 * size * effectLineHeight);
+      let offset = 0;
+      const overflow = lines.findIndex(line => {
+        if (offset > maxOffset) return true;
+        offset += lineAdvance(line, size);
+        return false;
+      });
+      if (overflow === -1) return { lines, size, clipped: false };
+      if (size === 18) return { lines: lines.slice(0, overflow), size, clipped: true };
     }
   }
 
@@ -384,7 +391,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
         if (!options.largerText && /^(Credo:|Coredo:)$/.test(part)) credoItalic = true;
       }
     }
-    y += fitted.size * effectLineHeight;
+    y += lineAdvance(line, fitted.size);
   }
   if (fitted.clipped) { ctx.font = '700 14px Nunito,Arial,sans-serif'; ctx.fillStyle = '#b34739'; ctx.fillText('TEXT DOES NOT FIT ON CARD', effectLeft, options.largerText ? 920 : 895); }
   if (card.author) {
