@@ -1376,7 +1376,8 @@ function syncCardSelection() {
   $('#selection-count').textContent = t`Selected cards: ${count}`;
   const eligible = [...checkedCards.values()].every(bulkEligible);
   $('#selection-add').disabled = !eligible || !state.decks.some(ownsDeck);
-  $('#selection-hint').hidden = eligible;
+  $('#selection-hint').hidden = count < 2 || eligible;
+  $('#fan-actions').hidden = count < 2;
   $('#cards-view').classList.toggle('bulk-preview', count > 1);
   syncSelectionFan();
   if (count === 1) {
@@ -1396,6 +1397,12 @@ function changeSelection(cards, checked) {
   syncCardSelection();
 }
 
+$('#selection-preview').addEventListener('click', () => {
+  $('#card-heading').textContent = checkedCards.size > 1
+    ? $('#selection-count').textContent : localizedCardTitle(state.card);
+  $('#cards-view').classList.add('mobile-editor-open');
+  document.body.classList.add('mobile-editor-visible');
+});
 $('#selection-clear').addEventListener('click', () => changeSelection([...checkedCards.values()], false));
 $('#selection-add').addEventListener('click', () => openAddToDeckModal([...checkedCards.values()]));
 $('#select-visible').addEventListener('change', event => {
@@ -2239,6 +2246,7 @@ function selectCard(card, { openMobile = false } = {}) {
 }
 
 function closeMobileEditor() {
+  $('#card-heading').textContent = localizedCardTitle(state.card) || t('New card');
   $('#cards-view').classList.remove('mobile-editor-open');
   document.body.classList.remove('mobile-editor-visible');
 }

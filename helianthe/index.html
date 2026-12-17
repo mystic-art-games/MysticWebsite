@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=card-fan-1">
+  <link rel="stylesheet" href="./style.css?v=fan-actions-1">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=owned-decks-1').catch(error => {
+    import('./app.mjs?v=fan-actions-1').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -212,12 +212,9 @@
       <p id="card-table-edit-error" class="card-field-status" role="alert" hidden></p>
       <div id="selection-actions" hidden>
         <strong id="selection-count" aria-live="polite"></strong>
-        <button type="button" class="action-add-save" id="selection-add">Add to Deck</button>
-        <button type="button" id="selection-pdf">Download PDF</button>
+        <button type="button" id="selection-preview">Card preview and export</button>
         <button type="button" id="selection-clear" title="Clear selection" aria-label="Clear selection">×</button>
-        <small id="selection-hint" hidden>Only Entities and Events can be added to a deck.</small>
       </div>
-      <small id="selection-status" role="status" hidden></small>
       <div class="card-table-shell">
         <div class="list-table-head card-list-head">
           <button type="button" id="card-column-trigger" class="filter-trigger" popovertarget="card-column-menu" aria-controls="card-column-menu" aria-expanded="false" aria-label="Choose visible columns" title="Columns"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14m6-14v14"/></svg></button>
@@ -247,6 +244,12 @@
             <button id="download-png" class="download-png-button" type="button" aria-label="Download PNG" title="Download PNG" disabled>Download PNG</button>
             <button id="delete-card" class="delete-card-button danger-button action-delete" type="button" aria-label="Delete Card" title="Delete Card" disabled hidden>Delete Card</button>
           </div>
+          <div class="card-preview-actions" id="fan-actions" hidden>
+            <button type="button" class="edit-card-button action-add-save" id="selection-add" title="Add to Deck" aria-label="Add to Deck"></button>
+            <button type="button" class="download-png-button" id="selection-pdf" title="Download PDF" aria-label="Download PDF"></button>
+          </div>
+          <small id="selection-hint" hidden>Only Entities and Events can be added to a deck.</small>
+          <small id="selection-status" role="status" hidden></small>
         </section>
       </div>
     </section>

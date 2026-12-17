@@ -2652,9 +2652,13 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 }
 #selection-count { margin-right: auto; }
 #selection-actions button { min-height: 2rem; padding: .25rem .65rem; font-size: inherit; }
-#selection-hint { flex-basis: 100%; }
+#selection-preview { display: none; }
+@media (max-width: 850px) {
+  #selection-preview { display: inline-flex; }
+}
+#selection-hint, #selection-status { text-align: center; }
 #selection-status { display: block; padding-block: .25rem; }
-#selection-fan, #cards-view.bulk-preview :is(#card-canvas, #preview-note, .card-preview-actions) { display: none !important; }
+#selection-fan, #cards-view.bulk-preview :is(#card-canvas, #preview-note, .card-preview-actions:not(#fan-actions)) { display: none !important; }
 #cards-view.bulk-preview #selection-fan {
   display: grid !important; place-items: center; position: relative; isolation: isolate;
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
