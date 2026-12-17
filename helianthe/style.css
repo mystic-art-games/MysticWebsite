@@ -2650,13 +2650,13 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
   display: flex; align-items: center; gap: .4rem; flex-wrap: wrap;
   padding: .45rem 0; font-size: .88rem; flex: none;
 }
-#selection-count { margin-right: auto; }
+#selection-actions { justify-content: center; }
 #selection-actions button { min-height: 2rem; padding: .25rem .65rem; font-size: inherit; }
 #selection-preview { display: none; }
 @media (max-width: 850px) {
   #selection-preview { display: inline-flex; }
 }
-#selection-hint, #selection-status { text-align: center; }
+#selection-hint, #selection-status { max-width: min(100%, 32ch); text-align: center; text-wrap: balance; }
 #selection-status { display: block; padding-block: .25rem; }
 #selection-fan, #cards-view.bulk-preview :is(#card-canvas, #preview-note, .card-preview-actions:not(#fan-actions)) { display: none !important; }
 #cards-view.bulk-preview #selection-fan {

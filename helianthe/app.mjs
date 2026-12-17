@@ -1347,7 +1347,7 @@ function syncSelectionFan() {
       layer = { card, canvas, width };
       fanLayers.set(card.id, layer);
     }
-    const position = index / (cards.length - 1) - 0.5;
+    const position = 0.5 - index / (cards.length - 1);
     layer.canvas.style.zIndex = String(cards.length - index);
     layer.canvas.style.transform = `translateX(${position * 8}%) rotate(${position * spread}deg)`;
     return layer.canvas;
@@ -1373,6 +1373,7 @@ function syncCardSelection() {
   all.indeterminate = visible > 0 && visible < rows.length;
   all.disabled = !rows.length;
   $('#selection-actions').hidden = !count;
+  $('#selection-preview').hidden = !count;
   $('#selection-count').textContent = t`Selected cards: ${count}`;
   const eligible = [...checkedCards.values()].every(bulkEligible);
   $('#selection-add').disabled = !eligible || !state.decks.some(ownsDeck);
@@ -1399,11 +1400,14 @@ function changeSelection(cards, checked) {
 
 $('#selection-preview').addEventListener('click', () => {
   $('#card-heading').textContent = checkedCards.size > 1
-    ? $('#selection-count').textContent : localizedCardTitle(state.card);
+    ? t('Cards') : localizedCardTitle(state.card);
   $('#cards-view').classList.add('mobile-editor-open');
   document.body.classList.add('mobile-editor-visible');
 });
-$('#selection-clear').addEventListener('click', () => changeSelection([...checkedCards.values()], false));
+$('#selection-clear').addEventListener('click', () => {
+  changeSelection([...checkedCards.values()], false);
+  if ($('#cards-view').classList.contains('mobile-editor-open')) closeMobileEditor();
+});
 $('#selection-add').addEventListener('click', () => openAddToDeckModal([...checkedCards.values()]));
 $('#select-visible').addEventListener('change', event => {
   const cards = new Map([...state.cards, ...patronCards, ...terrainCards].map(card => [String(card.id), card]));
