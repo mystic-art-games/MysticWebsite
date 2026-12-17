@@ -774,7 +774,7 @@ body.dark-mode .filter-option.filter-terrain-option[aria-pressed="false"] { colo
 .cards-sidebar #card-search { height: 2.35rem; box-sizing: border-box; }
 @media (max-width: 429px) {
   .card-filters { grid-template-columns: auto minmax(0, 1fr); }
-  .card-filters > .card-sort-actions { grid-column: 1 / -1; }
+  .card-filters > .clear-card-filters { grid-column: 1 / -1; justify-self: start; }
   .filter-group { grid-template-columns: minmax(0, 1fr); gap: .25rem; }
 }
 .item-list button { text-align: left; background: #f7f7ee; border-color: #d9dfd2; }
@@ -2640,5 +2640,5 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
 .card-sort-menu .sort-apply { margin-inline-start: auto; padding: .35rem .85rem; font-size: .8rem; font-weight: 800; border-radius: .55rem; }
 @media (max-width: 600px) {
   .card-filters { grid-template-columns: auto minmax(0, 1fr); }
-  .card-filters > .card-sort-actions { grid-column: 1 / -1; }
+  .card-filters > .clear-card-filters { grid-column: 1 / -1; justify-self: start; }
 }
