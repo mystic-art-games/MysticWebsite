@@ -574,6 +574,8 @@ export const polish = {
   "Selected authors": "Wybrani autorzy",
   "Selected card preview": "Podgląd wybranej karty",
   "Selected tags": "Wybrane tagi",
+  "Remove tag: {}": "Usuń tag: {}",
+  "Remove author: {}": "Usuń autora: {}",
   "Send recovery link": "Wyślij link do odzyskiwania konta",
   "Set": "Zestaw",
   "Visions of Aurelia includes four ready-to-play decks, one per faction. Each deck contains exactly 30 Entity and Event cards. Choose a faction, take its deck and choose one of its Patrons. Play the deck as supplied, without adding, removing or swapping cards.": "Zestaw „Wizje Aurelii” zawiera cztery gotowe talie, po jednej dla każdej frakcji. Każda talia liczy dokładnie 30 kart Ogniwa i Wydarzeń. Wybierz frakcję, weź jej talię i wybierz jednego z jej Patronów. Graj gotową talią bez dodawania, usuwania ani wymieniania kart.",

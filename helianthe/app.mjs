@@ -1,4 +1,4 @@
-import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=glossary-2';
+import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=editor-tags-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=polish-card-fields-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=editor-switch-1';
@@ -1973,7 +1973,8 @@ function renderCardPickerSelection(source, summary, trigger, kind) {
   summary.hidden = !inputs.length;
   summary.replaceChildren(...inputs.map((input, index) => {
     const label = input.parentElement.lastChild.textContent.trim();
-    const chip = removableChip(label, `Remove ${kind}: ${label}`, () => {
+    const removeLabel = kind === 'tag' ? t`Remove tag: ${label}` : t`Remove author: ${label}`;
+    const chip = removableChip(label, removeLabel, () => {
       input.checked = false;
       input.dispatchEvent(new Event('input', { bubbles: true }));
       const next = summary.children[index] || summary.lastElementChild || trigger;
@@ -2025,7 +2026,7 @@ function openCardEditor(card = state.card) {
   const tags = $('#card-tag-options');
   const selected = new Set(cardTags(card));
   tags.replaceChildren();
-  for (const [id, label, description] of CARD_TAGS) {
+  for (const [id, , description] of CARD_TAGS) {
     const option = document.createElement('label');
     option.className = 'tag-picker-option';
     option.title = t(description);
@@ -2034,7 +2035,7 @@ function openCardEditor(card = state.card) {
     input.name = 'card-tag';
     input.value = id;
     input.checked = selected.has(id);
-    option.append(input, document.createTextNode(label));
+    option.append(input, document.createTextNode(tagLabel(id)));
     tags.append(option);
   }
   renderSelectedCardTags();
