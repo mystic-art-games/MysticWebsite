@@ -2234,9 +2234,9 @@ function renderDeckCards() {
   if (!matchesDeck) { renderDeckSummary(); return; }
   const labels = cardTableLabels();
   const mine = Boolean(state.user && (state.deck.owner_id === state.user.id || state.isAdmin));
-  for (const card of state.cards) {
-    const copies = state.deckCards.find(item => item.card_id === card.id)?.copies || 0;
-    if (!copies || !matchesCardFilters(card, filters) || !matchesDeck(card)) continue;
+  const visible = deckCards.filter(card => matchesCardFilters(card, filters) && matchesDeck(card));
+  for (const card of sortedCards(visible, 'deck-card', labels, copiesById)) {
+    const copies = copiesById.get(card.id);
     const row = document.createElement('div'); row.className = `card-list-item deck-card-row${state.deckPreviewCard?.id === card.id ? ' selected' : ''}`;
     row.dataset.cardId = card.id;
     row.setAttribute('role', 'button');
@@ -3499,8 +3499,9 @@ function initializeCardSort(prefix, render) {
     const footer = document.createElement('div');
     footer.className = 'card-sort-actions';
     const add = button(t('Add level'), () => {
-      levels.push({ key: available[0], desc: false });
-      update(levels.length - 1);
+      const index = levels.at(-1).key === 'name' ? levels.length - 1 : levels.length;
+      levels.splice(index, 0, { key: available[0], desc: false });
+      update(index);
     }, 'card-tag sort-control');
     add.disabled = !available.length;
     footer.append(add, button(t('Apply'), () => {
