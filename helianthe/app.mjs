@@ -1,4 +1,4 @@
-import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=aurelia-2';
+import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=shared-terrain-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-selection-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=term-case-1';
@@ -4537,7 +4537,7 @@ function alignDeckSummaryWithPreviews() {
 for (const trigger of document.querySelectorAll('.card-field-pickers > [popovertarget]')) {
   initializePickerMenu(trigger, trigger.popoverTargetElement, trigger.parentElement);
 }
-import { setupGlossary } from './glossary.mjs';
+import { setupGlossary } from './glossary.mjs?v=shared-terrain-1';
 
 function initRules() {
   const details = $('#rules-details');
