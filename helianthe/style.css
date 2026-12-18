@@ -2702,8 +2702,10 @@ body.dark-mode #add-to-deck-select option { background-color: #102c24; }
   border-radius: 999px;
 }
 
-#tabs button[data-tab="get-the-game"] {
-  white-space: nowrap;
+#tabs button[data-tab="get-the-game"] { white-space: nowrap; }
+#tabs button[data-tab="get-the-game"],
+#edition-notify {
+  border-radius: 999px;
   font-weight: 700;
   color: #fff;
   text-shadow: 0 1px 2px rgba(67, 38, 6, .45);
@@ -2722,8 +2724,10 @@ body.dark-mode #add-to-deck-select option { background-color: #102c24; }
     0 5px 8px -4px #ffdf7990,
     0 7px 16px -5px #ffb82e55;
 }
-#tabs button[data-tab="get-the-game"]:hover:not(.active, :active) { filter: brightness(1.05); }
-#tabs button[data-tab="get-the-game"]:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+#tabs button[data-tab="get-the-game"]:hover:not(.active, :active),
+#edition-notify:hover:not(:active) { filter: brightness(1.05); }
+#tabs button[data-tab="get-the-game"]:focus-visible,
+#edition-notify:focus-visible { outline: 2px solid white; outline-offset: 4px; }
 #get-the-game-view { margin: 0 auto; max-width: 1540px; }
 .edition-scroll { height: calc(100dvh - 84px); overflow-y: auto; scrollbar-width: none; padding: clamp(14px, 3vw, 48px); display: grid; }
 .edition { align-self: center; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: clamp(20px, 3vw, 52px); padding: clamp(18px, 3vw, 48px); border: 1px solid #ceb877; border-radius: 24px; background: var(--frame-gradient-dark); color: #fff8e8; box-shadow: 0 16px 48px #06281d40; }
@@ -2738,9 +2742,9 @@ body.dark-mode #add-to-deck-select option { background-color: #102c24; }
 .edition-copy p, .edition-copy ul { line-height: 1.55; }
 .edition-copy ul { padding-left: 1.25rem; margin: 0; }
 .edition-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin: 1.5rem 0 .75rem; }
-.edition-actions a, #edition-play { display: inline-flex; align-items: center; justify-content: center; text-align: center; border: 1px solid #ffda84; border-radius: 2rem; padding: .75rem 1rem; font: 800 .95rem Nunito, sans-serif; text-decoration: none; background: #ffda84; color: #12392e; }
-#edition-play { background: transparent; color: #fff8e8; }
-.edition-actions a:hover, #edition-play:hover { background: #fff2ca; color: #12392e; }
+.edition-actions a, #edition-play { display: inline-flex; align-items: center; justify-content: center; text-align: center; padding: .75rem 1rem; text-decoration: none; }
+#edition-play { border: 1px solid #ffda84; border-radius: 2rem; font: 800 .95rem Nunito, sans-serif; background: transparent; color: #fff8e8; }
+#edition-play:hover { background: #fff2ca; color: #12392e; }
 @media (max-width: 950px) {
   .edition { grid-template-columns: minmax(0, 1fr); }
   .edition-scroll { height: calc(100dvh - 110px); }
