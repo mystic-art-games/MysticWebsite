@@ -1529,8 +1529,7 @@ body.dark-mode #decks-view #deck-list .deck-list-item.selected {
   box-shadow: inset 1px 1px 0 rgba(235, 255, 243, .24), 0 2px 8px rgba(0, 18, 12, .18);
 }
 
-body.dark-mode .masthead nav button:not(.active),
-body.dark-mode .masthead nav button:not(.active):hover:not(:disabled) {
+body.dark-mode .masthead nav button:not(.active, [data-tab="get-the-game"]) {
   border: 1px solid transparent !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -2706,8 +2705,8 @@ body.dark-mode #add-to-deck-select option { background-color: #102c24; }
   border-radius: 999px;
   background:
     linear-gradient(120deg, transparent 10%, #fff9db66 29%, transparent 46%),
-    linear-gradient(175deg, #fff2bded, #ffd36ac9 49%, #ecaa36cc 52%, #ffda76e0);
-  backdrop-filter: blur(12px) saturate(150%);
+    linear-gradient(175deg, #fff2bded, #ffd36ac9 49%, #ecaa36cc 52%, #ffda76e0),
+    #16382c;
   box-shadow: inset 0 1px 1px #fffbea, inset 0 -2px 4px #a663183d, 0 2px 9px #28170038;
   transition: filter .18s ease, box-shadow .18s ease;
 }
