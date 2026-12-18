@@ -2705,7 +2705,8 @@ body.dark-mode #add-to-deck-select option { background-color: #102c24; }
 #tabs button[data-tab="get-the-game"] {
   white-space: nowrap;
   font-weight: 800;
-  color: #073d32;
+  color: #fff;
+  text-shadow: 0 1px 2px #452600ed, 0 0 4px #452600bd;
   border: 1px solid #ffe6a0;
   background:
     linear-gradient(120deg, transparent 10%, #fff9db66 29%, transparent 46%),
