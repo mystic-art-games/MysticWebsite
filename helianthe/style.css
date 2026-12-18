@@ -2697,3 +2697,30 @@ body.dark-mode .card-filters .filter-option.deck-choice[aria-pressed="true"] {
 }
 #add-to-deck-select option { background-color: white; }
 body.dark-mode #add-to-deck-select option { background-color: #102c24; }
+
+#tabs button[data-tab="get-the-game"] { color: #ffda84; white-space: nowrap; }
+#get-the-game-view { margin: 0 auto; max-width: 1540px; }
+.edition-scroll { height: calc(100dvh - 84px); overflow-y: auto; scrollbar-width: none; padding: clamp(14px, 3vw, 48px); display: grid; }
+.edition { align-self: center; display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: clamp(20px, 3vw, 52px); padding: clamp(18px, 3vw, 48px); border: 1px solid #ceb877; border-radius: 24px; background: var(--frame-gradient-dark); color: #fff8e8; box-shadow: 0 16px 48px #06281d40; }
+.edition figure { margin: 0; }
+.edition img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.edition figcaption, .edition small { display: block; font-size: .85rem; color: #dee8d9; }
+.edition figcaption { margin-top: .65rem; text-align: center; }
+.edition-copy strong { color: #ffda84; text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; }
+.edition-copy h1 { margin: .8rem 0; font-size: clamp(2.2rem, 4vw, 4rem); line-height: 1; color: #fff8e8; }
+.edition-copy h1 span { color: #ffda84; font-size: .65em; }
+.edition-copy h2 { font-size: 1.1rem; color: #ffda84; margin: 1.25rem 0 .4rem; }
+.edition-copy p, .edition-copy ul { line-height: 1.55; }
+.edition-copy ul { padding-left: 1.25rem; margin: 0; }
+.edition-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin: 1.5rem 0 .75rem; }
+.edition-actions a, #edition-play { display: inline-flex; align-items: center; justify-content: center; text-align: center; border: 1px solid #ffda84; border-radius: 2rem; padding: .75rem 1rem; font: 800 .95rem Nunito, sans-serif; text-decoration: none; background: #ffda84; color: #12392e; }
+#edition-play { background: transparent; color: #fff8e8; }
+.edition-actions a:hover, #edition-play:hover { background: #fff2ca; color: #12392e; }
+@media (max-width: 950px) {
+  .edition { grid-template-columns: minmax(0, 1fr); }
+  .edition-scroll { height: calc(100dvh - 110px); }
+  .edition-actions > * { flex: 1 1 240px; }
+}
+@media (min-width: 851px) and (max-width: 1280px) {
+  #tabs button[data-tab] { padding-inline: .4rem; font-size: .85rem; }
+}

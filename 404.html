@@ -16,7 +16,7 @@
         // Leave the fallback page visible for malformed links.
       }
     } else {
-      const tabPath = url.pathname.match(/^\/helianthe\/(about|rules|factions|glossary|ideas|cards|decks|play|profiles)\/?$/);
+      const tabPath = url.pathname.match(/^\/helianthe\/(about|rules|factions|glossary|ideas|cards|decks|play|profiles|get-the-game)\/?$/);
       if (tabPath) {
         url.pathname = '/helianthe/';
         url.hash = tabPath[1];

@@ -1,5 +1,18 @@
 // Keep English source strings as keys and Polish copy as values.
 export const polish = {
+  "Get the Game": "Zdobądź grę",
+  "Visions of Aurelia": "Wizje Aurelii",
+  "Visions of Aurelia box, four faction decks, Terrain cards, tokens and dice": "Pudełko Wizji Aurelii, talie czterech frakcji, karty Terenu, znaczniki i kości",
+  "Concept preview. Artwork and contents may change.": "Wizualizacja koncepcyjna. Wygląd i zawartość mogą się zmienić.",
+  "Physical edition · In development": "Wydanie pudełkowe · W przygotowaniu",
+  "Two players, one shared landscape. Restore a forest or change the course of a river. Will your next move bring your Patron closer to victory or fulfil your rival’s vision?": "Dwoje graczy, jeden wspólny krajobraz. Przywróć las lub zmień bieg rzeki. Czy kolejny ruch przybliży twojego Patrona do zwycięstwa, czy pomoże rywalowi spełnić jego Wizję?",
+  "Planned box contents": "Planowana zawartość pudełka",
+  "4 Patrons and 4 ready-to-play decks of 30 cards each": "4 Patronów i 4 gotowe talie po 30 kart",
+  "40 Terrain cards and 2 Central Cards": "40 kart Terenu i 2 Karty Centralne",
+  "Tokens, dice, 2 player aids and a rulebook": "Znaczniki, kości, 2 karty pomocy i instrukcja",
+  "Notify me at launch": "Powiadom mnie o premierze",
+  "Play online for free": "Zagraj za darmo online",
+  "Send the prefilled email to request a launch notification.": "Wyślij przygotowaną wiadomość e-mail, aby poprosić o powiadomienie o premierze.",
   "Sort": "Sortuj",
   "Sort by": "Sortuj według",
   "Ascending": "Rosnąco",

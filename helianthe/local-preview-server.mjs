@@ -38,7 +38,7 @@ const server = createServer(async (request, response) => {
     const requestUrl = new URL(request.url || '/', `http://${request.headers.host || '127.0.0.1'}`);
     const pathname = requestUrl.pathname;
     const deckRoute = /^\/helianthe\/decks\/[^/]+\/?$/.test(pathname);
-    const tabRoute = /^\/helianthe\/(about|rules|factions|glossary|ideas|cards|decks|play|profiles)\/?$/.test(pathname);
+    const tabRoute = /^\/helianthe\/(about|rules|factions|glossary|ideas|cards|decks|play|profiles|get-the-game)\/?$/.test(pathname);
     let filePath = safePath(deckRoute || tabRoute ? '/helianthe/index.html' : pathname);
     if (!filePath) { response.writeHead(403); response.end('Forbidden'); return; }
     try { if ((await stat(filePath)).isDirectory()) filePath = join(filePath, 'index.html'); }

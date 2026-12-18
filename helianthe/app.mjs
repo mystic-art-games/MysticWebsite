@@ -1,4 +1,4 @@
-import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=shared-terrain-2';
+import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=edition-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-selection-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=term-case-1';
@@ -907,7 +907,7 @@ function button(label, action, className = '') {
   return element;
 }
 
-const TAB_NAMES = ['about', 'rules', 'factions', 'glossary', 'ideas', 'cards', 'decks', 'play', 'profiles'];
+const TAB_NAMES = ['about', 'rules', 'factions', 'glossary', 'ideas', 'cards', 'decks', 'play', 'profiles', 'get-the-game'];
 const ABOUT_TAB_NAMES = ['about', 'rules', 'factions', 'glossary', 'ideas'];
 function requestedDeck() {
   const url = new URL(window.location.href);
@@ -3391,6 +3391,11 @@ $('#close-auth-modal').addEventListener('click', hideSignIn);
 $('#close-auth-dialog').addEventListener('click', hideSignIn);
 $('#browse-without-account').addEventListener('click', loadPublicWorkspace);
 
+$('#edition-play').addEventListener('click', () => showTab('play'));
+const launchRequest = language === 'pl'
+  ? 'Proszę o jednorazowe powiadomienie o premierze gry pudełkowej Helianthe – Wizje Aurelii.'
+  : 'Please email me once when the physical edition of Helianthe – Visions of Aurelia launches.';
+$('#edition-notify').href = 'mailto:contact@mysticart.games?subject=Helianthe&body=' + encodeURIComponent(launchRequest);
 for (const tab of $('#tabs').querySelectorAll('button[data-tab]')) tab.addEventListener('click', () => showTab(tab.dataset.tab));
 for (const tab of document.querySelectorAll('[data-about-tab]')) {
   tab.addEventListener('click', () => showTab(tab.dataset.aboutTab));
@@ -4436,7 +4441,7 @@ document.addEventListener('keydown', event => {
 });
 
 function initArtDecoScrollbars() {
-  for (const element of document.querySelectorAll('.item-list, .deck-cards, .about-content, .card-search-suggestions, .favorite-card-menu, .patron-picker-menu, .play-archive-browser-list, .filter-menu-options, #cards-view .card-preview-shell')) {
+  for (const element of document.querySelectorAll('.item-list, .deck-cards, .about-content, .edition-scroll, .card-search-suggestions, .favorite-card-menu, .patron-picker-menu, .play-archive-browser-list, .filter-menu-options, #cards-view .card-preview-shell')) {
     const dropdown = element.matches('.card-search-suggestions, .favorite-card-menu, .patron-picker-menu');
     const existingWrapper = dropdown ? element.parentElement : (element.parentElement?.classList.contains('art-scroll-wrap') ? element.parentElement : null);
     if (existingWrapper && element.dataset.artScrollReady === 'true') continue;

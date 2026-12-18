@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=deck-choice-colors-1">
+  <link rel="stylesheet" href="./style.css?v=edition-1">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=shared-terrain-2').catch(error => {
+    import('./app.mjs?v=edition-1').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -51,6 +51,7 @@
           <button type="button" data-tab="cards">Cards</button>
           <button type="button" data-tab="decks">Decks</button>
           <button type="button" data-tab="profiles">Profiles</button>
+          <button type="button" data-tab="get-the-game">Get the Game</button>
         </nav>
         <div class="header-preferences">
           <div class="theme-control">
@@ -380,6 +381,34 @@
       </form>
     </section>
   </div>
+
+  <main id="get-the-game-view" class="art-scroll-wrap" hidden>
+    <div class="edition-scroll" tabindex="0">
+      <article class="edition">
+        <figure>
+          <img loading="lazy" width="1680" height="1120" src="./assets/visions-of-aurelia.jpg" alt="Visions of Aurelia box, four faction decks, Terrain cards, tokens and dice">
+          <figcaption>Concept preview. Artwork and contents may change.</figcaption>
+        </figure>
+        <div class="edition-copy">
+          <strong>Physical edition · In development</strong>
+          <h1>Helianthe<br><span>Visions of Aurelia</span></h1>
+          <p>Two players, one shared landscape. Restore a forest or change the course of a river. Will your next move bring your Patron closer to victory or fulfil your rival’s vision?</p>
+          <h2>Planned box contents</h2>
+          <ul>
+            <li>4 Patrons and 4 ready-to-play decks of 30 cards each</li>
+            <li>40 Terrain cards and 2 Central Cards</li>
+            <li>Tokens, dice, 2 player aids and a rulebook</li>
+          </ul>
+          <div class="edition-actions">
+            <a id="edition-notify" href="mailto:contact@mysticart.games">Notify me at launch</a>
+            <button type="button" id="edition-play">Play online for free</button>
+          </div>
+          <small>Send the prefilled email to request a launch notification.</small>
+          <small>contact@mysticart.games</small>
+        </div>
+      </article>
+    </div>
+  </main>
 
   <main id="profiles-view" class="workspace" hidden>
     <aside class="panel sidebar">
