@@ -736,7 +736,10 @@ function populateFavoriteCards(select, selectedId = '') {
     label.className = `favorite-card-option-label card-list-title ${terrainClass(card?.terrain)}`;
     label.textContent = title;
     option.append(label);
-    option.addEventListener('mouseenter', event => { if (card) void showFavoriteCardPreview(card, event); });
+    option.addEventListener('mouseenter', event => {
+      if (card) void showFavoriteCardPreview(card, event);
+      else hideFavoriteCardPreview();
+    });
     option.addEventListener('mousemove', event => {
       if (favoritePreviewCard === card && !$('#favorite-card-preview').hidden) positionFavoriteCardPreview(event.clientX, event.clientY);
     });
