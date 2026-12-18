@@ -2709,20 +2709,20 @@ body.dark-mode #add-to-deck-select option { background-color: #102c24; }
   text-shadow: none;
   border: 1px solid #ffe6a0;
   background:
-    linear-gradient(120deg, transparent 10%, #fff9db66 29%, transparent 46%),
-    linear-gradient(175deg, #fff2bded, #ffd36ac9 49%, #ecaa36cc 52%, #ffda76e0),
+    linear-gradient(120deg, transparent 10%, #fff9db26 29%, transparent 46%),
+    linear-gradient(175deg, #f3cb73ed, #efb94dcc 45%, #e6a739cc 62%, #efbf5de0),
     #16382c;
-  box-shadow: inset 0 1px 1px #fffbea, inset 0 -2px 4px #a663183d, 0 2px 9px #28170038;
+  box-shadow: inset 0 1px 1px #fffbea66, inset 0 -2px 4px #a663183d, 0 2px 9px #28170038;
   transition: filter .18s ease, box-shadow .18s ease;
 }
 #tabs button[data-tab="get-the-game"].active {
   box-shadow:
-    inset 0 1px 1px #fffbea,
+    inset 0 1px 1px #fffbea66,
     inset 0 -2px 4px #a663183d,
-    0 5px 8px -4px #ffdf79,
-    0 8px 20px -5px #ffb82e99;
+    0 5px 8px -4px #ffdf7990,
+    0 7px 16px -5px #ffb82e55;
 }
-#tabs button[data-tab="get-the-game"]:hover:not(.active, :active) { filter: brightness(1.12); }
+#tabs button[data-tab="get-the-game"]:hover:not(.active, :active) { filter: brightness(1.05); }
 #tabs button[data-tab="get-the-game"]:focus-visible { outline: 2px solid white; outline-offset: 4px; }
 #get-the-game-view { margin: 0 auto; max-width: 1540px; }
 .edition-scroll { height: calc(100dvh - 84px); overflow-y: auto; scrollbar-width: none; padding: clamp(14px, 3vw, 48px); display: grid; }
