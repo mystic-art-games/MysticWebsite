@@ -1,4 +1,4 @@
-import { polish } from './translations-pl.mjs?v=edition-1';
+import { polish } from './translations-pl.mjs?v=launch-dialog-1';
 
 const preferenceKey = 'helianthe-language';
 const supportedLanguages = new Set(['en', 'pl']);

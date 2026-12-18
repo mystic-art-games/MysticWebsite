@@ -1,4 +1,4 @@
-import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=edition-1';
+import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=launch-dialog-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-selection-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=term-case-1';
@@ -3398,7 +3398,15 @@ $('#edition-play').addEventListener('click', () => showTab('play'));
 const launchRequest = language === 'pl'
   ? 'Proszę o jednorazowe powiadomienie o premierze gry pudełkowej Helianthe – Wizje Aurelii.'
   : 'Please email me once when the physical edition of Helianthe – Visions of Aurelia launches.';
-$('#edition-notify').href = 'mailto:contact@mysticart.games?subject=Helianthe&body=' + encodeURIComponent(launchRequest);
+const launchDialog = $('#launch-dialog');
+$('#edition-notify').addEventListener('click', () => launchDialog.showModal());
+launchDialog.querySelector('.auth-modal-close').addEventListener('click', () => launchDialog.close());
+launchDialog.addEventListener('close', () => $('#launch-form').reset());
+$('#launch-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const body = [launchRequest, $('#launch-email').value.trim()].join('\r\n');
+  window.location.href = 'mailto:contact@mysticart.games?subject=Helianthe&body=' + encodeURIComponent(body);
+});
 for (const tab of $('#tabs').querySelectorAll('button[data-tab]')) tab.addEventListener('click', () => showTab(tab.dataset.tab));
 for (const tab of document.querySelectorAll('[data-about-tab]')) {
   tab.addEventListener('click', () => showTab(tab.dataset.aboutTab));

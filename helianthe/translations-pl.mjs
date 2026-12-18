@@ -11,6 +11,8 @@ export const polish = {
   "40 Terrain cards and 2 Central Cards": "40 kart Terenu i 2 Karty Centralne",
   "Tokens, dice, 2 player aids and a rulebook": "Znaczniki, kości, 2 karty pomocy i instrukcja",
   "Notify me at launch": "Powiadom mnie o premierze",
+  "Open email app": "Otwórz program pocztowy",
+  "Close notification dialog": "Zamknij okno powiadomienia",
   "Play online for free": "Zagraj za darmo online",
   "Send the prefilled email to request a launch notification.": "Wyślij przygotowaną wiadomość e-mail, aby poprosić o powiadomienie o premierze.",
   "Sort": "Sortuj",

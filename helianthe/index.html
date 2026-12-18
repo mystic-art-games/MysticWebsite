@@ -26,11 +26,11 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=gold-actions-1">
+  <link rel="stylesheet" href="./style.css?v=launch-dialog-1">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=favorite-hover-1').catch(error => {
+    import('./app.mjs?v=launch-dialog-1').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -400,15 +400,27 @@
             <li>Tokens, dice, 2 player aids and a rulebook</li>
           </ul>
           <div class="edition-actions">
-            <a id="edition-notify" href="mailto:contact@mysticart.games">Notify me at launch</a>
+            <button type="button" id="edition-notify" aria-haspopup="dialog" aria-controls="launch-dialog">Notify me at launch</button>
             <button type="button" id="edition-play">Play online for free</button>
           </div>
-          <small>Send the prefilled email to request a launch notification.</small>
-          <small>contact@mysticart.games</small>
         </div>
       </article>
     </div>
   </main>
+
+  <dialog id="launch-dialog" class="auth-modal-card" aria-labelledby="launch-title" aria-describedby="launch-hint">
+    <div class="auth-modal-head">
+      <h2 id="launch-title">Notify me at launch</h2>
+      <button type="button" class="auth-modal-close" aria-label="Close notification dialog">×</button>
+    </div>
+    <form id="launch-form">
+      <label for="launch-email">Email</label>
+      <input id="launch-email" type="email" autocomplete="email" required maxlength="254" autofocus>
+      <p id="launch-hint">Send the prefilled email to request a launch notification.</p>
+      <button type="submit" class="action-add-save">Open email app</button>
+      <small>contact@mysticart.games</small>
+    </form>
+  </dialog>
 
   <main id="profiles-view" class="workspace" hidden>
     <aside class="panel sidebar">

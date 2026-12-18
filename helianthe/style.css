@@ -2742,7 +2742,14 @@ body.dark-mode #add-to-deck-select option { background-color: #102c24; }
 .edition-copy p, .edition-copy ul { line-height: 1.55; }
 .edition-copy ul { padding-left: 1.25rem; margin: 0; }
 .edition-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin: 1.5rem 0 .75rem; }
-.edition-actions a, #edition-play { display: inline-flex; align-items: center; justify-content: center; text-align: center; padding: .75rem 1rem; text-decoration: none; }
+#edition-notify, #edition-play { display: inline-flex; align-items: center; justify-content: center; text-align: center; padding: .75rem 1rem; }
+#launch-dialog { color: inherit; width: min(460px, 100% - 2rem); }
+#launch-dialog::backdrop { background: #0a231b77; backdrop-filter: blur(7px); }
+body.dark-mode #launch-dialog { background: var(--frame-gradient-dark); color: #fff8e8; }
+#launch-title { margin: 0 0 1rem; }
+#launch-form { display: grid; gap: .75rem; }
+#launch-form p { margin: 0; }
+#launch-form small { text-align: center; }
 #edition-play { border: 1px solid #ffda84; border-radius: 2rem; font: 800 .95rem Nunito, sans-serif; background: transparent; color: #fff8e8; }
 #edition-play:hover { background: #fff2ca; color: #12392e; }
 @media (max-width: 950px) {
