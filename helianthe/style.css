@@ -2333,6 +2333,7 @@ body button:is(.action-add-save, .action-cancel, .action-choose, .download-png-b
 body :is(#sign-out, #edit-deck, #duplicate-deck, #download-all-cards, #download-png, #profile-new-deck, #auth-mode-toggle, #cancel-delete-card, #cancel-delete-deck, #cancel-deck-edit, #play-cancel-name, #back-to-decks),
 body :is(#play-game-result-back, .play-archive-browser-close, .artwork-file-button),
 body :is(#profile-form, #card-field-modal) input[type=file]::file-selector-button {
+  border-radius: 999px !important;
   border-color: var(--deck-glass-border) !important;
   background: var(--action-button-background) !important;
   color: #fff !important;
@@ -2354,6 +2355,7 @@ body :is(#profile-form, #card-field-modal) input[type=file]:not(:disabled)::file
 
 body:not(.dark-mode) button.action-delete,
 body.dark-mode button.action-delete {
+  border-radius: 999px !important;
   border-color: rgba(166, 75, 67, .55) !important;
   background: linear-gradient(145deg, rgba(137, 38, 32, .86), rgba(176, 61, 52, .82) 46%, rgba(183, 65, 55, .76) 100%) !important;
   color: #fff !important;
@@ -2697,12 +2699,17 @@ body.dark-mode .card-filters .filter-option.deck-choice[aria-pressed="true"] {
 #add-to-deck-select option { background-color: white; }
 body.dark-mode #add-to-deck-select option { background-color: #102c24; }
 
+#tabs button[data-tab],
+.about-subtabs button[data-about-tab],
+#mobile-menu-toggle {
+  border-radius: 999px;
+}
+
 #tabs button[data-tab="get-the-game"] {
   white-space: nowrap;
   font-weight: 800;
   color: #302006;
   border: 1px solid #ffe6a0;
-  border-radius: 999px;
   background:
     linear-gradient(120deg, transparent 10%, #fff9db66 29%, transparent 46%),
     linear-gradient(175deg, #fff2bded, #ffd36ac9 49%, #ecaa36cc 52%, #ffda76e0),
