@@ -1223,10 +1223,7 @@ body.dark-mode .cards-summary .deck-summary-colors { border-top-color: rgba(226,
 }
 /* Active navigation cards use one shared appearance on desktop and mobile. */
 .about-subtabs > button[aria-selected="true"],
-.masthead nav button.active,
-body.dark-mode .masthead nav button.active,
-.masthead nav.mobile-menu-open button.active,
-body.dark-mode .masthead nav.mobile-menu-open button.active {
+.masthead nav button.active:not([data-tab="get-the-game"]) {
   border-color: rgba(73, 120, 94, .55) !important;
   background: linear-gradient(145deg, rgba(255, 255, 255, .22), rgba(190, 218, 200, .08)) !important;
   background-image: linear-gradient(145deg, rgba(255, 255, 255, .22), rgba(190, 218, 200, .08)) !important;
