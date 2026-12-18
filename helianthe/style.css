@@ -2732,8 +2732,9 @@ body.dark-mode #add-to-deck-select option { background-color: #102c24; }
 .edition figcaption, .edition small { display: block; font-size: .85rem; color: #dee8d9; }
 .edition figcaption { margin-top: .65rem; text-align: center; }
 .edition-copy strong { color: #ffda84; text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; }
-.edition-copy h1 { margin: .8rem 0; font-size: clamp(2.2rem, 4vw, 4rem); line-height: 1; color: #fff8e8; }
-.edition-copy h1 span { color: #ffda84; font-size: .65em; }
+.edition-copy { container-type: inline-size; min-width: 0; }
+.edition-copy h1 { margin: .8rem 0; font-size: clamp(1.35rem, 7.3cqi, 3rem); line-height: 1.15; color: #fff8e8; }
+.edition-copy h1 span { color: #ffda84; }
 .edition-copy h2 { font-size: 1.1rem; color: #ffda84; margin: 1.25rem 0 .4rem; }
 .edition-copy p, .edition-copy ul { line-height: 1.55; }
 .edition-copy ul { padding-left: 1.25rem; margin: 0; }
