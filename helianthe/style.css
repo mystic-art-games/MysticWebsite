@@ -2706,7 +2706,7 @@ body.dark-mode #add-to-deck-select option { background-color: #102c24; }
   white-space: nowrap;
   font-weight: 700;
   color: #fff;
-  text-shadow: none;
+  text-shadow: 0 1px 2px rgba(67, 38, 6, .45);
   border: 1px solid #ffe6a0;
   background:
     linear-gradient(120deg, transparent 10%, #fff9db26 29%, transparent 46%),
