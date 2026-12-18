@@ -7,6 +7,8 @@ export const polish = {
   "Physical edition · In development": "Wydanie pudełkowe · W przygotowaniu",
   "Two players, one shared landscape. Restore a forest or change the course of a river. Will your next move bring your Patron closer to victory or fulfil your rival’s vision?": "Dwoje graczy, jeden wspólny krajobraz. Przywróć las lub zmień bieg rzeki. Czy kolejny ruch przybliży twojego Patrona do zwycięstwa, czy pomoże rywalowi spełnić jego Wizję?",
   "Planned box contents": "Planowana zawartość pudełka",
+  "Estimated price:": "Przewidywana cena:",
+  "PLN 169": "169 zł",
   "4 Patrons and 4 ready-to-play decks of 30 cards each": "4 Patronów i 4 gotowe talie po 30 kart",
   "40 Terrain cards and 2 Central Cards": "40 kart Terenu i 2 Karty Centralne",
   "Tokens, dice, 2 player aids and a rulebook": "Znaczniki, kości, 2 karty pomocy i instrukcja",

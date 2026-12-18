@@ -2741,7 +2741,9 @@ body.dark-mode #add-to-deck-select option { background-color: #102c24; }
 .edition-copy h2 { font-size: 1.1rem; color: #ffda84; margin: 1.25rem 0 .4rem; }
 .edition-copy p, .edition-copy ul { line-height: 1.55; }
 .edition-copy ul { padding-left: 1.25rem; margin: 0; }
-.edition-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin: 1.5rem 0 .75rem; }
+.edition-price { margin: 1.25rem 0 0; }
+.edition-price b { color: #ffda84; font-size: 1.4rem; white-space: nowrap; }
+.edition-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin: .75rem 0; }
 #edition-notify, #edition-play { display: inline-flex; align-items: center; justify-content: center; text-align: center; padding: .75rem 1rem; }
 #launch-dialog { color: inherit; width: min(460px, 100% - 2rem); }
 #launch-dialog::backdrop { background: #0a231b77; backdrop-filter: blur(7px); }
