@@ -429,19 +429,19 @@ export function downloadCardPNG(canvas, title) {
   });
 }
 
-function clipCardOutline(context, straightTop = false) {
+function clipCardOutline(context) {
   context.beginPath();
-  context.roundRect(0, 0, 750, 1050, straightTop ? [0, 0, 32, 32] : 32);
+  context.roundRect(0, 0, 750, 1050, 32);
   context.clip();
 }
 
-export function drawFullArtCard(canvas, image, filter = 'none', straightTop = false) {
+export function drawFullArtCard(canvas, image, filter = 'none') {
   canvas.width = 1500;
   canvas.height = 2100;
   const context = canvas.getContext('2d');
   context.save();
   context.scale(2, 2);
-  clipCardOutline(context, straightTop);
+  clipCardOutline(context);
   context.filter = filter;
   context.drawImage(image, 0, 0, 750, 1050);
   context.restore();
