@@ -1,7 +1,7 @@
 import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=edition-price-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
 import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=card-selection-1';
-import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=term-case-1';
+import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=center-sun-1';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
 import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=polish-card-fields-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=locales-1';
@@ -93,8 +93,19 @@ terrainCards.push({
   card_type: 'Terrain',
   terrain: 'none',
   fullArtTerrain: true,
-  fullArtUrl: new URL('./assets/Terrain_Card_Back.png?v=box-5', import.meta.url).href,
-  artFilter: 'grayscale(1) contrast(1.12) brightness(1.15)',
+  fullArtUrl: new URL('./assets/Center_Sun.png', import.meta.url).href,
+  straightTop: true,
+  tags: [],
+});
+terrainCards.push({
+  id: 'terrain:turn-guide',
+  title: 'Turn Guide',
+  polish_name: 'Przebieg tury',
+  filterType: 'Others',
+  card_type: 'Terrain',
+  terrain: 'none',
+  fullArtTerrain: true,
+  fullArtUrl: new URL('./assets/Turn_Guide_PL.png', import.meta.url).href,
   tags: [],
 });
 function renderFactionVisions() {
@@ -1311,7 +1322,7 @@ async function paintFanLayer(layer) {
     await image.decode();
     if (!current()) return;
     const full = document.createElement('canvas');
-    drawFullArtCard(full, image, card.artFilter);
+    drawFullArtCard(full, image, card.artFilter, card.straightTop);
     canvas.width = width;
     canvas.height = Math.round(width * 1.4);
     canvas.getContext('2d').drawImage(full, 0, 0, width, canvas.height);
@@ -2049,7 +2060,7 @@ function renderPreview() {
     const image = new Image();
     image.onload = () => {
       if (serial !== state.renderSerial) return;
-      drawFullArtCard(canvas, image, state.card.artFilter);
+      drawFullArtCard(canvas, image, state.card.artFilter, state.card.straightTop);
       canvas.style.visibility = '';
       note.textContent = '';
       downloadButton.disabled = false;
@@ -4142,7 +4153,7 @@ async function exportCardSheets(cards, filename, button, message) {
         const image = new Image();
         image.src = card.fullArtUrl;
         await image.decode();
-        drawFullArtCard(canvas, image, card.artFilter);
+        drawFullArtCard(canvas, image, card.artFilter, card.straightTop);
         await pdf.addCard(canvas, copies);
         continue;
       }
