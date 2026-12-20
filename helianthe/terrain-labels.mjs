@@ -124,6 +124,11 @@ export const cardEffectLabel = effect => conciseTargets(phaseLabels(routeLabel(e
 
 export function normalizedPlayEffect(effect) {
   return conciseTargets(phaseLabels(actionLabels(effect)))
+    // Keep saved effects and current Lumen wording compatible with Play's action keys.
+    .replace(/\bgenerate 1 lumen on the terrain under this entity and on each adjacent radiance terrain\./gi, 'add 1 solar counter on terrain under this entity and on each adjacent radiance terrain.')
+    .replace(/\bgenerate 2 lumens on the terrain under this entity\./gi, 'add 2 lumens on terrain under this entity.')
+    .replace(/\bgenerate(?= \d+ lumens?\b)/gi, 'add')
+    .replace(/\bconsume(?= \d+ lumens?\b)/gi, 'spend')
     .replace(/Patron\x27s (Dawn|Dusk):/gi, "Patron’s $1:")
     .replace(/\blink (the terrain|any)\b/gi, 'entangle $1')
     .replace(/\bcreate a route from\b/gi, 'entangle')

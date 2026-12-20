@@ -36,7 +36,7 @@ export const PATRONS = [
   { name: 'Lyra, Weaver of Renewal', faction: 'Dreamwardens', credo: 'Change must be woven, not forced.', ability: '' },
   { name: 'Myrr, The Rootweaver', faction: 'Dreamwardens', credo: 'The deepest roads grow beneath us.', ability: 'Once per turn, after a Vestige Terrain is shaped or freed from Crisis, draw 1 card, then discard 1 card.' },
   { name: 'Nox, Dreamtender', faction: 'Dreamwardens', credo: 'Memory is the root of wisdom.', ability: '' },
-  { name: 'Solen, Architect of Dawn', faction: 'Brightworks', credo: 'Let the city shine without burning.', ability: 'Once per turn, after a Radiance Terrain is shaped or freed from Crisis, add 1 Lumen to it if it has fewer than 5, or draw 1 card instead.' },
+  { name: 'Solen, Architect of Dawn', faction: 'Brightworks', credo: 'Let the city shine without burning.', ability: 'Once per turn, after a Radiance Terrain is shaped or freed from Crisis, generate 1 Lumen on it if it has fewer than 5, or draw 1 card instead.' },
   { name: 'Thalos, Tidekeeper of the Deep', faction: 'Flowbound', credo: 'Return the water cleaner than you found it.', ability: '' },
   { name: VERDANT_PATRON_NAME, faction: 'Greenweave', credo: 'Every scar can become soil.', ability: '' },
 ].map(patron => ({ ...patron, scoring: FACTION_VISIONS[patron.faction] }));
