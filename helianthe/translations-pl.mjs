@@ -526,6 +526,8 @@ export const polish = {
   "Play": "Graj",
   "Player": "Gracz",
   "Players take alternating turns until a Patron fulfills their individual victory goal.": "Gracze wykonują tury na przemian, aż któryś z Patronów spełni swój warunek zwycięstwa.",
+  "When you place an Entity, point its bottom edge toward you. You own and control it. If control changes, turn the card toward the new controller. Its owner stays the same.": "Gdy umieszczasz Ogniwo, skieruj jego dolną krawędź do siebie. Jesteś jego właścicielem i kontrolujesz je. Jeśli inny gracz przejmie kontrolę, obróć kartę w jego stronę. Właściciel pozostaje ten sam.",
+  "Unless the card says otherwise, an Entity’s Dawn and Dusk effects trigger only during its controller’s turn.": "Efekty Świtu i Zmierzchu Ogniwa aktywują się tylko w turze gracza, który je kontroluje, chyba że karta stanowi inaczej.",
   "Unless a card says otherwise, the player resolving an effect chooses its targets from those that meet all of its conditions.": "Jeśli karta nie stanowi inaczej, gracz rozpatrujący efekt wybiera cele spośród tych, które spełniają wszystkie warunki efektu.",
   "Playing cards": "Zagrywanie kart",
   "Post idea": "Opublikuj pomysł",
