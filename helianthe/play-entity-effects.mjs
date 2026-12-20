@@ -101,7 +101,9 @@ export function entityEffectStep(kind, board, source, choices, archive = []) {
       const first = lumens(node(choices.target));
       const second = lumens(node(choices.second));
       return { label: t('Choose the final Lumen distribution'), field: 'amount',
-        options: Array.from({ length: first + second + 1 }, (_, amount) => ({
+        options: Array.from({ length: first + second + 1 }, (_, amount) => amount)
+          .filter(amount => amount <= 5 && first + second - amount <= 5)
+          .map(amount => ({
           label: t`First Terrain: ${amount} · Second Terrain: ${first + second - amount}`, value: amount,
         })) };
     }
