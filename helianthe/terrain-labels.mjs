@@ -127,6 +127,7 @@ export function normalizedPlayEffect(effect) {
     // Keep saved effects and current Lumen wording compatible with Play's action keys.
     .replace(/\bgenerate 1 lumen on the terrain under this entity and on each adjacent radiance terrain\./gi, 'add 1 solar counter on terrain under this entity and on each adjacent radiance terrain.')
     .replace(/\bgenerate 2 lumens on the terrain under this entity\./gi, 'add 2 lumens on terrain under this entity.')
+    .replace(/\bgenerate (\d+ lumens?)\./gi, 'add $1 on a radiance terrain.')
     .replace(/\bgenerate(?= \d+ lumens?\b)/gi, 'add')
     .replace(/\bconsume(?= \d+ lumens?\b)/gi, 'spend')
     .replace(/Patron\x27s (Dawn|Dusk):/gi, "Patron’s $1:")
