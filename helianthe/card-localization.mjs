@@ -176,13 +176,15 @@ function concisePolishTargets(text) {
     .replace('usuń to Ogniwo. Jeśli jej Teren', 'usuń to Ogniwo. Jeśli jego Teren');
 }
 
-const markerOrState = /(?<!\p{L})(?:kryzys(?:u|owi|em|ie|y|ów|om|ami|ach)?|ochron(?:a|y|ie|ę|ą|o|om|ami|ach)?|użyźnie(?:ni(?:e|a|u|em|om|ami|ach)|ń)|lumen(?:u|a|owi|em|ie|y|ów|om|ami|ach)?|(?:chronion|użyźnion)(?:y|a|e|ą|ego|ej|emu|ym|ych|ymi)|(?:chronieni|użyźnieni))(?!\p{L})/giu;
+const markerName = /(?<!\p{L})(?:kryzys(?:u|owi|em|y|ów|om|ami|ach)?|ochron(?:a|y|ie|ę|ą|o|om|ami|ach)?|użyźnie(?:ni(?:e|a|u|em|om|ami|ach)|ń)|lumen(?:u|a|owi|em|ie|y|ów|om|ami|ach)?)(?!\p{L})/giu;
+const stateDescription = /(?<!\p{L})(?:kryzysie|(?:chronion|użyźnion)(?:y|a|e|ą|ego|ej|emu|ym|ych|ymi)|chronieni|użyźnieni)(?!\p{L})/giu;
 
 function polishTermCase(text) {
   return text.replace(/^(?!\s*(?:Credo|Coredo):).+$/gm, line => line
     .replace(/(?<!\p{L})(?:archiw(?:um|a|ów|om|ami|ach)|horyzon(?:cie|t(?:u|owi|em|y|ów|om|ami|ach)?))(?!\p{L})/giu,
       word => word[0].toUpperCase() + word.slice(1))
-    .replace(markerOrState, (word, index) => {
+    .replace(markerName, word => word[0].toUpperCase() + word.slice(1))
+    .replace(stateDescription, (word, index) => {
       const start = /(?:^|[.!?:])\s*$/u.test(line.slice(0, index));
       return (start ? word[0].toUpperCase() : word[0].toLowerCase()) + word.slice(1);
     }));

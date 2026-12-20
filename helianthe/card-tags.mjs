@@ -11,7 +11,7 @@ export const CARD_TAGS = [
   ['fertilize', 'Fertilize', 'Place Fertilize tokens.'],
   ['crisis', 'Crisis', 'Apply or move Crisis.'],
   ['restoration', 'Restoration', 'Remove Crisis.'],
-  ['protection', 'Protection', 'Add, move, remove, or grant protection.'],
+  ['protection', 'Protection', 'Add, move, remove, or grant Protection.'],
   ['lumens', 'Lumens', 'Add, remove, move, or count Lumens.'],
   ['recall', 'Reclaim', 'Bring a card back from the Archive.'],
   ['relocation', 'Relocation', 'Move a card or marker to another Zone.'],
