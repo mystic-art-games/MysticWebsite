@@ -1,7 +1,7 @@
 export const FACTION_VISIONS = {
   Greenweave: "All 20 Zones in the Region contain Terrain of any type, and no Verdant Terrain is in Crisis.",
   Brightworks: "You control at least 15 Lumens on Terrains free from Crisis.",
-  Dreamwardens: "You control at least 8 Vestige Entities in Zones without Crisis.",
+  Dreamwardens: "You control at least 8 Vestige Entities on Terrains free from Crisis.",
   Flowbound: "A Flow group free from Crisis contains at least 5 Routes.",
 };
 
@@ -34,9 +34,9 @@ export const PATRONS = [
   { name: 'Aeryn, Keeper of the Currents', faction: 'Flowbound', credo: 'No community should become an island.', ability: '' },
   { name: 'Kaelor, The First Spark', faction: 'Brightworks', credo: 'Stagnation is extinction in disguise.', ability: '' },
   { name: 'Lyra, Weaver of Renewal', faction: 'Dreamwardens', credo: 'Change must be woven, not forced.', ability: '' },
-  { name: 'Myrr, The Rootweaver', faction: 'Dreamwardens', credo: 'The deepest roads grow beneath us.', ability: 'Once per turn, after a Vestige Zone is shaped or has its Crisis removed, draw 1 card, then discard 1 card.' },
+  { name: 'Myrr, The Rootweaver', faction: 'Dreamwardens', credo: 'The deepest roads grow beneath us.', ability: 'Once per turn, after a Vestige Terrain is shaped or freed from Crisis, draw 1 card, then discard 1 card.' },
   { name: 'Nox, Dreamtender', faction: 'Dreamwardens', credo: 'Memory is the root of wisdom.', ability: '' },
-  { name: 'Solen, Architect of Dawn', faction: 'Brightworks', credo: 'Let the city shine without burning.', ability: 'Once per turn, after a Radiance Zone is shaped or has its Crisis removed, add 1 Lumen to it if it has fewer than 5, or draw 1 card instead.' },
+  { name: 'Solen, Architect of Dawn', faction: 'Brightworks', credo: 'Let the city shine without burning.', ability: 'Once per turn, after a Radiance Terrain is shaped or freed from Crisis, add 1 Lumen to it if it has fewer than 5, or draw 1 card instead.' },
   { name: 'Thalos, Tidekeeper of the Deep', faction: 'Flowbound', credo: 'Return the water cleaner than you found it.', ability: '' },
   { name: VERDANT_PATRON_NAME, faction: 'Greenweave', credo: 'Every scar can become soil.', ability: '' },
 ].map(patron => ({ ...patron, scoring: FACTION_VISIONS[patron.faction] }));

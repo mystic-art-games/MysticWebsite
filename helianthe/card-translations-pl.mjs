@@ -4,7 +4,7 @@ export const polishCards = [
   ["Genotheca","Genoteka","Dawn: Remove an empty Verdant Terrain to reclaim an Event from the Archive to your hand. If you can't, remove this Entity.","Świt: Usuń pusty Teren Zieleni, aby odzyskać Wydarzenie z Archiwum na rękę. Jeśli nie możesz, usuń to Ogniwo."],
   ["Bubble Transmutation","Bąbelkowa Transmutacja","This Entity enters as a copy of another Flow Entity.","To Ogniwo wchodzi do gry jako kopia innej karty Ogniwa typu Przepływ."],
   ["Canopy Surveyor","Geodeta Koron","Remove 2 Verdant terrains to remove 2 Crises from 2 terrains.","Usuń 2 Tereny Zieleni, aby usunąć 2 znaczniki kryzysu z dwóch Terenów."],
-  ["Compost House","Kompostownia","When Placed: Remove Crisis from this Zone and up to 1 adjacent Verdant Zone.","Po umieszczeniu: Usuń kryzys z tej Strefy i z maksymalnie 1 sąsiedniej Strefy Zieleni."],
+  ["Compost House","Kompostownia","When Placed: Remove Crisis from the Terrain under this Entity and up to 1 adjacent Verdant Terrain.","Po umieszczeniu: Usuń kryzys z Terenu pod tym Ogniwem i z maksymalnie 1 sąsiedniego Terenu Zieleni."],
   ["Confluence","Zbieg Nurtów","You may evoke additional Entity this turn.\n\nWhen shaped, draw 1 card.","W tej turze możesz wywołać dodatkową kartę Ogniwa.\n\nPrzy kształtowaniu dobierz 1 kartę."],
   ["Dawnfield Settlement","Osada Świtopola","When Placed: Add 1 Lumen to one adjacent Radiance Zone.","Po umieszczeniu: Dodaj 1 lumen w jednej sąsiedniej Strefie Blasku."],
   ["Depthcloak","Płaszcz Głębin","While this Entity is on non-Vestige Terrain, it counts as 2 Vestige Entities toward your Dreamwardens Vision.\n\nWhen Shaped, you may Protect a Terrain.","Na Terenie innym niż Dziedzictwo to Ogniwo liczy się jako 2 karty Ogniwa typu Dziedzictwo na potrzeby Twojej Wizji Strażników Snów.\n\nPrzy kształtowaniu możesz ochronić Teren."],
@@ -74,7 +74,7 @@ export const polishCards = [
   ["First Rain After Ash","Pierwszy Deszcz po Popiołach","Rematerialize Entity.","Zrematerializuj kartę Ogniwa."],
   ["Fungal Rainwood","Grzybowy Las Deszczowy","Remove an Entity on Terrain with a Route.","Usuń kartę Ogniwa na Terenie ze Szlakiem."],
   ["Glade Surveyor","Geodeta Polany","Remove a Verdant Terrain to relocate Protection from a Terrain to its adjacent Terrain.","Usuń Teren Zieleni, aby przenieść ochronę z Terenu na Teren z nim sąsiadujący."],
-  ["Greenway Accord","Porozumienie Zielonego Szlaku","Choose one connected group of Vestige Terrain. Remove Crisis from one Zone in that group. If the group contains at least 3 Zones, draw 1 card.","Wybierz grupę Dziedzictwa. Usuń kryzys z jednej Strefy w tej grupie. Jeśli grupa zawiera co najmniej 3 Strefy, dobierz 1 kartę."],
+  ["Greenway Accord","Porozumienie Zielonego Szlaku","Choose one connected group of Vestige Terrain. Remove Crisis from one Terrain in that group. If the group contains at least 3 Zones, draw 1 card.","Wybierz grupę Dziedzictwa. Usuń kryzys z jednego Terenu w tej grupie. Jeśli grupa zawiera co najmniej 3 Strefy, dobierz 1 kartę."],
   ["Grid Reconfiguration","Przebudowa Sieci","Relocate a Terrain to its adjacent Zone.","Przenieś Teren na sąsiednią Strefę."],
   ["Grid Stabilization","Stabilizacja Sieci","Protect a Radiance Terrain with at least 1 Lumen.\nDraw 1 card.","Ochroń Teren Blasku z co najmniej 1 lumenem.\nDobierz 1 kartę."],
   ["Habitat Loom","Krosno Siedlisk","Back an Entity from the Region to it's Patrons hand.","Zwróć kartę Ogniwa z Regionu na rękę jej Patrona."],
@@ -83,7 +83,7 @@ export const polishCards = [
   ["Biotranslocation","Biotranslokacja","Move a Verdant Entity to another empty Verdant Terrain.","Przenieś kartę Ogniwa typu Zieleń na inny pusty Teren Zieleni."],
   ["Lantern Recordhouse","Archiwum Latarni"],
   ["Guided Succession","Sterowana Sukcesja","Choose a Terrain with 2 adjacent Verdant Terrains. Remove its Entity.","Wybierz Teren sąsiadujący z 2 Terenami Zieleni. Usuń znajdującą się na nim kartę Ogniwa."],
-  ["Liquid Protection","Płynna Ochrona","Protect two adjacent Flow Entities on Flow Terrains.","Ochroń dwie sąsiednie karty Ogniwa typu Przepływ na Terenach Przepływu."],
+  ["Liquid Protection","Płynna Ochrona","Protect the Flow Terrains under two adjacent Flow Entities.","Ochroń Tereny Przepływu pod dwoma sąsiednimi Ogniwami Przepływu."],
   ["Living Boundary","Żywa Granica"],
   ["Memories of Atlantis","Wspomnienia Atlantis","Remove a Flow Entity to reclaim another Entity from your Archive to you hand.","Usuń kartę Ogniwa typu Przepływ, aby odzyskać inną kartę Ogniwa z Archiwum na rękę."],
   ["Migration of Wind-Sails","Wędrówka Wiatrożagli","Relocate a Flow Entity to an empty Terrain.","Przenieś kartę Ogniwa typu Przepływ na pusty Teren."],
@@ -107,7 +107,7 @@ export const polishCards = [
   ["Sunken Archive","Zatopione Archiwum","Discard 1 card to reclaim an Entity from the Archive to your hand.","Odrzuć 1 kartę, aby odzyskać kartę Ogniwa z Archiwum na rękę."],
   ["Symbiotic Accord","Porozumienie Symbiotyczne","Transform Terrain adjacent to Vestige Terrain into a different Terrain type.","Przekształć Teren sąsiadujący z Terenem Dziedzictwa na inny."],
   ["Terrestrial Reorientation","Zmiana Układu Terenu","Move a Route to a different pair of adjacent Terrain cards. The new Flow endpoint must be in the same connected Flow group as the old one. Draw 1 card.","Przenieś Szlak na inną parę sąsiednich Terenów. Nowy koniec Szlaku na Terenie Przepływu musi znajdować się w tej samej grupie Przepływu co poprzedni. Dobierz 1 kartę."],
-  ["Verdant Faultline","Uskok Zieleń","Unprotect an Entity.","Usuń ochronę z karty Ogniwa."],
+  ["Verdant Faultline","Uskok Zieleń","Remove protection from a Terrain with an Entity.","Usuń ochronę z Terenu z Ogniwem."],
   ["Adaptive Selection","Selekcja Adaptacyjna","Fertilize 1.\nDraw 1 card.","Użyźnij 1.\nDobierz 1 kartę."],
   ["Waterish Doppelganger","Wodny Sobowtór","Put this Event under an Entity. This Entity is Flow instead of it's native affiliation. When this Entity would be removed, remove this Event too.","Połóż to Wydarzenie pod kartą Ogniwa. To Ogniwo zmienia typ na Przepływ. Jeśli zostałoby usunięte, usuń również to Wydarzenie."],
   ["Wave of Change","Fala Przemian","Transform a Terrain to a different one.","Przekształć Teren w Teren innego typu."],
@@ -157,8 +157,8 @@ export const polishPatronCredos = {
 export const polishPatronRules = {
   "Win immediately when all 20 spaces of the 4 × 5 board contain Terrain of any type and no Verdant Terrain is in Crisis.": "Wygrywasz od razu, gdy wszystkie 20 pól planszy 4 × 5 zawiera Teren dowolnego typu, a żaden Teren Zieleni nie jest w kryzysie.",
   "Win immediately when all 20 Zones in the Region are filled with any Terrains. Verdant Terrains can't be affected with Crisis.": "Wygrywasz od razu, gdy wszystkie 20 Stref Regionu zawiera Teren dowolnego typu. Na Tereny Zieleni nie można nakładać kryzysu.",
-  "Once per turn, after a Vestige Zone is shaped or has its Crisis removed, draw 1 card, then discard 1 card.": "Raz na turę, po ukształtowaniu Strefy Dziedzictwa lub usunięciu z niej kryzysu, dobierz 1 kartę, a następnie odrzuć 1 kartę.",
-  "Once per turn, after a Radiance Zone is shaped or has its Crisis removed, add 1 Lumen to it if it has fewer than 5, or draw 1 card instead.": "Raz na turę, po ukształtowaniu Strefy Blasku lub usunięciu z niej kryzysu, dodaj w niej 1 lumen, jeśli ma ich mniej niż 5, albo dobierz w zamian 1 kartę."
+  "Once per turn, after a Vestige Terrain is shaped or freed from Crisis, draw 1 card, then discard 1 card.": "Raz na turę, po ukształtowaniu Terenu Dziedzictwa lub usunięciu z niego kryzysu, dobierz 1 kartę, a następnie odrzuć 1 kartę.",
+  "Once per turn, after a Radiance Terrain is shaped or freed from Crisis, add 1 Lumen to it if it has fewer than 5, or draw 1 card instead.": "Raz na turę, po ukształtowaniu Terenu Blasku lub usunięciu z niego kryzysu, dodaj na nim 1 lumen, jeśli ma ich mniej niż 5, albo dobierz w zamian 1 kartę."
 };
 
 export const polishFriendPatronEpithets = {
