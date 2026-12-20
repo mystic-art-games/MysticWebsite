@@ -382,7 +382,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
 
   const fitted = fitText();
   const effectLeft = (750 - effectWidth) / 2;
-  const baseColor = options.largerText ? '#182323' : card.effect?.trim() ? '#112f40' : '#817586';
+  const baseColor = '#000';
   let y = effectTop;
   let credoItalic = false;
   for (const line of fitted.lines) {
