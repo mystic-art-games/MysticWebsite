@@ -1,6 +1,6 @@
 import { t } from './i18n.mjs?v=1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
-import { normalizeCardTags, seedTagsForCard } from './card-tags.mjs?v=locales-1';
+import { normalizeCardTags, seedTagsForCard } from './card-tags.mjs?v=aurelia-tags-1';
 
 const TERRAINS = new Set(['Symbiosis', 'Flow', 'Verdant', 'Radiance']);
 const CARD_TYPES = new Set(['Entity', 'Event', 'Patron']);
@@ -208,7 +208,7 @@ export function createCommunityApi(client) {
       for (;;) {
         const response = await client.from('cards').select(columns.join(',')).order('title', { ascending: true });
         if (!response.error) return result(response).map(card => normalizeCardTerrain({
-          tags: columns.includes('tags') ? card.tags : seedTagsForCard(card.title),
+          tags: columns.includes('tags') ? card.tags : seedTagsForCard(card.title, card.id),
           testing_status: 'draft', author_ids: [], ...card,
           legacy_author_ids: !columns.includes('author_ids'),
           legacy_tags: !columns.includes('tags'),

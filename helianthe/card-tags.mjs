@@ -32,26 +32,26 @@ export function normalizeCardTags(input) {
   return tags;
 }
 
-// Reviewed against the current Card Editor effects on 2026-11-07.
+// Strategy tags follow printed effects, including secondary abilities.
 // A blank effect has no tag. These seeds are used while the cards table lacks a tags column.
 const TITLES_BY_TAG = {
-  'cantrip': ['Breachside Repairs', 'Grid Stabilization', 'Landshift', 'Reclamation Pulse', 'Seed Convoy', 'Terrestrial Reorientation', 'Verdant Vineroots'],
-  'card-draw': ['Breachside Repairs', 'Echoes Beneath the Ruins', 'Expansive Ivy', 'Feel the Power', 'Festival of New Canopies', 'Garden of Shared Roots', 'Grid Stabilization', 'Kupala Night', 'Landshift', 'Mirrorpool Shrine', 'Mossveil Settlement', 'Natural Habitat', 'Path of Radiance', 'Reclamation Pulse', 'River Pact Crossing', 'Seed Convoy', 'Solar Commons', 'Terrace Keepers', 'Terrestrial Reorientation', 'The High Seas', 'Verdant Vineroots', 'Wood Wide Web'],
-  'card-selection': ['Drownsomnia', 'Festival of New Canopies'],
-  'removal': ['Bramble Briar', 'Compost Front', 'Dematerialize', 'Fertile Rain', 'Fungal Rainwood', 'Glade Surveyor', 'Helianthus Nursery', 'Lilac Overgrowth', 'Memories of Atlantis', 'Reclamation Pulse', 'Regrow', 'Skyfire', 'Sludge Bath', 'Solar Bombardment', 'Through Fire Reborn'],
-  'terrain-creation': ['Dreamwell Courtyard', 'Equatorial Forests', 'Garden of Shared Roots', 'Land Gift', 'Lumen Workshop District', 'Spreading Ivy', 'Tropical Rainfall'],
-  'transformation': ['Bubble Switch', 'Green Reclamation', 'Symbiotic Accord', 'Waterish Doppelganger'],
-  'fertilize': ['Expansive Ivy', 'Fertile Rain', 'Greenway Advance', 'Hypervine', 'Land Gift', 'Orchard Warden', 'Seed Convoy', 'Through Fire Reborn', 'Verdant Vineroots'],
-  'crisis': ['Solar Bombardment', 'Solar Converter'],
-  'restoration': [],
-  'protection': ['Controlled Overload', 'Depthcloak', 'Glade Surveyor', 'Grid Stabilization', 'Heart of Aurelia', 'Helianthus Nursery', 'Liquid Protection', 'Memories of Atlantis', 'Moss Bastion', 'Radiant Lock', 'Radiant Protector', 'Reclamation Pulse', 'Solar Converter', 'Static Insulation', 'Tideglass Lagoon', 'Undying Mycelium Network', 'Verdant Faultline'],
-  'lumens': ['Battery Orchard', 'Beacon Grid', 'Breachside Repairs', 'Controlled Overload', 'Efficient Grid', 'Electrostatic Spread', 'Feel the Power', 'Grid Stabilization', 'Heart of Aurelia', 'Heliotic Discharge', 'Impulse Transmittion', "Lil' Liss Bandito", 'Path of Radiance', 'Solar Converter', 'Sunwire Avenue', 'Sunwire Spire', 'Solen, Architect of Dawn'],
+  'cantrip': ['Breachside Repairs', 'Grid Stabilization', 'Reclamation Pulse', 'Seed Convoy', 'Terrestrial Reorientation', 'Verdant Vineroots'],
+  'card-draw': ['Breachside Repairs', 'Confluence', 'Echo-Foundry Ruins', 'Expansive Ivy', 'Feel the Power', 'Festival of New Canopies', 'Garden of Shared Roots', 'Grid Stabilization', 'Kupala Night', 'Mirrorpool Shrine', 'Mossveil Settlement', 'Natural Habitat', 'Nautilus Thought', 'Path of Radiance', 'Reclamation Pulse', 'River Pact Crossing', 'Seed Convoy', 'Solar Commons', 'Terrace Keepers', 'Terrestrial Reorientation', 'The High Seas', 'Verdant Vineroots', 'Wood Wide Web'],
+  'card-selection': ['Echo-Foundry Ruins', 'Echoes Beneath the Ruins', 'Festival of New Canopies', 'River Pact Crossing', 'The High Seas'],
+  'removal': ['Bramble Briar', 'Canopy Surveyor', 'Compost Front', 'Dematerialize', 'Fertile Rain', 'Fungal Rainwood', 'Glade Surveyor', 'Lilac Overgrowth', 'Memories of Atlantis', 'Reclamation Pulse', 'Regrow', 'Skyfire', 'Sludge Bath', 'Solar Bombardment', 'Through Fire Reborn'],
+  'terrain-creation': ['Dreamwell Courtyard', 'Echo-Foundry Ruins', 'Equatorial Forests', 'Garden of Shared Roots', 'Land Gift', 'Lumen Workshop District', 'Spreading Ivy', 'Tropical Rainfall'],
+  'transformation': ['Bubble Switch', 'Bubble Transmutation', 'Green Reclamation', 'Symbiotic Accord', 'Waterish Doppelganger', 'Wave of Change'],
+  'fertilize': ['Expansive Ivy', 'Fertile Rain', 'Fertilization', 'Greenway Advance', 'Hypervine', 'Land Gift', 'Orchard Warden', 'Seed Convoy', 'Through Fire Reborn', 'Verdant Vineroots'],
+  'crisis': ['Sludge Bath', 'Solar Bombardment', 'Solar Converter'],
+  'restoration': ['Canopy Surveyor', 'Compost House', 'Nautilus Thought'],
+  'protection': ['Controlled Overload', 'Glade Surveyor', 'Grid Stabilization', 'Heart of Aurelia', 'Helianthus Nursery', 'Liquid Protection', 'Moss Bastion', 'Radiant Lock', 'Radiant Protector', 'Reclamation Pulse', 'Solar Converter', 'Static Insulation', 'Tideglass Lagoon', 'Undying Mycelium Network', 'Verdant Faultline'],
+  'lumens': ['Kaelor, The First Spark', 'Battery Orchard', 'Beacon Grid', 'Breachside Repairs', 'Controlled Overload', 'Dawnfield Settlement', 'Efficient Grid', 'Electrostatic Spread', 'Feel the Power', 'Grid Stabilization', 'Heart of Aurelia', 'Heliotic Discharge', 'Impulse Transmittion', "Lil' Liss Bandito", 'Path of Radiance', 'Solar Converter', 'Solen, Architect of Dawn', 'Sunwire Avenue', 'Sunwire Spire'],
   'recall': ['Bramble Briar', 'Memories of Atlantis', "Poseidon's Chosen One", 'Regrow', 'Rematerialize', 'Spark of Invention', 'Sunken Archive'],
-  'relocation': ['Bubble Swap', 'Bubble Switch', 'Glade Surveyor', 'Grid Reconfiguration', 'Helianthus Nursery', 'Hyphal Reorientation', 'Impulse Transmittion', 'Landshift', "Lil' Liss Bandito", 'March of Marshrooms', 'Migration of Wind-Sails', 'Sludge Bath', 'Terrestrial Reorientation', 'Wave of Change'],
-  'entangle': ['Chrystofoles, The Rootwright', 'Echoes Beneath the Ruins', 'Fungal Rainwood', 'Garden of Shared Roots', 'Hyphae', 'Hyphal Reorientation', 'Kupala Night', 'Lanternhollow', 'March of Mushrooms', 'March of Marshrooms', 'Shared Canal Gathering', 'Sporebound Relay', 'Terrestrial Reorientation'],
-  'extra-play': ['Confluence'],
-  'lockdown': ['Drownsomnia', "Eldervine's Vigil"],
-  'scoring': ['Depthcloak', "Nautilus's Thought"],
+  'relocation': ['Bubble Swap', 'Bubble Switch', 'Glade Surveyor', 'Grid Reconfiguration', 'Helianthus Nursery', 'Hyphal Reorientation', 'Impulse Transmittion', 'Landshift', "Lil' Liss Bandito", 'March of Marshrooms', 'March of Mushrooms', 'Migration of Wind-Sails', 'Mirrorpool Shrine', 'Terrestrial Reorientation'],
+  'entangle': ['Thalos, Tidekeeper of the Deep', 'Chrystofoles, The Rootwright', 'Echoes Beneath the Ruins', 'Fungal Rainwood', 'Garden of Shared Roots', 'Hyphae', 'Hyphal Reorientation', 'Kupala Night', 'Lanternhollow', 'March of Marshrooms', 'March of Mushrooms', 'Shared Canal Gathering', 'Sporebound Relay', 'Terrestrial Reorientation'],
+  'extra-play': ['Confluence', 'Entitmania'],
+  'lockdown': ["Eldervine's Vigil"],
+  'scoring': ['Myrr, The Rootweaver', 'Solen, Architect of Dawn', 'Thalos, Tidekeeper of the Deep', 'Zhyr, Stitcher of the Wild', 'Kaelor, The First Spark', "Nautilus's Thought", 'Night of Remembered Names'],
 };
 
 export const CARD_TAG_SEED = Object.freeze(Object.entries(TITLES_BY_TAG).reduce((cards, [tag, titles]) => {
@@ -59,4 +59,12 @@ export const CARD_TAG_SEED = Object.freeze(Object.entries(TITLES_BY_TAG).reduce(
   return cards;
 }, {}));
 
-export const seedTagsForCard = title => CARD_TAG_SEED[cardRuleTitle(title)] || [];
+// Same title, different effects. Keep these records separate even after a rename.
+const tagsByCardId = new Map([
+  ['8f986322-2dff-4515-ac93-04387c8d6c0a', ['protection']], // Depthcloak, Flow
+  ['fbcfff62-2650-4a63-a327-11b297135a56', ['protection', 'scoring']], // Depthcloak, Vestige
+  ['e61ca469-3cc8-4af3-80b6-aeee41195a0b', ['recall', 'lockdown']], // Drownsomnia, Vestige
+  ['6a5b0eaf-e22b-4959-9e18-f99f4a0cf6b8', ['entangle']], // Drownsomnia, Flow
+]);
+
+export const seedTagsForCard = (title, id) => tagsByCardId.get(id) ?? CARD_TAG_SEED[cardRuleTitle(title)] ?? [];
