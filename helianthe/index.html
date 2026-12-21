@@ -28,9 +28,10 @@
   <title>Helianthe</title>
   <link rel="stylesheet" href="./style.css?v=edition-price-1">
   <link rel="stylesheet" href="./play.css?v=play-271">
+  <link rel="stylesheet" href="./board.css">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=black-effects-1').catch(error => {
+    import('./app.mjs?v=board-1').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -50,6 +51,7 @@
           <button type="button" data-tab="about" class="active">About</button>
           <button type="button" data-tab="cards">Cards</button>
           <button type="button" data-tab="decks">Decks</button>
+          <button type="button" data-tab="board">Board</button>
           <button type="button" data-tab="profiles">Profiles</button>
           <button type="button" data-tab="get-the-game">Get the Game</button>
         </nav>
@@ -256,6 +258,7 @@
     </section>
   </main>
 
+  <main id="board-view" hidden></main>
   <main id="decks-view" class="workspace" hidden>
     <aside class="panel sidebar decks-sidebar">
       <div class="panel-head"><h1>Decks</h1><button id="new-deck" class="action-add-save" type="button" hidden>Add New Deck</button></div>

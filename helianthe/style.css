@@ -439,7 +439,7 @@ body.dark-mode .profile-crop { background: #173f32; color: #eef8ed; }
 .card-search-suggestions,
 .auth-modal-card,
 #card-tag-options, .card-field-content,
-.patron-detail-panel {
+.board-note-text, .board-tools, .patron-detail-panel {
   scrollbar-width: thin;
   scrollbar-color: rgba(78, 135, 104, .72) transparent;
 }
@@ -447,17 +447,17 @@ body.dark-mode .profile-crop { background: #173f32; color: #eef8ed; }
 .card-search-suggestions::-webkit-scrollbar,
 .auth-modal-card::-webkit-scrollbar,
 #card-tag-options::-webkit-scrollbar, .card-field-content::-webkit-scrollbar,
-.patron-detail-panel::-webkit-scrollbar { width: 12px; }
+.board-note-text::-webkit-scrollbar, .board-tools::-webkit-scrollbar, .patron-detail-panel::-webkit-scrollbar { width: 12px; }
 .favorite-card-menu::-webkit-scrollbar-track,
 .card-search-suggestions::-webkit-scrollbar-track,
 .auth-modal-card::-webkit-scrollbar-track,
 #card-tag-options::-webkit-scrollbar-track, .card-field-content::-webkit-scrollbar-track,
-.patron-detail-panel::-webkit-scrollbar-track { background: transparent; }
+.board-note-text::-webkit-scrollbar-track, .board-tools::-webkit-scrollbar-track, .patron-detail-panel::-webkit-scrollbar-track { background: transparent; }
 .favorite-card-menu::-webkit-scrollbar-thumb,
 .card-search-suggestions::-webkit-scrollbar-thumb,
 .auth-modal-card::-webkit-scrollbar-thumb,
 #card-tag-options::-webkit-scrollbar-thumb, .card-field-content::-webkit-scrollbar-thumb,
-.patron-detail-panel::-webkit-scrollbar-thumb {
+.board-note-text::-webkit-scrollbar-thumb, .board-tools::-webkit-scrollbar-thumb, .patron-detail-panel::-webkit-scrollbar-thumb {
   border: 1px solid rgba(255, 255, 255, .9);
   border-radius: 6px;
   background: linear-gradient(135deg, rgba(255, 255, 255, .96), rgba(215, 240, 221, .72) 48%, rgba(78, 135, 104, .42));
@@ -467,7 +467,7 @@ body.dark-mode .favorite-card-menu,
 body.dark-mode .card-search-suggestions,
 body.dark-mode .auth-modal-card,
 body.dark-mode #card-tag-options, body.dark-mode .card-field-content,
-body.dark-mode .patron-detail-panel { scrollbar-color: rgba(185, 220, 200, .62) transparent; }
+body.dark-mode .board-tools, body.dark-mode .patron-detail-panel { scrollbar-color: rgba(185, 220, 200, .62) transparent; }
 body.dark-mode .favorite-card-menu::-webkit-scrollbar-thumb,
 body.dark-mode .card-search-suggestions::-webkit-scrollbar-thumb,
 body.dark-mode .auth-modal-card::-webkit-scrollbar-thumb,

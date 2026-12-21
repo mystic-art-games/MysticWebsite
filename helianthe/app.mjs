@@ -8,6 +8,7 @@ import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-
 import { localizedCardEffect, localizedCardTitle, matchesCardTitle, formatPolishCardTitle, polishCardTitle, polishCardEffect, polishRouteEffect, polishPlacedTiming, capitalizePolishGameTerms, setCardTranslationSources } from './card-localization.mjs?v=term-case-1';
 import { terrainLabel, cardEffectLabel, phaseLabels, conciseTargets } from './terrain-labels.mjs';
 import { createPlayView } from './play.mjs?v=polish-card-fields-1';
+import { createBoard } from './board.mjs';
 
 initLanguage(document.querySelector('#site-language'));
 for (const label of document.querySelectorAll('[data-card-title]')) {
@@ -920,7 +921,15 @@ function button(label, action, className = '') {
   return element;
 }
 
-const TAB_NAMES = ['about', 'rules', 'factions', 'glossary', 'ideas', 'cards', 'decks', 'play', 'profiles', 'get-the-game'];
+const board = createBoard($('#board-view'), {
+  getUserId: () => state.user?.id,
+  getDecks: () => state.decks,
+  getCards: () => state.cards,
+  getPatron: deck => patronCardByName(patronByName(deck.patron_name)?.name),
+  listDeckCards: id => api.listDeckCards(id),
+  getArtworkUrl, renderCard, openCardEditor,
+});
+const TAB_NAMES = ['about', 'rules', 'factions', 'glossary', 'ideas', 'cards', 'decks', 'board', 'play', 'profiles', 'get-the-game'];
 const ABOUT_TAB_NAMES = ['about', 'rules', 'factions', 'glossary', 'ideas'];
 function requestedDeck() {
   const url = new URL(window.location.href);
@@ -1004,6 +1013,7 @@ function showTab(name, { updateUrl = true } = {}) {
     if (url.href !== window.location.href) window.history.replaceState(null, '', url);
   }
   play.setVisible(name === 'play');
+  board.setVisible(name === 'board');
   if (name === 'ideas') void loadIdeas();
 }
 
@@ -3028,6 +3038,7 @@ async function reloadCollections() {
   refreshCardAuthorFilter();
   updateAddToDeckButtons(state.card || state.deckPreviewCard);
   renderCardList(); renderDeckList(); renderDeckCards(); renderProfileList();
+  board.refresh();
   if (state.profile) selectProfile(state.profiles.find(profile => profile.id === state.profile.id) || null);
 }
 
@@ -3079,6 +3090,7 @@ function publishSavedCard(card) {
   if (state.profile?.favorite_card_id === card.id) renderProfileFavoriteCard(state.profile);
   play.refreshCollections();
   syncCardPreviews(card.id);
+  board.refresh();
 }
 
 function startRealtimeSync() {
