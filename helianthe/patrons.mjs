@@ -48,7 +48,7 @@ export const FIRST_BOX_PATRON_IDS = [
   `patron:${VERDANT_PATRON_NAME}`,
 ];
 
-const OVERRIDE_FIELDS = ['title', 'terrain', 'testing_status', 'online_status', 'effect', 'polish_name', 'polish_effect', 'polish_effect_source', 'tags', 'author_ids', 'author', 'artwork_id', 'rules_revision', 'card_set', 'collector_number'];
+const OVERRIDE_FIELDS = ['title', 'terrain', 'testing_status', 'online_status', 'rarity', 'effect', 'polish_name', 'polish_effect', 'polish_effect_source', 'tags', 'author_ids', 'author', 'artwork_id', 'rules_revision', 'card_set', 'collector_number'];
 
 export function patronOverrideFields(override) {
   return Object.fromEntries(OVERRIDE_FIELDS.filter(field => override?.[field] != null).map(field => [field, override[field]]));

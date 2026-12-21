@@ -1,9 +1,9 @@
 import { createLanguagePicker, initLanguage, language, t } from './i18n.mjs?v=edition-price-1';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config.mjs';
-import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=aurelia-tags-1';
+import { createCommunityApi, resolveLegacyCardAuthors } from './community-api.mjs?v=rarity-1';
 import { renderCard, drawFullArtCard, downloadCardPNG, showArtworkSpinner, drawCardSetIcon } from './card-renderer.mjs?v=black-effects-1';
 import { CardSheetPDF } from './card-sheet-pdf.mjs';
-import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=polish-card-fields-1';
+import { PATRONS, FACTION_VISIONS, PATRON_RULES_REVISION, FIRST_BOX_PATRON_IDS, applyPatronOverrides, firstBoxPatronImportRows, patronDisplayName, patronStorageName } from './patrons.mjs?v=rarity-1';
 import { CARD_TAGS, normalizeCardTags, seedTagsForCard, tagLabel } from './card-tags.mjs?v=aurelia-tags-1';
 import { localizedCardEffect, localizedCardTitle, matchesCardTitle, formatPolishCardTitle, polishCardTitle, polishCardEffect, polishRouteEffect, polishPlacedTiming, capitalizePolishGameTerms, setCardTranslationSources } from './card-localization.mjs?v=term-case-1';
 import { terrainLabel, cardEffectLabel, phaseLabels, conciseTargets } from './terrain-labels.mjs';
@@ -132,6 +132,7 @@ function readLegacyPatronData(key, fallback) {
 function refreshTerrainSets() {
   for (const card of terrainCards) {
     if (card.id !== 'terrain:card-back') {
+      card.rarity = sharedPatronOverrides?.get(card.id)?.rarity ?? null;
       card.card_set = sharedPatronOverrides?.get(card.id)?.card_set ?? null;
     }
   }
@@ -1471,7 +1472,7 @@ const pendingCardTableEdits = new Set();
 
 function canEditCardTableField(card, field) {
   if (card.fullArtTerrain) {
-    return field === 'card_set' && card.id !== 'terrain:card-back' && Boolean(state.user && state.isAdmin);
+    return (field === 'card_set' || (field === 'rarity' && card.terrain !== 'none')) && card.id !== 'terrain:card-back' && Boolean(state.user && state.isAdmin);
   }
   return canEditCard(card);
 }
@@ -1508,13 +1509,13 @@ async function saveCardTableField(card, select, field) {
   try {
     if (card.fullArtTerrain) {
       if (!sharedPatronOverrides) throw new Error(t('Shared card storage is unavailable.'));
-      const override = await api.savePatronOverride(card.id, { card_set: value || null });
+      const override = await api.savePatronOverride(card.id, { [field]: value || null });
       patronSyncVersion++;
       sharedPatronOverrides.set(override.patron_id, override);
       refreshTerrainSets();
       saved = card;
     } else if (card.patron) {
-      saved = await saveSharedPatron(card.id, {
+      saved = await saveSharedPatron(card.id, field === 'rarity' ? { rarity: value || null } : {
         [field]: field === 'card_set' ? value || null : value,
         rules_revision: PATRON_RULES_REVISION,
       });
@@ -1522,6 +1523,7 @@ async function saveCardTableField(card, select, field) {
       const save = {
         testing_status: api.saveCardStatus,
         online_status: api.saveCardOnlineStatus,
+        rarity: api.saveCardRarity,
         card_set: api.saveCardSet,
       }[field];
       saved = await save(state.user.id, card.id, value);
@@ -1620,6 +1622,9 @@ function cardTableLabels() {
   return { setLabels, onlineStatusLabels, statusLabels };
 }
 
+const rarityLabels = new Map([['', '—'], ['common', 'Common'], ['rare', 'Rare'], ['legendary', 'Legendary']]);
+const rarityOrder = [...rarityLabels.keys()];
+
 function appendCardColumns(row, card, { setLabels, onlineStatusLabels, statusLabels }, editable = true) {
   const onlineStatusValue = card.fullArtTerrain ? '—' : card.online_status || 'todo';
   const testingStatus = card.testing_status === 'ready' ? 'ready' : 'draft';
@@ -1630,6 +1635,7 @@ function appendCardColumns(row, card, { setLabels, onlineStatusLabels, statusLab
   const onlineStatusStyle = card.fullArtTerrain ? '' : ` card-testing-status${onlineStatusValue === 'done' ? ' ready' : ''}`;
   row.append(cardTableField(card, 'online_status', 'Online', onlineStatusValue, onlineStatusLabels,
     `card-list-online-status${onlineStatusStyle}`, editable));
+  row.append(cardTableField(card, 'rarity', 'Rarity', card.rarity || '', rarityLabels, 'card-list-rarity', editable));
   row.append(cardTableSetCell(card, setLabels, editable));
   const meta = document.createElement('small');
   meta.className = 'card-list-owner';
@@ -3505,6 +3511,7 @@ const cardColumnCells = {
   name: '.card-list-title',
   status: '.card-testing-status:not(.card-list-online-status)',
   online: '.card-list-online-status',
+  rarity: '.card-list-rarity',
   set: '.card-list-set',
   author: '.card-list-owner',
 };
@@ -3609,6 +3616,7 @@ function sortedCards(cards, prefix, labels, copies) {
     faction: card => !card.terrain || card.terrain === 'none' ? 'Nomads' : terrainLabel(card.terrain),
     status: card => card.fullArtTerrain ? '' : labels.statusLabels.get(card.testing_status || 'draft'),
     online: card => card.fullArtTerrain ? '' : labels.onlineStatusLabels.get(card.online_status || 'todo'),
+    rarity: card => rarityOrder.indexOf(card.rarity || ''),
     set: card => labels.setLabels.get(card.card_set || '') ?? card.card_set,
     author: card => cardAuthorNames(card).join(', '),
   };
@@ -3631,7 +3639,7 @@ function initializeCardSort(prefix, render) {
   const menu = $('#' + prefix + '-sort-menu');
   const options = menu.querySelector('.filter-menu-options');
   const fields = new Map([['name', t('Card name')], ['type', t('Type')], ['faction', t('Faction')],
-    ['status', t('Status')], ['online', t('Online')], ['set', t('Set')], ['author', t('Author')]]);
+    ['status', t('Status')], ['online', t('Online')], ['rarity', 'Rarity'], ['set', t('Set')], ['author', t('Author')]]);
   if (prefix === 'deck-card') fields.set('copies', t('Copies'));
   let levels = [{ key: 'name', desc: false }];
   const snapshot = () => levels.map(level => ({ ...level }));

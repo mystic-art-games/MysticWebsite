@@ -2518,11 +2518,12 @@ body.dark-mode .about-hub { border-color: #416853; background: var(--frame-gradi
   --card-icons-width: var(--card-picker-width);
   --card-status-width: 4.65rem;
   --card-online-width: 5.25rem;
+  --card-rarity-width: 6rem;
   --card-set-width: 8.5rem;
   --card-author-width: minmax(6.25rem, 6.75rem);
 }
 #cards-view .card-list-head, #cards-view #card-list .card-list-item {
-  grid-template-columns: var(--card-columns, [icons] var(--card-icons-width) [name] minmax(0, 1fr) [status] var(--card-status-width) [online] var(--card-online-width) [set] var(--card-set-width) [author] var(--card-author-width));
+  grid-template-columns: var(--card-columns, [icons] var(--card-icons-width) [name] minmax(0, 1fr) [status] var(--card-status-width) [online] var(--card-online-width) [rarity] var(--card-rarity-width) [set] var(--card-set-width) [author] var(--card-author-width));
 }
 #cards-view .card-list-head [data-card-column="status"], #cards-view #card-list .card-testing-status:not(.card-list-online-status) { grid-column: status; }
 #cards-view .card-list-head [data-card-column="online"], #cards-view #card-list .card-list-online-status { grid-column: online; }
@@ -2762,3 +2763,12 @@ body.dark-mode #launch-dialog { background: var(--frame-gradient-dark); color: #
 @media (min-width: 851px) and (max-width: 1280px) {
   #tabs button[data-tab] { padding-inline: .4rem; font-size: .85rem; }
 }
+
+#cards-view .card-list-head [data-card-column="rarity"],
+#decks-view .deck-card-list-head [data-card-column="rarity"],
+#cards-view #card-list .card-list-rarity,
+#decks-view #deck-cards .card-list-rarity { grid-column: rarity; grid-row: 1; }
+#cards-view #card-list .card-list-rarity,
+#decks-view #deck-cards .card-list-rarity { font-size: .7rem; text-align: center; white-space: nowrap; }
+#cards-view .hide-card-column-rarity :is([data-card-column="rarity"], #card-list .card-list-rarity),
+#decks-view .hide-card-column-rarity :is([data-card-column="rarity"], #deck-cards .card-list-rarity) { display: none; }

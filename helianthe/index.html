@@ -26,12 +26,12 @@
   <link rel="apple-touch-icon" href="../images/helianthe-logo.png?v=helianthe-logo-1">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>Helianthe</title>
-  <link rel="stylesheet" href="./style.css?v=edition-price-1">
+  <link rel="stylesheet" href="./style.css?v=rarity-1">
   <link rel="stylesheet" href="./play.css?v=play-271">
   <link rel="stylesheet" href="./board.css">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=board-1').catch(error => {
+    import('./app.mjs?v=rarity-1').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Helianthe could not start.', error);
     });
@@ -217,11 +217,12 @@
       <div class="card-table-shell">
         <div class="list-table-head card-list-head">
           <button type="button" id="card-column-trigger" class="filter-trigger" popovertarget="card-column-menu" aria-controls="card-column-menu" aria-expanded="false" aria-label="Choose visible columns" title="Columns"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14m6-14v14"/></svg></button>
-          <span>Card name</span><input id="select-visible" type="checkbox" aria-label="Select visible cards" title="Select visible cards"><span data-card-column="status">Status</span><span data-card-column="online">Online</span><span data-card-column="set">Set</span><span data-card-column="author">Author</span>
+          <span>Card name</span><input id="select-visible" type="checkbox" aria-label="Select visible cards" title="Select visible cards"><span data-card-column="status">Status</span><span data-card-column="online">Online</span><span data-card-column="rarity">Rarity</span><span data-card-column="set">Set</span><span data-card-column="author">Author</span>
         </div>
         <div id="card-column-menu" class="filter-menu author-content-menu card-column-menu" popover="auto" role="group" aria-label="Choose visible columns">
           <label><input type="checkbox" value="status" checked> Status</label>
           <label><input type="checkbox" value="online" checked> Online</label>
+          <label><input type="checkbox" value="rarity" checked> Rarity</label>
           <label><input type="checkbox" value="set" checked> Set</label>
           <label><input type="checkbox" value="author" checked> Author</label>
         </div>
@@ -346,11 +347,12 @@
           <div class="deck-card-table-shell">
             <div class="list-table-head deck-card-list-head">
           <button type="button" id="deck-card-column-trigger" class="filter-trigger" popovertarget="deck-card-column-menu" aria-controls="deck-card-column-menu" aria-expanded="false" aria-label="Choose visible columns" title="Columns"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14m6-14v14"/></svg></button>
-          <span>Card name</span><span>Copies</span><span data-card-column="status">Status</span><span data-card-column="online">Online</span><span data-card-column="set">Set</span><span data-card-column="author">Author</span>
+          <span>Card name</span><span>Copies</span><span data-card-column="status">Status</span><span data-card-column="online">Online</span><span data-card-column="rarity">Rarity</span><span data-card-column="set">Set</span><span data-card-column="author">Author</span>
         </div>
         <div id="deck-card-column-menu" class="filter-menu author-content-menu card-column-menu" popover="auto" role="group" aria-label="Choose visible columns">
           <label><input type="checkbox" value="status" checked> Status</label>
           <label><input type="checkbox" value="online" checked> Online</label>
+          <label><input type="checkbox" value="rarity" checked> Rarity</label>
           <label><input type="checkbox" value="set" checked> Set</label>
           <label><input type="checkbox" value="author" checked> Author</label>
         </div>

@@ -204,7 +204,7 @@ export function createCommunityApi(client) {
     },
 
     async listCards() {
-      const columns = ['id', 'owner_id', 'source_path', 'title', 'polish_name', 'polish_effect', 'polish_effect_source', 'card_type', 'terrain', 'effect', 'author', 'author_ids', 'artwork_id', 'legacy_image_ref', 'testing_status', 'online_status', 'tags', 'card_set', 'collector_number', 'updated_at'];
+      const columns = ['id', 'owner_id', 'source_path', 'title', 'polish_name', 'polish_effect', 'polish_effect_source', 'card_type', 'terrain', 'effect', 'author', 'author_ids', 'artwork_id', 'legacy_image_ref', 'testing_status', 'online_status', 'rarity', 'tags', 'card_set', 'collector_number', 'updated_at'];
       for (;;) {
         const response = await client.from('cards').select(columns.join(',')).order('title', { ascending: true });
         if (!response.error) return result(response).map(card => normalizeCardTerrain({
@@ -277,6 +277,15 @@ export function createCommunityApi(client) {
       if (onlineStatus !== 'todo' && onlineStatus !== 'done') throw new Error(t('Choose To Do or Done.'));
       const rows = result(await client.from('cards')
         .update({ online_status: onlineStatus, updated_at: new Date().toISOString() })
+        .eq('id', cardId).select());
+      if (!rows?.length) throw new Error(t('Only a card author or designated administrator can edit this card.'));
+      return normalizeCardTerrain(rows[0]);
+    },
+
+    async saveCardRarity(userId, cardId, rarity) {
+      if (!userId || !cardId) throw new Error(t('Select your own card.'));
+      const rows = result(await client.from('cards')
+        .update({ rarity: rarity || null, updated_at: new Date().toISOString() })
         .eq('id', cardId).select());
       if (!rows?.length) throw new Error(t('Only a card author or designated administrator can edit this card.'));
       return normalizeCardTerrain(rows[0]);
