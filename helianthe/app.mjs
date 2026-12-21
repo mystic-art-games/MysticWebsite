@@ -1009,8 +1009,9 @@ function showTab(name, { updateUrl = true } = {}) {
     const url = new URL(window.location.href);
     url.searchParams.delete('deck');
     url.searchParams.delete('deckId');
-    url.pathname = '/helianthe/' + name;
-    url.hash = '';
+    // Keep Board reloadable even on preview servers without a Board route.
+    url.pathname = name === 'board' ? '/helianthe/' : '/helianthe/' + name;
+    url.hash = name === 'board' ? 'board' : '';
     if (url.href !== window.location.href) window.history.replaceState(null, '', url);
   }
   play.setVisible(name === 'play');
