@@ -120,7 +120,7 @@ export function conciseTargets(text) {
       });
 }
 
-export const cardEffectLabel = effect => conciseTargets(phaseLabels(routeLabel(effect))).replace(/\bSymbiosis\b/gi, 'Vestige').replace(/\bWorld\b/g, 'Region').replace(/\bNodes?\b/g, word => word === 'Node' ? 'Zone' : 'Zones');
+export const cardEffectLabel = effect => conciseTargets(phaseLabels(routeLabel(effect))).replace(/\bSymbiosis\b/gi, 'Vestige').replace(/\b(?:World|Region)\b/g, 'Land').replace(/\bNodes?\b/g, word => word === 'Node' ? 'Zone' : 'Zones');
 
 export function normalizedPlayEffect(effect) {
   return conciseTargets(phaseLabels(actionLabels(effect)))
@@ -140,5 +140,5 @@ export function normalizedPlayEffect(effect) {
     .replace(/\ba (?:route|link)\b/gi, 'an entanglement')
     .replace(/\b(?:route|link)\b/gi, 'entanglement')
     .replace(/\blinked\b/gi, 'entangled')
-    .replace(/\bVestige\b/gi, 'Symbiosis').replace(/\bRegion\b/gi, 'World').replace(/\bZones?\b/gi, word => word.length === 4 ? 'Node' : 'Nodes').replace(/\s+/g, ' ').trim().toLowerCase();
+    .replace(/\bVestige\b/gi, 'Symbiosis').replace(/\b(?:Land|Region)\b/gi, 'World').replace(/\bZones?\b/gi, word => word.length === 4 ? 'Node' : 'Nodes').replace(/\s+/g, ' ').trim().toLowerCase();
 }

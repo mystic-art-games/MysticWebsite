@@ -1,5 +1,5 @@
 export const FACTION_VISIONS = {
-  Greenweave: "All 20 Zones in the Region contain Terrain of any type, and no Verdant Terrain is in Crisis.",
+  Greenweave: "All 20 Zones in the Land contain Terrain of any type, and no Verdant Terrain is in Crisis.",
   Brightworks: "You control at least 15 Lumens on Terrains free from Crisis.",
   Dreamwardens: "You control at least 8 Vestige Entities on Terrains free from Crisis.",
   Flowbound: "A Flow group free from Crisis contains at least 5 Routes.",

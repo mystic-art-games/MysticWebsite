@@ -152,7 +152,7 @@ export function polishCardEffect(card) {
   const original = cardEffectLabel(card?.effect);
   const manual = storedTranslationField(card, 'polish_effect')?.trim();
   const manualSource = storedTranslationField(card, 'polish_effect_source');
-  if (manual && typeof manualSource === 'string' && normalizeEffect(manualSource) === normalizeEffect(original)) return capitalizePolishGameTerms(polishRouteEffect(manual, card.effect).replace(/\bwęzłów Świata\b/gu, 'Stref Regionu').replace(/\b[Tt]eren(y|ów|ie|u|em|ach|ami)? (Vestige|Flow|Verdant|Radiance)\b/g, (_, ending = '', terrain) => 'teren' + ending + ' ' + ({ Vestige: 'Dziedzictwa', Flow: 'Przepływu', Verdant: 'Zieleni', Radiance: 'Blasku' })[terrain]));
+  if (manual && typeof manualSource === 'string' && normalizeEffect(manualSource) === normalizeEffect(original)) return capitalizePolishGameTerms(polishRouteEffect(manual, card.effect).replace(/\bwęzłów Świata\b/gu, 'Stref Krainy').replace(/\b[Tt]eren(y|ów|ie|u|em|ach|ami)? (Vestige|Flow|Verdant|Radiance)\b/g, (_, ending = '', terrain) => 'teren' + ending + ' ' + ({ Vestige: 'Dziedzictwa', Flow: 'Przepływu', Verdant: 'Zieleni', Radiance: 'Blasku' })[terrain]));
   if (!original.trim()) return '';
   if (card.card_type === 'Patron') {
     const translated = original.split(/(\r?\n\s*\r?\n)/).map(localizePatronParagraph).join('');
@@ -192,7 +192,7 @@ function polishTermCase(text) {
 
 export function capitalizePolishGameTerms(text) {
   return polishTermCase(text).replace(/^(?!\s*(?:Credo|Coredo):).+$/gm, line =>
-    concisePolishTargets(polishPhaseLabels(polishActionLabels(line))).replace(/(?<!\p{L})(?:region(?:u|owi|em|ie|y|ów|om|ami|ach)?|stref(?:a|y|ie|ę|ą|o|om|ami|ach)?|teren(?:u|em|ie|y|ów|om|ami|ach)?|wydarze(?:ń|ni(?:e|a|u|em|om|ami|ach))|ogniw(?:o|a|u|em|ie|om|ami|ach)?|patron(?:a|em|ie|i|owie|ów|om|ami|ach)?)(?!\p{L})/gu,
+    concisePolishTargets(polishPhaseLabels(polishActionLabels(line))).replace(/(?<!\p{L})(?:krain(?:a|y|ie|ę|ą|o|om|ami|ach)?|stref(?:a|y|ie|ę|ą|o|om|ami|ach)?|teren(?:u|em|ie|y|ów|om|ami|ach)?|wydarze(?:ń|ni(?:e|a|u|em|om|ami|ach))|ogniw(?:o|a|u|em|ie|om|ami|ach)?|patron(?:a|em|ie|i|owie|ów|om|ami|ach)?)(?!\p{L})/gu,
       word => word[0].toUpperCase() + word.slice(1)));
 }
 

@@ -64,10 +64,10 @@ export const polishCards = [
   ["Bubble Swap","Bąbelkowa Zamiana","Switch places of two Entities. Protected non-Flow Terrains can't be chosen.","Zamień miejscami dwie karty Ogniwa. Nie można wybierać chronionych Terenów innych niż Przepływ."],
   ["Biodeconstruction","Biodekonstrukcja","Remove a Verdant Terrain to remove an Entity adjacent to that Terrain.","Usuń Teren Zieleni, aby usunąć Ogniwo sąsiadujące z tym Terenem."],
   ["Controlled Overload","Kontrolowane Przeciążenie","Generate 3 Lumens. Remove Protection from that Terrain.","Wytwórz 3 Lumeny. Usuń Ochronę z tego Terenu."],
-  ["Dematerialize","Dematerializacja","Choose an Entity in the Region. Resolve its When Placed effect, if any, as if you had placed it. Then Remove that Entity.","Wybierz kartę Ogniwa w Regionie. Jeśli ma efekt „Umieszczenie”, rozpatrz go tak, jakbyś właśnie umieścił tę kartę. Następnie usuń to Ogniwo."],
+  ["Dematerialize","Dematerializacja","Choose an Entity in the Land. Resolve its When Placed effect, if any, as if you had placed it. Then Remove that Entity.","Wybierz kartę Ogniwa w Krainie. Jeśli ma efekt „Umieszczenie”, rozpatrz go tak, jakbyś właśnie umieścił tę kartę. Następnie usuń to Ogniwo."],
   ["Echoes Beneath the Ruins","Echa spod Ruin","Choose a connected Flow group. Look at as many cards from the top of your Horizon as there are Routes in that group. Put one of those cards into your hand and the rest on the bottom of your Horizon.","Wybierz grupę Przepływu. Obejrzyj tyle kart z wierzchu Horyzontu, ile jest Szlaków w tej grupie. Weź jedną z tych kart na rękę, a pozostałe połóż na spodzie Horyzontu."],
   ["Entitmania","Mania Entity","You may evoke additional Entity this turn.","W tej turze możesz wywołać dodatkową kartę Ogniwa."],
-  ["Feel the Power","Poczuj Moc","Draw a Card for Every 4 Lumen Counters in the Region","Dobierz 1 kartę za każde 4 Lumeny w Regionie."],
+  ["Feel the Power","Poczuj Moc","Draw a Card for Every 4 Lumen Counters in the Land","Dobierz 1 kartę za każde 4 Lumeny w Krainie."],
   ["Organic Recycling","Recyklacja Organiczna","Remove Entity from a Verdant Terrain to fertilize 2 on adjacent Zones.","Usuń kartę Ogniwa na Terenie Zieleni, aby użyźnić 2 w sąsiednich Strefach."],
   ["Microseeding","Mikrozasiew","Fertilize 2.","Użyźnij 2."],
   ["Festival of New Canopies","Święto Nowych Koron","Draw 2 Cards.\nDiscard 2 Cards.","Dobierz 2 karty.\nOdrzuć 2 karty."],
@@ -77,7 +77,7 @@ export const polishCards = [
   ["Greenway Accord","Porozumienie Zielonego Szlaku","Choose one connected group of Vestige Terrain. Remove Crisis from one Terrain in that group. If the group contains at least 3 Zones, draw 1 card.","Wybierz grupę Dziedzictwa. Usuń Kryzys z jednego Terenu w tej grupie. Jeśli grupa zawiera co najmniej 3 Strefy, dobierz 1 kartę."],
   ["Grid Reconfiguration","Przebudowa Sieci","Relocate a Terrain to its adjacent Zone.","Przenieś Teren na sąsiednią Strefę."],
   ["Grid Stabilization","Stabilizacja Sieci","Protect a Radiance Terrain with at least 1 Lumen.\nDraw 1 card.","Ochroń Teren Blasku z co najmniej 1 Lumenem.\nDobierz 1 kartę."],
-  ["Habitat Loom","Krosno Siedlisk","Back an Entity from the Region to it's Patrons hand.","Zwróć kartę Ogniwa z Regionu na rękę jej Patrona."],
+  ["Habitat Loom","Krosno Siedlisk","Back an Entity from the Land to it's Patrons hand.","Zwróć kartę Ogniwa z Krainy na rękę jej Patrona."],
   ["Hyphae","Strzępki","Create a Route from a Flow Terrain with an Entity.","Wytycz Szlak z Terenu Przepływu, na którym jest karta Ogniwa."],
   ["Growth Pulse","Impuls Wegetacyjny","Create a Verdant Terrain on a empty Zone adjacent to a Verdant Terrain.\nIf there are at least 8 other Verdant Terrains, Fertilize 1","Utwórz Teren Zieleni w Strefie przylegającej do Terenu Zieleni.\nJeśli w grze jest co najmniej 8 innych Terenów Zieleni, użyźnij 1."],
   ["Biotranslocation","Biotranslokacja","Move a Verdant Entity to another empty Verdant Terrain.","Przenieś kartę Ogniwa typu Zieleń na inny pusty Teren Zieleni."],
@@ -89,7 +89,7 @@ export const polishCards = [
   ["Migration of Wind-Sails","Wędrówka Wiatrożagli","Relocate a Flow Entity to an empty Terrain.","Przenieś kartę Ogniwa typu Przepływ na pusty Teren."],
   ["Biosphere Scan","Skan Biosfery","Choose a Verdant Terrain with Entity. Draw cards equal to the number of adjacent Verdant Terrains minus 2.","Wybierz Teren Zieleni z kartą Ogniwa. Dobierz tyle kart, ile sąsiaduje z nim Terenów Zieleni, pomniejszone o 2."],
   ["Old Song Amphitheater","Amfiteatr Starych Pieśni"],
-  ["Path of Radiance","Szlak Blasku","Remove all Lumen Counters from the Region, Draw that many cards minus 8","Usuń wszystkie Lumeny z Regionu. Dobierz tyle kart, ile usunięto Lumenów, pomniejszone o 8."],
+  ["Path of Radiance","Szlak Blasku","Remove all Lumen Counters from the Land, Draw that many cards minus 8","Usuń wszystkie Lumeny z Krainy. Dobierz tyle kart, ile usunięto Lumenów, pomniejszone o 8."],
   ["Poseidon's Chosen One","Wybraniec Posejdona","If you have 3 or more Entities in your Archive, you may reclaim one of them to your hand.","Jeśli masz co najmniej 3 karty Ogniwa w Archiwum, możesz odzyskać jedną z nich na rękę."],
   ["Reclamation Pulse","Impuls Odnowy","Remove a Verdant Terrain to protect a Verdant Terrain.\nDraw 1 card.","Usuń Teren Zieleni, aby ochronić Teren Zieleni.\nDobierz 1 kartę."],
   ["Genome Reactivation","Reaktywacja Genomu","Remove a Verdant Terrain to reclaim an Entity from the Archive.","Usuń Teren Zieleni, aby odzyskać kartę Ogniwa z Archiwum."],
@@ -156,7 +156,7 @@ export const polishPatronCredos = {
 
 export const polishPatronRules = {
   "Win immediately when all 20 spaces of the 4 × 5 board contain Terrain of any type and no Verdant Terrain is in Crisis.": "Wygrywasz od razu, gdy wszystkie 20 pól planszy 4 × 5 zawiera Teren dowolnego typu, a żaden Teren Zieleni nie jest w kryzysie.",
-  "Win immediately when all 20 Zones in the Region are filled with any Terrains. Verdant Terrains can't be affected with Crisis.": "Wygrywasz od razu, gdy wszystkie 20 Stref Regionu zawiera Teren dowolnego typu. Na Tereny Zieleni nie można nakładać Kryzysu.",
+  "Win immediately when all 20 Zones in the Land are filled with any Terrains. Verdant Terrains can't be affected with Crisis.": "Wygrywasz od razu, gdy wszystkie 20 Stref Krainy zawiera Teren dowolnego typu. Na Tereny Zieleni nie można nakładać Kryzysu.",
   "Once per turn, after a Vestige Terrain is shaped or freed from Crisis, draw 1 card, then discard 1 card.": "Raz na turę, po ukształtowaniu Terenu Dziedzictwa lub usunięciu z niego Kryzysu, dobierz 1 kartę, a następnie odrzuć 1 kartę.",
   "Once per turn, after a Radiance Terrain is shaped or freed from Crisis, generate 1 Lumen on it if it has fewer than 5, or draw 1 card instead.": "Raz na turę, po ukształtowaniu Terenu Blasku lub usunięciu z niego Kryzysu, wytwórz na nim 1 Lumen, jeśli ma ich mniej niż 5, albo dobierz w zamian 1 kartę."
 };
