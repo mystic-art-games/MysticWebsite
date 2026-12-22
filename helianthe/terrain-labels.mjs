@@ -77,9 +77,9 @@ function timingLabels(text) {
 }
 
 function polishTimingLabels(text) {
-  return text.replace(/(^|[.!?]\s+|:\s+)(?:(?:po|przy) (umieszczeniu|ujawnieniu|odzyskaniu|usunięciu)(?=[,:]|\s+(?:dodaj|usuń|utwórz|możesz|dobierz|wytycz|przenieś|ochroń|wybierz|odzyskaj|użyźnij|umieść|odrzuć|przekształć|zamień|nałóż)(?!\p{L}))[,:]?|(o świcie|świt|o zmierzchu|o zmierzu|zmierzch)( przeciwnika| Patrona \p{L}+)?[,:])\s+(\p{L})/gimu,
+  return text.replace(/(^|[.!?]\s+|:\s+)(?:(?:po|przy) (umieszczeniu|ujawnieniu|odzyskaniu|usunięciu|kształtowaniu)(?=[,:]|\s+(?:obejrzyj|dodaj|usuń|utwórz|możesz|dobierz|wytycz|przenieś|ochroń|wybierz|odzyskaj|użyźnij|umieść|odrzuć|przekształć|zamień|nałóż)(?!\p{L}))[,:]?|(o świcie|świt|o zmierzchu|o zmierzu|zmierzch)( przeciwnika| Patrona \p{L}+)?[,:])\s+(\p{L})/gimu,
     (_, prefix, action, phase, owner, first) => {
-      const label = action ? 'Po ' + action.toLowerCase() : /świ/i.test(phase) ? 'Świt' : 'Zmierzch';
+      const label = action ? action[0].toUpperCase() + action.slice(1, -1).toLowerCase() + 'e' : /świ/i.test(phase) ? 'Świt' : 'Zmierzch';
       return prefix + label + (owner || '') + ': ' + first.toUpperCase();
     });
 }

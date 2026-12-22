@@ -67,12 +67,12 @@ export function setupGlossary(language, initReferenceList) {
 
   add(4,'Play','Działanie','Between Dawn and Dusk, play any number of Events and take up to one Entity action. If you do neither, you may draw one extra card and proceed directly to Dusk.','Między Świtem a Zmierzchem możesz wywołać dowolną liczbę Wydarzeń i wykonać do jednej akcji kartą Ogniwa. Jeśli zrezygnujesz z obu możliwości, możesz dobrać dodatkową kartę i od razu przejść do Zmierzchu.','faza działania');
   add(4,'Reaction','Reakcja','An effect triggered by a specified condition. Resolve reactions before checking both Visions.','Efekt uruchamiany po spełnieniu określonego warunku. Rozpatrz reakcje przed sprawdzeniem obu Wizji.','reakcje');
-  add(4,'When Placed','Po umieszczeniu','Resolve after placing the Entity on Terrain. This is the default timing for an Entity effect with no stated timing.','Rozpatrz po umieszczeniu Ogniwa na Terenie. To domyślny moment dla efektu Ogniwa bez wskazanego czasu aktywacji.');
-  add(4,'When Revealed','Po ujawnieniu','Resolve after showing the card to the other player.','Rozpatrz po pokazaniu karty przeciwnikowi.');
+  add(4,'When Placed','Umieszczenie','Resolve after placing the Entity on Terrain. This is the default timing for an Entity effect with no stated timing.','Rozpatrz po umieszczeniu Ogniwa na Terenie. To domyślny moment dla efektu Ogniwa bez wskazanego czasu aktywacji.');
+  add(4,'When Revealed','Ujawnienie','Resolve after showing the card to the other player.','Rozpatrz po pokazaniu karty przeciwnikowi.');
   add(4,'When Evoked','Po wywołaniu','Resolve when you evoke the Entity from hand, before placing it.','Rozpatrz po wywołaniu Ogniwa z ręki, przed jego umieszczeniem.');
-  add(4,'When Shaped','Przy kształtowaniu','Resolve after creating Terrain with the Entity. The Entity stays in the Archive.','Rozpatrz po utworzeniu Terenu za pomocą Ogniwa. Ogniwo pozostaje w Archiwum.','po ukształtowaniu');
-  add(4,'When Reclaimed','Po odzyskaniu','Resolve after moving the card from the Archive to the specified destination.','Rozpatrz po przeniesieniu karty z Archiwum do miejsca wskazanego w efekcie.');
-  add(4,'When Removed','Po usunięciu','Resolve after removing the indicated card. If Protection prevented removal, the card was not removed.','Rozpatrz po usunięciu wskazanej karty. Jeśli Ochrona powstrzymała usunięcie, warunek nie został spełniony.');
+  add(4,'When Shaped','Kształtowanie','Resolve after creating Terrain with the Entity. The Entity stays in the Archive.','Rozpatrz po utworzeniu Terenu za pomocą Ogniwa. Ogniwo pozostaje w Archiwum.','po ukształtowaniu');
+  add(4,'When Reclaimed','Odzyskanie','Resolve after moving the card from the Archive to the specified destination.','Rozpatrz po przeniesieniu karty z Archiwum do miejsca wskazanego w efekcie.');
+  add(4,'When Removed','Usunięcie','Resolve after removing the indicated card. If Protection prevented removal, the card was not removed.','Rozpatrz po usunięciu wskazanej karty. Jeśli Ochrona powstrzymała usunięcie, warunek nie został spełniony.');
   add(4,'Once per turn','Raz na turę','Use the ability at most once in the specified turn. Once-per-turn Patron abilities refresh at Dawn.','Zdolności możesz użyć najwyżej raz we wskazanej turze. Takie zdolności Patronów odnawiają się o Świcie.');
   add(4,'Until end of turn','Do końca tury','The effect expires after Dusk effects resolve, before discarding down to the hand limit.','Efekt wygasa po rozpatrzeniu efektów Zmierzchu, przed odrzuceniem nadmiaru kart z ręki.');
 

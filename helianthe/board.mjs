@@ -19,9 +19,9 @@ const modes = {
   timing: tr('By activation', 'Według aktywacji'),
 };
 const timings = {
-  'When Placed': 'Po umieszczeniu', 'When Revealed': 'Po ujawnieniu',
-  'When Reclaimed': 'Po odzyskaniu', 'When Removed': 'Po usunięciu',
-  Dawn: 'Świt', Dusk: 'Zmierzch',
+  'When Placed': 'Umieszczenie', 'When Revealed': 'Ujawnienie',
+  'When Reclaimed': 'Odzyskanie', 'When Removed': 'Usunięcie',
+  'When Shaped': 'Kształtowanie', Dawn: 'Świt', Dusk: 'Zmierzch',
 };
 const width = 240, gap = 24;
 const tileHeight = compact => compact ? 240 : 336;
