@@ -392,7 +392,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     'Verdant Vineroots': [['fertilize target node with no terrain. draw a card', 'fertilize_draw', 'empty space to Fertilize']],
     'Controlled Overload': [['add 3 lumens on radiance terrain and mark this terrain with crisis.', 'lumens_three_crisis', 'Radiance Terrain']],
     'Rootline Breach': [['transform a radiance node into verdant. remove crisis from it.', 'rootline', 'Radiance Terrain']],
-    'Skyfire': [['remove a terrain along with entity on it.', 'dissolve_terrain', 'Terrain'], ['remove a terrain.', 'dissolve_terrain', 'Terrain'], ['remove an entity.', 'dissolve_entity', 'Entity']],
+    'Skyfire': [['remove a terrain along with entity on it.', 'dissolve_terrain', 'Terrain'], ['remove a terrain.', 'remove_empty_terrain', 'empty Terrain'], ['remove an entity.', 'dissolve_entity', 'Entity']],
   };
   function eventSupport(card) {
     if (card?.card_type === 'Event' && !String(card.effect || '').trim()) return ['', 'none', ''];
@@ -718,6 +718,7 @@ export function createPlayView({ client, getUser, getDecks, getCards, getProfile
     if (kind === 'fertilize_existing_draw') return !node?.terrain && Boolean(node?.fertilize) && !vigilBlocksCreation(board, key);
     if (!node?.terrain) return false;
     if (kind === 'protect') return canReceiveProtection(node);
+    if (kind === 'remove_empty_terrain') return isEmptyTerrain(node);
     if (kind === 'restore_draw' || kind === 'dissolve_terrain') return true;
     if (kind === 'dissolve_entity') return Boolean(node.entity);
     if (kind === 'unprotect_entity') return Boolean(node.entity && node.protected);

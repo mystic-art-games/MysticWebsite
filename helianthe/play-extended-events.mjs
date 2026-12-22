@@ -27,7 +27,7 @@ export const extendedEventRules = {
   'Migration of Wind-Sails': ['relocate a flow entity to an empty terrain.', 'migration_wind_sails', 'a Flow Entity'],
   'Natural Habitat': ['choose a verdant terrain with entity. draw cards equal to the number of adjacent verdant terrains minus 2.', 'natural_habitat', 'Verdant Terrain with an Entity'],
   "Poseidon's Chosen One": ['if you have 3 or more entities in your archive, you may reclaim one of them to your hand.', 'poseidons_chosen_one', ''],
-  'Reclamation Pulse': ['remove an empty verdant terrain to protect a verdant terrain. draw 1 card.', 'reclamation_pulse', 'empty Verdant Terrain'],
+  'Reclamation Pulse': ['remove a verdant terrain to protect a verdant terrain. draw 1 card.', 'reclamation_pulse', 'empty Verdant Terrain'],
   'Restoration Nursery': ['relocate protection to a different terrain.', 'restoration_nursery', 'protected Terrain'],
   'Regrow': ['remove a verdant terrain to reclaim an entity from the archive.', 'regrow', 'Verdant Terrain'],
   'Shared Canal Gathering': ['entangle an empty flow terrain.', 'shared_canal_gathering', 'empty Flow Terrain'],
@@ -151,7 +151,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
     case 'fungal_rainwood':
       return count ? null : boardStep(t('Choose an Entity on Terrain with a Route'), board, node => entity(node) && entangled(node));
     case 'glade_surveyor':
-      if (count === 0) return boardStep(t('Choose Verdant Terrain to Remove'), board, node => node.terrain === 'Verdant');
+      if (count === 0) return boardStep(t('Choose empty Verdant Terrain to Remove'), board, node => node.terrain === 'Verdant' && isEmptyTerrain(node));
       if (first.protected) return null;
       if (count === 1) return boardStep(t('Choose protected Terrain'), board, (node, key) => terrain(node) && node.protected && key !== source
         && visibleCells(board).some(other => other.key !== source && canReceiveProtection(other.node) && adjacent(key, other.key)));
@@ -206,7 +206,7 @@ function eventStep(kind, selected, { board, archive, hand, eventIndex, playerId 
           { label: t('Do not Reclaim'), value: { type: 'skip' } },
         ] } : null;
     case 'regrow':
-      if (count === 0) return boardStep(t('Choose Verdant Terrain to Remove'), board, node => node.terrain === 'Verdant');
+      if (count === 0) return boardStep(t('Choose empty Verdant Terrain to Remove'), board, node => node.terrain === 'Verdant' && isEmptyTerrain(node));
       if (first.protected) return null;
       if (count === 1) {
         const step = archiveStep(t('Choose an Entity to Reclaim'), archive, 'Entity');

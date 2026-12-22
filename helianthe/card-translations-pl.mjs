@@ -1,7 +1,7 @@
 // English name and effect identify the wording covered by the Polish copy.
 export const polishCards = [
   ["Battery Orchard","Sad Akumulatorów","When Placed: Generate 2 Lumens on the Terrain under this Entity.","Po umieszczeniu: Wytwórz 2 Lumeny na Terenie pod tym Ogniwem."],
-  ["Genotheca","Genoteka","Dawn: Remove an empty Verdant Terrain to reclaim an Event from the Archive to your hand. If you can't, remove this Entity.","Świt: Usuń pusty Teren Zieleni, aby odzyskać Wydarzenie z Archiwum na rękę. Jeśli nie możesz, usuń to Ogniwo."],
+  ["Genotheca","Genoteka","Dawn: Remove a Verdant Terrain to reclaim an Event from the Archive to your hand. If you can't, remove this Entity.","Świt: Usuń Teren Zieleni, aby odzyskać Wydarzenie z Archiwum na rękę. Jeśli nie możesz, usuń to Ogniwo."],
   ["Bubble Transmutation","Bąbelkowa Transmutacja","This Entity enters as a copy of another Flow Entity.","To Ogniwo wchodzi do gry jako kopia innej karty Ogniwa typu Przepływ."],
   ["Canopy Surveyor","Geodeta Koron","Remove 2 Verdant terrains to remove 2 Crises from 2 terrains.","Usuń 2 Tereny Zieleni, aby usunąć 2 znaczniki Kryzysu z dwóch Terenów."],
   ["Compost House","Kompostownia","When Placed: Remove Crisis from the Terrain under this Entity and up to 1 adjacent Verdant Terrain.","Po umieszczeniu: Usuń Kryzys z Terenu pod tym Ogniwem i z maksymalnie 1 sąsiedniego Terenu Zieleni."],
@@ -62,7 +62,7 @@ export const polishCards = [
   ["Beacon Grid","Sieć Latarni","Generate 2 Lumens.","Wytwórz 2 Lumeny."],
   ["Breachside Repairs","Naprawy na Skraju Wyrwy","Generate 1 Lumen. Draw 1 card.","Wytwórz 1 Lumen. Dobierz 1 kartę."],
   ["Bubble Swap","Bąbelkowa Zamiana","Switch places of two Entities. Protected non-Flow Terrains can't be chosen.","Zamień miejscami dwie karty Ogniwa. Nie można wybierać chronionych Terenów innych niż Przepływ."],
-  ["Biodeconstruction","Biodekonstrukcja","Remove an empty Verdant Terrain to remove Entity adjacent to that Terrain.","Usuń pusty Teren Zieleni, aby usunąć kartę Ogniwa sąsiadującą z tym Terenem."],
+  ["Biodeconstruction","Biodekonstrukcja","Remove a Verdant Terrain to remove an Entity adjacent to that Terrain.","Usuń Teren Zieleni, aby usunąć Ogniwo sąsiadujące z tym Terenem."],
   ["Controlled Overload","Kontrolowane Przeciążenie","Generate 3 Lumens. Remove Protection from that Terrain.","Wytwórz 3 Lumeny. Usuń Ochronę z tego Terenu."],
   ["Dematerialize","Dematerializacja","Choose an Entity in the Region. Resolve its When Placed effect, if any, as if you had placed it. Then Remove that Entity.","Wybierz kartę Ogniwa w Regionie. Jeśli ma efekt „Po umieszczeniu”, rozpatrz go tak, jakbyś właśnie umieścił tę kartę. Następnie usuń to Ogniwo."],
   ["Echoes Beneath the Ruins","Echa spod Ruin","Choose a connected Flow group. Look at as many cards from the top of your Horizon as there are Routes in that group. Put one of those cards into your hand and the rest on the bottom of your Horizon.","Wybierz grupę Przepływu. Obejrzyj tyle kart z wierzchu Horyzontu, ile jest Szlaków w tej grupie. Weź jedną z tych kart na rękę, a pozostałe połóż na spodzie Horyzontu."],
@@ -91,7 +91,7 @@ export const polishCards = [
   ["Old Song Amphitheater","Amfiteatr Starych Pieśni"],
   ["Path of Radiance","Szlak Blasku","Remove all Lumen Counters from the Region, Draw that many cards minus 8","Usuń wszystkie Lumeny z Regionu. Dobierz tyle kart, ile usunięto Lumenów, pomniejszone o 8."],
   ["Poseidon's Chosen One","Wybraniec Posejdona","If you have 3 or more Entities in your Archive, you may reclaim one of them to your hand.","Jeśli masz co najmniej 3 karty Ogniwa w Archiwum, możesz odzyskać jedną z nich na rękę."],
-  ["Reclamation Pulse","Impuls Odnowy","Remove an empty Verdant Terrain to protect a Verdant Terrain.\nDraw 1 card.","Usuń pusty Teren Zieleni, aby ochronić Teren Zieleni.\nDobierz 1 kartę."],
+  ["Reclamation Pulse","Impuls Odnowy","Remove a Verdant Terrain to protect a Verdant Terrain.\nDraw 1 card.","Usuń Teren Zieleni, aby ochronić Teren Zieleni.\nDobierz 1 kartę."],
   ["Genome Reactivation","Reaktywacja Genomu","Remove a Verdant Terrain to reclaim an Entity from the Archive.","Usuń Teren Zieleni, aby odzyskać kartę Ogniwa z Archiwum."],
   ["Restoration Nursery","Szkółka Odnowy","Relocate Protection from a Terrain to adjacent Terrain.","Przenieś Ochronę z Terenu na sąsiedni Teren."],
   ["Rootline Breach","Wyłom w Linii Korzeni"],
