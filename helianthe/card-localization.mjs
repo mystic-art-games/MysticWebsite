@@ -197,7 +197,8 @@ export function capitalizePolishGameTerms(text) {
 }
 
 export function polishPlacedTiming(text) {
-  return text.replace(/\bWhen Placed\b/gi, 'Umieszczenie')
+  return text.replace(/\bWhen Evoked(?=:)/gi, 'Wywołanie')
+    .replace(/\bWhen Placed\b/gi, 'Umieszczenie')
     .replace(/\bWhen Shaped(?=:)/gi, 'Kształtowanie')
     .replace(/\bWhen Revealed(?=:)/gi, 'Ujawnienie')
     .replace(/\bWhen Reclaimed(?=:)/gi, 'Odzyskanie')

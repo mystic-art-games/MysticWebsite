@@ -69,7 +69,7 @@ export function setupGlossary(language, initReferenceList) {
   add(4,'Reaction','Reakcja','An effect triggered by a specified condition. Resolve reactions before checking both Visions.','Efekt uruchamiany po spełnieniu określonego warunku. Rozpatrz reakcje przed sprawdzeniem obu Wizji.','reakcje');
   add(4,'When Placed','Umieszczenie','Resolve after placing the Entity on Terrain. This is the default timing for an Entity effect with no stated timing.','Rozpatrz po umieszczeniu Ogniwa na Terenie. To domyślny moment dla efektu Ogniwa bez wskazanego czasu aktywacji.');
   add(4,'When Revealed','Ujawnienie','Resolve after showing the card to the other player.','Rozpatrz po pokazaniu karty przeciwnikowi.');
-  add(4,'When Evoked','Po wywołaniu','Resolve when you evoke the Entity from hand, before placing it.','Rozpatrz po wywołaniu Ogniwa z ręki, przed jego umieszczeniem.');
+  add(4,'When Evoked','Wywołanie:','Resolve when you evoke the Entity from hand, before placing it.','Rozpatrz, gdy wywołasz Ogniwo z ręki, zanim je umieścisz.');
   add(4,'When Shaped','Kształtowanie','Resolve after creating Terrain with the Entity. The Entity stays in the Archive.','Rozpatrz po utworzeniu Terenu za pomocą Ogniwa. Ogniwo pozostaje w Archiwum.','po ukształtowaniu');
   add(4,'When Reclaimed','Odzyskanie','Resolve after moving the card from the Archive to the specified destination.','Rozpatrz po przeniesieniu karty z Archiwum do miejsca wskazanego w efekcie.');
   add(4,'When Removed','Usunięcie','Resolve after removing the indicated card. If Protection prevented removal, the card was not removed.','Rozpatrz po usunięciu wskazanej karty. Jeśli Ochrona powstrzymała usunięcie, warunek nie został spełniony.');

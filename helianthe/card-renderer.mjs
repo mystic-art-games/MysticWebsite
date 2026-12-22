@@ -329,7 +329,7 @@ export async function renderCard(canvas, card, artworkUrl = '', shouldDraw = () 
   const effectTop = 705;
   const effectBottom = options.largerText ? 905 : 885;
   const effectLineHeight = options.largerText ? 1.16 : 1.25;
-  const timing = /(?<!\p{L})(?:(?:O (?:każdym )?|Każdy )?(?:Świt|Świcie|Zmierzch|Zmierzchu|Zmierzu)(?: przeciwnika| Patrona \p{L}+)?|(?:(?:\p{L}+ Patron|Opponent)['’]s |Every |At (?:every )?)?(?:Dawn|Dusk)|Umieszczenie|Kształtowanie|Ujawnienie|Odzyskanie|Usunięcie|When (?:Placed|Revealed|Reclaimed|Removed|Shaped|Evoked)):/giu;
+  const timing = /(?<!\p{L})(?:(?:O (?:każdym )?|Każdy )?(?:Świt|Świcie|Zmierzch|Zmierzchu|Zmierzu)(?: przeciwnika| Patrona \p{L}+)?|(?:(?:\p{L}+ Patron|Opponent)['’]s |Every |At (?:every )?)?(?:Dawn|Dusk)|Wywołanie|Umieszczenie|Kształtowanie|Ujawnienie|Odzyskanie|Usunięcie|When (?:Placed|Revealed|Reclaimed|Removed|Shaped|Evoked)):/giu;
   const timingParts = new RegExp('(' + timing.source + ')', timing.flags);
   const effect = spaceCardEffects(options.effect ?? localizedCardEffect(card), timing);
   // Keep each timing label together, even when it follows another sentence.
