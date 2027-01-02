@@ -843,9 +843,8 @@ body:has(#play-view:not([hidden]) #play-game:not([hidden])) { height: 100dvh; mi
   .play-game-phase-list { grid-column: 1 / -1; grid-row: 2; }
 }
 /* Keep account controls accessible on small desktop widths. */
-@media (min-width: 851px) and (max-width: 1000px) {
+@media (min-width: 851px) and (max-width: 1180px) {
   .masthead { position: sticky; }
-  .brand { min-width: 0; }
   .mobile-menu-toggle { position: absolute; z-index: 26; right: 1rem; display: inline-flex; align-items: center; gap: .5rem; background: #153f34; color: #fff8e8; }
   .mobile-menu-panel:not(:has(.mobile-menu-open)) { display: none; }
   .mobile-menu-panel:has(.mobile-menu-open) { position: absolute; z-index: 25; top: calc(100% + .35rem); right: 1rem; display: flex; flex-direction: column; align-items: stretch; gap: .65rem; width: 220px; padding: .8rem; border: 1px solid #6b8f7a; border-radius: 12px; background: #153f34; box-shadow: 0 12px 28px #00130d47; }
