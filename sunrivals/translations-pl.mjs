@@ -119,6 +119,7 @@ export const polish = {
   "A slow start grows stronger as more Terrain cards enter the shared layout.": "Frakcja rozwija się powoli i zyskuje na sile w miarę rozrastania się wspólnego układu.",
   "A thematic term for Transforming developed or damaged Terrain into Verdant.": "Określenie na przekształcanie zabudowanego lub uszkodzonego Terenu w Teren Zieleni.",
   "One Land. Many Visions.": "Jedna Kraina. Wiele Wizji.",
+  "How to play": "Jak grać",
   "About": "O grze",
   "About Sunrivals": "O Sunrivals",
   "About Sunrivals sections": "Sekcje informacji o Sunrivals",

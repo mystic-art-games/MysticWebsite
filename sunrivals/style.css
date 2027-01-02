@@ -174,8 +174,9 @@ body:not(.dark-mode) #profile-form .favorite-card-trigger { background: #fff !im
 .about-key-art { display: block; width: 100%; height: auto; margin: 0 auto 1rem; border-radius: 14px; }
 @media (min-width: 851px) {
   .about-intro { display: grid; grid-template-columns: minmax(0, 1fr) 43%; column-gap: 1.5rem; align-content: center; }
-  .about-key-art { grid-area: 1 / 2 / 4 / 3; align-self: center; margin: 0; }
+  .about-key-art { grid-area: 1 / 2 / 5 / 3; align-self: center; margin: 0; }
 }
+.about-intro .game-tagline { display: block; margin-top: .5rem; font-size: 1.1rem; font-style: italic; font-weight: 600; line-height: 1.4; text-wrap: balance; }
 .about-intro p { margin: .65rem 0 0; line-height: 1.6; }
 .about-lead { color: #265847; font-size: 1.25rem; font-weight: 700; }
 .about-definition { margin: 1rem auto 0; max-width: 760px; color: #68756d; font-size: .9rem; font-style: italic; }
