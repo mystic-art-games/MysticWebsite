@@ -145,7 +145,7 @@ h1 em { color: var(--forest-soft); font-weight: 500; }
   .intro { margin-block: 10px; padding: 14px 16px 15px; border-radius: 14px; }
   .intro-copy { display: block; }
   .intro-copy p { max-width: none; margin: 10px auto 0; font-size: .78rem; line-height: 1.42; text-align: center; }
-  h1 { font-size: clamp(1.1rem, 6.3vw, 2.55rem); }
+  h1 { font-size: clamp(1.1rem, 6.3vw, 2.55rem); white-space: normal; text-wrap: balance; }
   .games-section { padding: 22px 0 36px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
   .section-heading p { max-width: none; }
@@ -153,7 +153,8 @@ h1 em { color: var(--forest-soft); font-weight: 500; }
   .game-card { border-radius: 16px; scroll-snap-align: start; }
   .game-copy { min-height: 0; padding: 18px 14px 16px; }
   .game-copy h3 { margin: 0; }
-  .game-copy p { display: none; }
+  .game-copy p:not(.game-pitch), .game-pitch span { display: none; }
+  .game-copy .game-pitch { margin-top: 8px; }
   .closing { display: grid; min-height: 0; padding-block: 54px; gap: 16px; }
   .closing-symbol { display: none; }
   .closing .text-link { margin: 7px 0 0; justify-self: start; }
