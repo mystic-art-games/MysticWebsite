@@ -36,13 +36,13 @@
   <meta property="og:image:height" content="1024">
   <meta property="og:image:alt" content="Sunrivals — Wizje Aurelii. Four Patrons overlook the valley of Aurelia.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="./style.css?v=glass-1">
+  <link rel="stylesheet" href="./style.css?v=studio-home-1">
   <link rel="stylesheet" href="./play.css?v=vestige-1">
   <link rel="stylesheet" href="./board.css">
   <link rel="stylesheet" href="../navigation.css?v=glass-1">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
-    import('./app.mjs?v=about-tagline-1').catch(error => {
+    import('./app.mjs?v=studio-home-1').catch(error => {
       document.querySelector('#startup-error').hidden = false;
       console.error('Sunrivals could not start.', error);
     });
@@ -51,7 +51,18 @@
 <body>
   <script>document.body.classList.toggle('dark-mode', document.documentElement.classList.contains('dark-mode'));</script>
   <header class="masthead">
-    <div class="brand"><img class="brand-emblem" src="../images/sunrivals-logo.png?v=a3-nobg" alt="" width="44" height="44"><img class="brand-mark" src="../images/sunrivals-wordmark.png" alt="Sunrivals" width="2172" height="724"></div>
+    <div class="brand">
+      <a class="studio-home" href="../" aria-label="Back to the Mystic Art Games homepage" title="Back to the Mystic Art Games homepage">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 12H4m7-7-7 7 7 7"/>
+        </svg>
+        <img src="../images/mag-horizontal-dark.svg" width="1210" height="252" alt="Mystic Art Games">
+      </a>
+      <div class="game-brand">
+        <img class="brand-emblem" src="../images/sunrivals-logo.png?v=a3-nobg" alt="" width="44" height="44">
+        <img class="brand-mark" src="../images/sunrivals-wordmark.png" alt="Sunrivals" width="2172" height="724">
+      </div>
+    </div>
     <div class="header-controls">
       <button id="mobile-menu-toggle" class="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="tabs">
         <span aria-hidden="true">☰</span><span>Menu</span>

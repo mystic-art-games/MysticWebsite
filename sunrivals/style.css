@@ -19,9 +19,42 @@ button { cursor: pointer; border: 1px solid #819e8d; border-radius: 10px; backgr
 button:hover:not(:disabled) { background: #e0ebda; }
 button:disabled { opacity: .55; cursor: not-allowed; }
 .masthead { position: sticky; z-index: 20; top: 0; display: flex; align-items: center; gap: .5rem; height: 76px; padding: 0 1.5rem; }
-.brand { display: flex; align-items: center; gap: .45rem; min-width: 205px; }
+.brand { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 205px; }
+.studio-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: .35rem;
+  padding: 1px .5rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: #fff8e8;
+}
+.studio-home img { display: block; width: 106px; height: auto; }
+.studio-home:is(:hover, :focus-visible) {
+  background: rgba(235, 255, 243, .09);
+  border-color: rgba(235, 255, 243, .36);
+}
+.game-brand { display: flex; align-items: center; gap: .45rem; min-width: 0; max-width: 100%; }
 .brand-emblem { width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%; }
 .brand-mark { display: block; box-sizing: border-box; width: min(196px, 55vw); min-width: 0; height: 2.75rem; object-fit: cover; padding-inline: .55rem; background: #fff8df; border: 1px solid #d6b45b; border-radius: .65rem; }
+@media (min-width: 1001px) {
+  .game-brand :is(.brand-emblem, .brand-mark) { height: 2.5rem; }
+  .game-brand .brand-emblem { width: 2.5rem; }
+}
+@media (max-width: 1000px) {
+  .brand { flex-direction: row; gap: .4rem; }
+  .studio-home { min-height: 44px; }
+  .studio-home img { width: clamp(80px, 23vw, 124px); }
+  .game-brand { border-left: var(--nav-edge); padding-left: .65rem; }
+}
+@media (max-width: 420px) {
+  .brand .brand-emblem { display: none; }
+  .studio-home { gap: .2rem; padding-inline: .35rem; }
+  .game-brand { padding-left: .4rem; }
+  .brand-mark { width: 43vw; height: 2.35rem; padding-inline: .35rem; object-fit: contain; }
+}
 .header-controls { display: flex; align-items: center; gap: .75rem; flex: 1; min-width: 0; }
 .mobile-menu-panel { display: contents; }
 .account-controls { display: flex; align-items: center; gap: .55rem; margin-left: 0; padding-left: .85rem; border-left: 1px solid rgba(132, 177, 139, .45); }

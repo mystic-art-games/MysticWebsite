@@ -1,4 +1,4 @@
-import { polish } from './translations-pl.mjs?v=about-tagline-1';
+import { polish } from './translations-pl.mjs?v=studio-home-1';
 
 // Import browser data once per storage area, before the language, board or lobby reads it.
 // Leave the old keys intact for players with older tabs open.

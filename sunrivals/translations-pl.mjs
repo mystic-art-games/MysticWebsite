@@ -177,6 +177,7 @@ export const polish = {
   "Back": "Wstecz",
   "Back to Lobby": "Wróć do poczekalni",
   "Back to sign in": "Wróć do logowania",
+  "Back to the Mystic Art Games homepage": "Wróć na stronę główną Mystic Art Games",
   "Balanced": "Zbalansowana",
   "Ready Patrons imported. Existing shared cards were kept.": "Zaimportowano gotowych Patronów. Zachowano dotychczasowe karty.",
   "Beacon Grid needs Radiance Terrain.": "Beacon Grid wymaga Terenu Blasku.",
