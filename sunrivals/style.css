@@ -46,7 +46,7 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   padding-left: .65rem;
 }
 .brand-emblem { width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%; }
-.brand-mark { display: block; box-sizing: border-box; width: min(196px, 55vw); min-width: 0; height: 2.75rem; object-fit: cover; padding-inline: .55rem; background: #fff8df; border: 1px solid #d6b45b; border-radius: .65rem; }
+.brand-mark { display: block; width: min(196px, 55vw); min-width: 0; height: 2.75rem; object-fit: cover; }
 @media (min-width: 1181px) {
   .brand-emblem { width: 2.5rem; height: 2.5rem; }
   .brand-mark { width: 172px; height: 2.5rem; }
@@ -58,13 +58,13 @@ button:disabled { opacity: .55; cursor: not-allowed; }
   .masthead { padding-inline: 1rem; }
   .studio-home img { width: 104px; }
   .brand-emblem { width: 2.25rem; height: 2.25rem; }
-  .brand-mark { width: 142px; height: 2.25rem; padding-inline: .35rem; }
+  .brand-mark { width: 142px; height: 2.25rem; }
 }
 @media (max-width: 420px) {
   .brand .brand-emblem { display: none; }
   .studio-home { gap: .2rem; padding-inline: .35rem; }
   .game-brand { padding-left: .4rem; }
-  .brand-mark { width: 43vw; height: 2.35rem; padding-inline: .35rem; object-fit: contain; }
+  .brand-mark { width: 43vw; height: auto; max-height: 2.35rem; }
 }
 .header-controls { display: flex; align-items: center; gap: .75rem; flex: 1; min-width: 0; }
 .mobile-menu-panel { display: contents; }
