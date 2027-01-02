@@ -53,10 +53,8 @@ a:focus-visible { outline: 3px solid #a67722; outline-offset: 4px; }
 
 .site-header { position: sticky; z-index: 20; top: 0; height: 84px; border-bottom: 1px solid rgba(132, 177, 139, .28); background: linear-gradient(90deg, rgba(26, 70, 53, .98), rgba(12, 43, 34, .98)); box-shadow: 0 5px 22px rgba(0, 19, 13, .2); }
 .header-inner { height: 100%; display: flex; justify-content: space-between; align-items: center; gap: 24px; }
-.brand { display: flex; align-items: center; gap: 7px; width: 98px; padding-block: 4px; overflow: hidden; }
-.brand img { height: auto; }
-.brand .logo-mark { flex: 0 0 24px; width: 24px; }
-.brand .logo-wordmark { flex: 0 0 66px; width: 66px; }
+.brand { display: block; flex: 0 0 auto; width: clamp(172px, 23vw, 226px); }
+.brand picture, .brand img { display: block; width: 100%; height: auto; }
 .site-nav { display: flex; align-items: center; gap: clamp(18px, 3vw, 38px); }
 .site-nav > a { position: relative; display: flex; align-items: center; line-height: 1.15; padding: 9px 0; }
 .site-nav > a::after { content: ""; position: absolute; right: 0; bottom: 2px; left: 0; height: 2px; border-radius: 2px; background: var(--sun); transform: scaleX(0); transform-origin: right; transition: transform .22s ease; }
@@ -119,7 +117,7 @@ h1 em { color: var(--forest-soft); font-weight: 500; }
 .site-footer { background: linear-gradient(115deg, #041b16, #0b3328 62%, #174a38); color: #e4ece3; }
 .footer-inner { min-height: 170px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 .footer-brand { display: grid; gap: 8px; }
-.footer-brand strong { font-family: "Nunito", sans-serif; font-size: 1.3rem; font-weight: 800; }
+.footer-brand img { width: 192px; height: auto; }
 .footer-brand span, .copyright { color: #b9cfc1; font-size: .8rem; }
 .site-footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 24px; }
 .site-footer a { font-size: .8rem; }
@@ -138,9 +136,8 @@ h1 em { color: var(--forest-soft); font-weight: 500; }
 
 @media (max-width: 680px) {
   .header-inner { min-height: 62px; }
-  .brand { width: 82px; gap: 5px; padding-block: 3px; }
-  .brand .logo-mark { flex-basis: 19px; width: 19px; }
-  .brand .logo-wordmark { flex-basis: 58px; width: 58px; }
+  .brand { width: 86px; }
+  .header-inner { gap: 12px; }
   .site-nav { flex: 1; justify-content: space-between; gap: 8px; }
   .site-nav > a { justify-content: center; text-align: center; }
   .theme-label { white-space: nowrap; }
@@ -166,9 +163,8 @@ h1 em { color: var(--forest-soft); font-weight: 500; }
 
 @media (max-width: 380px) {
   .shell { width: min(100% - 28px, 1240px); }
-  .brand { width: 74px; gap: 4px; padding-block: 3px; }
-  .brand .logo-mark { flex-basis: 17px; width: 17px; }
-  .brand .logo-wordmark { flex-basis: 53px; width: 53px; }
+  .brand { width: 70px; }
+  .header-inner { gap: 8px; }
   .site-nav { gap: 10px; }
   .site-nav a { font-size: .7rem; }
   .game-copy { padding: 14px 10px 13px; }
@@ -180,7 +176,6 @@ h1 em { color: var(--forest-soft); font-weight: 500; }
 }
 
 /* Light mode is the default; dark mode reuses the deep solarpunk palette above. */
-.logo-dark { display: none; }
 .theme-control { display: grid; justify-items: center; gap: 3px; }
 .theme-label { color: var(--ink); font-size: .58rem; font-weight: 700; letter-spacing: .08em; line-height: 1; text-transform: uppercase; }
 .theme-toggle { position: relative; width: 64px; height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 7px; border: 1px solid rgba(242, 248, 235, .58); border-radius: 999px; background: rgba(213, 232, 201, .1); color: var(--ink); font: 700 .55rem "Nunito", sans-serif; cursor: pointer; box-shadow: inset 0 1px 2px rgba(255, 255, 255, .18), 0 2px 5px rgba(20, 49, 38, .14); transition: background .2s ease, color .2s ease, border-color .2s ease; }
@@ -202,10 +197,6 @@ body:not(.dark-mode) .games-section { background: linear-gradient(145deg, #e5ece
 body:not(.dark-mode) .game-card { border-color: #c2d3c1; background: linear-gradient(135deg, #faf9f2, #e1ebdd); box-shadow: 0 18px 38px rgba(25, 61, 46, .1); }
 body:not(.dark-mode) .game-card:hover { border-color: #8aa58d; box-shadow: 0 22px 42px rgba(25, 61, 46, .13); }
 body:not(.dark-mode) .site-footer { background: linear-gradient(115deg, #153f34, #246047 62%, #34735a); }
-body:not(.dark-mode) .brand .logo-light { display: none; }
-body:not(.dark-mode) .brand .logo-dark { display: block; }
-body.dark-mode .brand .logo-light { display: none; }
-body.dark-mode .brand .logo-dark { display: block; }
 body.dark-mode .theme-label { color: #e5eee0; }
 body.dark-mode .theme-toggle { border-color: rgba(213, 232, 201, .42); color: #e5eee0; }
 body.dark-mode .theme-toggle:hover { background: rgba(213, 232, 201, .12); }
