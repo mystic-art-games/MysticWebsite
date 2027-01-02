@@ -179,27 +179,22 @@ body:not(.dark-mode) .novespera img { filter: brightness(.66) saturate(1.15); }
 .title-dot { color: var(--sun); }
 .game-tagline { margin-bottom: 6px; font-size: .95rem; line-height: 1.4; text-wrap: balance; }
 .game-card .game-tagline { color: #dce8d7; font-style: italic; font-weight: 600; }
-.game-copy p { color: var(--muted); font-size: .96rem; line-height: 1.5; margin-bottom: 0; text-wrap: pretty; }
-.game-meta {
-  width: 100%; margin-top: auto; padding-block: 18px 10px;
-  color: var(--muted); font-size: .83rem; font-weight: 700;
-}
+.game-copy p { color: var(--muted); font-size: .96rem; line-height: 1.5; margin-bottom: 16px; text-wrap: pretty; }
 .game-action {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  width: 100%; padding-top: 12px; border-top: 1px solid var(--line);
+  width: 100%; margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line);
   font-size: .95rem; line-height: 1.3; font-weight: 800; color: #f1d887;
 }
 .game-action span { font-size: 1.25em; line-height: 1; }
 .game-card:is(:hover, :focus-visible) .game-action { text-decoration: underline; text-underline-offset: .22em; }
-body:not(.dark-mode) .game-meta { color: #425d50; }
 body:not(.dark-mode) .game-action { color: #175641; border-color: #b7cdbf; }
 body:not(.dark-mode) .game-card:focus-visible { outline-color: #175641; }
 .game-card-catastrophica .game-visual { position: relative; }
-.game-art-title {
-  position: absolute; z-index: 1; inset: 0; display: grid; place-items: center;
-  font-size: 8.5cqi; font-weight: 800; letter-spacing: .035em; text-transform: uppercase;
-  color: #fffdf2; text-shadow: 0 2px 6px #08261f;
-  background: linear-gradient(transparent 15%, #08261f99 50%, transparent 85%);
+.game-card-catastrophica .game-visual::after {
+  content: ""; position: absolute; top: var(--title-y, 32%); left: 50%;
+  width: 86%; aspect-ratio: 3 / 1; transform: translate(-50%, -50%);
+  background: url("images/catastrophica-wordmark.png") center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px #08261fcc) drop-shadow(0 0 2cqi #08261fa6);
 }
 .game-status {
   position: absolute; z-index: 2; left: 12px; bottom: 12px;
