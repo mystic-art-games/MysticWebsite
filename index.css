@@ -134,6 +134,17 @@ h1 em { color: var(--forest-soft); font-weight: 500; }
 .novespera h2 { margin: 0; width: min(100%, clamp(13rem, 21vw, 17.5rem)); }
 .novespera img { width: 100%; height: auto; aspect-ratio: 5.6 / 1; object-fit: cover; margin-left: -2.7%; }
 body:not(.dark-mode) .novespera img { filter: brightness(.66) saturate(1.15); }
+@media (width > 760px) {
+  .intro-layout { grid-template-rows: auto auto auto; row-gap: 12px; align-items: stretch; }
+  .intro-layout > * { grid-row: 1 / -1; }
+  .studio-motto, .novespera {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+  }
+  .studio-motto h1, .novespera h2 { grid-row: 2; align-self: center; margin: 0; }
+  .intro-layout p { grid-row: 3; align-self: start; margin: 0; }
+}
 @media (max-width: 760px) {
   .intro-layout { grid-template-columns: 1fr; gap: 18px; text-align: center; padding-block: 28px; }
   .studio-motto .eyebrow { justify-content: center; letter-spacing: .1em; }
