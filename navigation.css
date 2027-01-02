@@ -1,0 +1,84 @@
+/* Studio pages and Sunrivals share the same green surfaces in both themes. */
+:root {
+  --nav-surface: linear-gradient(145deg, #153f34, #245b47 52%, #133a30);
+  --nav-edge: 1px solid rgba(184, 218, 196, .28);
+}
+.site-header, .masthead, .about-subtabs {
+  border-bottom: var(--nav-edge);
+  background: var(--nav-surface);
+  color: #fff8e8;
+}
+.site-header, .masthead { box-shadow: 0 5px 22px rgba(0, 19, 13, .2); }
+
+:is(.site-nav, .site-footer nav, #tabs, .about-subtabs) > :is(a, button) {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff8e8;
+  font-family: "Nunito", sans-serif;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+@media (hover: hover) {
+  :is(.site-nav, .site-footer nav, #tabs, .about-subtabs) > :is(a, button):hover:not(:disabled) {
+    background-color: rgba(235, 255, 243, .09);
+    border-color: rgba(235, 255, 243, .36);
+  }
+}
+:is(.site-nav, .site-footer nav, #tabs, .about-subtabs) > :is(a, button):is([aria-current]:not([aria-current="false"]), [aria-selected="true"]),
+#mobile-menu-toggle[aria-expanded="true"] {
+  border-color: rgba(231, 248, 235, .65);
+  background: linear-gradient(145deg, rgba(255, 255, 255, .18), rgba(190, 218, 200, .06));
+  color: white;
+  box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .65), 0 2px 8px rgba(0, 18, 12, .18);
+  backdrop-filter: blur(10px);
+}
+:is(.site-header, .site-footer, .masthead, .about-subtabs) :is(a, button, summary):focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
+/* Mode switch */
+.theme-control, .language-control { display: grid; justify-items: center; gap: 3px; }
+.theme-label { color: #e5eee0; font-size: .58rem; font-weight: 700; letter-spacing: .08em; line-height: 1; text-transform: uppercase; white-space: nowrap; }
+#theme-toggle {
+  --switch-width: 72px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: var(--switch-width);
+  height: 30px;
+  padding: 0 7px;
+  border: 1px solid rgba(242, 248, 235, .58);
+  border-radius: 999px;
+  background: rgba(213, 232, 201, .1);
+  color: #fff8e8;
+  font: 700 .55rem "Nunito", sans-serif;
+  cursor: pointer;
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, .18), 0 2px 5px rgba(20, 49, 38, .14);
+  transition: background .2s ease, border-color .2s ease;
+}
+#theme-toggle:hover { background: rgba(213, 232, 201, .18); border-color: white; }
+.theme-state { position: relative; z-index: 1; margin-left: auto; text-transform: uppercase; }
+body.dark-mode .theme-state { margin-left: 0; }
+.theme-knob { position: absolute; z-index: 2; top: 50%; left: 4px; width: 22px; height: 22px; border: 1px solid rgba(255, 255, 255, .82); border-radius: 50%; background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .98), rgba(238, 250, 239, .68) 38%, rgba(173, 215, 189, .42) 100%); box-shadow: 0 2px 7px rgba(20, 49, 38, .3), inset 1px 1px 2px rgba(255, 255, 255, .92), inset -2px -2px 4px rgba(82, 137, 108, .2); transform: translateY(-50%); transition: transform .22s ease, background .22s ease; }
+body.dark-mode .theme-knob { transform: translate(calc(var(--switch-width) - 30px), -50%); background: radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .98), rgba(214, 239, 221, .72) 38%, rgba(126, 187, 148, .5) 100%); }
+@media (max-width: 850px) {
+  #theme-toggle { --switch-width: 62px; height: 28px; padding-inline: 6px; font-size: .5rem; }
+  .theme-knob { left: 3px; }
+  body.dark-mode .theme-knob { transform: translate(34px, -50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.site-nav, .site-footer nav, #tabs, .about-subtabs) > :is(a, button),
+  #theme-toggle, .theme-knob { transition: none; }
+}
+@media (forced-colors: active) {
+  :is(.site-nav, .site-footer nav, #tabs, .about-subtabs) > :is(a, button):is([aria-current]:not([aria-current="false"]), [aria-selected="true"]) {
+    border-color: Highlight;
+    text-decoration: underline;
+  }
+}

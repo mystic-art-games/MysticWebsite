@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page not found</title>
-  <link rel="icon" type="image/png" sizes="64x64" href="images/favicon.png?v=mag-b">
-  <link rel="icon" type="image/svg+xml" href="images/favicon.svg?v=mag-b">
+  <link rel="icon" type="image/png" sizes="64x64" href="/images/favicon.png?v=mag-b">
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg?v=mag-b">
   <script>
     const url = new URL(window.location.href);
     const path = url.pathname.replace(/^\/helianthe(?=\/|$)/, '/sunrivals');
@@ -30,9 +30,48 @@
       }
     }
   </script>
+  <meta name="theme-color" content="#153f34">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/index.css?v=glass-1">
+  <link rel="stylesheet" href="/navigation.css?v=glass-1">
 </head>
-<body>
-  <h1>Page not found</h1>
-  <p><a href="/">Return to the homepage</a></p>
+<body class="studio-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="Mystic Art Games home">
+        <picture>
+          <source media="(min-width: 521px) and (max-width: 680px)" srcset="/images/mag-stacked-dark.svg" width="650" height="450">
+          <img src="/images/mag-horizontal-dark.svg" alt="Mystic Art Games" width="1210" height="252">
+        </picture>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/#games">Our games</a>
+        <a href="/about-us.html">About us</a>
+        <a href="/contact.html">Contact</a>
+        <div class="theme-control">
+          <span class="theme-label">Dark mode</span>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" aria-pressed="false">
+            <span class="theme-state" aria-hidden="true">Off</span>
+            <span class="theme-knob" aria-hidden="true"></span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell studio-content studio-article">
+    <h1>Page not found</h1>
+    <p><a href="/">Return to the homepage</a></p>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand"><img src="/images/mag-horizontal-dark.svg" alt="Mystic Art Games" width="1210" height="252"><span>A future worth playing for.</span></div>
+      <nav aria-label="Footer navigation"><a href="/about-us.html">About us</a><a href="/contact.html">Contact</a><a href="/terms-of-use.html">Terms of use</a><a href="/policy-privacy.html">Privacy policy</a></nav>
+      <span class="copyright">© 2026 Mystic Art Games</span>
+    </div>
+  </footer>
+  <script src="/studio.js?v=glass-1"></script>
 </body>
 </html>

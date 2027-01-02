@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f3e9">
+  <meta name="theme-color" content="#153f34">
   <meta name="description" content="Catastrophica is a city-building game about preparing for natural disasters. Development is on hold, and we’ll return to finish the game.">
   <meta name="keywords" content="Catastrophica, Mystic Art Games, city building, disaster simulation">
   <meta property="og:type" content="website">
@@ -15,7 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../index.css?v=mag-b-1">
+  <link rel="stylesheet" href="../index.css?v=glass-1">
+  <link rel="stylesheet" href="../navigation.css?v=glass-1">
   <link rel="stylesheet" href="style.css?v=about-tagline-1">
   <link rel="canonical" href="https://mysticart.games/catastrophica/">
   <meta property="og:image" content="https://mysticart.games/images/CatastrophicaBgUpscaled.png">
@@ -26,12 +27,12 @@
     <div class="shell header-inner">
       <a class="brand" href="../" aria-label="Mystic Art Games home">
         <picture>
-          <source media="(max-width: 680px)" srcset="../images/mag-stacked-dark.svg" width="650" height="450">
+          <source media="(min-width: 521px) and (max-width: 680px)" srcset="../images/mag-stacked-dark.svg" width="650" height="450">
           <img src="../images/mag-horizontal-dark.svg" alt="Mystic Art Games" width="1210" height="252">
         </picture>
       </a>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="../#games">Our games</a>
+        <a href="../#games" aria-current="true">Our games</a>
         <a href="../about-us.html">About us</a>
         <a href="../contact.html">Contact</a>
         <div class="theme-control">
@@ -98,7 +99,7 @@
         </dl>
       </section>
       <nav class="archive-links" aria-label="Project links">
-        <a href="../#games">← All games</a>
+        <a href="../#games" aria-current="true">← All games</a>
         <a href="mailto:contact@mysticart.games?subject=Catastrophica">Contact the studio ↗</a>
       </nav>
     </article>
@@ -111,21 +112,6 @@
       <span class="copyright">© 2026 Mystic Art Games</span>
     </div>
   </footer>
-  <script>
-    const themeToggle = document.getElementById('theme-toggle');
-    const savedTheme = localStorage.getItem('mystic-art-theme');
-    if (savedTheme === 'dark') document.body.classList.add('dark-mode');
-    const syncThemeToggle = () => {
-      const dark = document.body.classList.contains('dark-mode');
-        themeToggle.querySelector('.theme-state').textContent = dark ? 'On' : 'Off';
-      themeToggle.setAttribute('aria-pressed', String(dark));
-    };
-    syncThemeToggle();
-    themeToggle.addEventListener('click', () => {
-      const dark = document.body.classList.toggle('dark-mode');
-      localStorage.setItem('mystic-art-theme', dark ? 'dark' : 'light');
-      syncThemeToggle();
-    });
-  </script>
+  <script src="../studio.js?v=glass-1"></script>
 </body>
 </html>

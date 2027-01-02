@@ -1,91 +1,39 @@
-.u-section-1 .u-sheet-1 {
-  min-height: 663px;
+/* Keep the form provider's layout and validation styles below the studio theme. */
+@import url("nicepage.css") layer(nicepage);
+
+.studio-feature .u-form {
+  min-width: 0;
+  padding: clamp(.25rem, 1.8vw, 1.4rem);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, .36);
+  border: 1px solid #244e3d33;
+  box-shadow: inset 1px 1px 0 #ffffff66, 0 14px 36px #102f2714;
 }
-
-.u-section-1 .u-text-1 {
-  line-height: 1;
-  letter-spacing: 0px;
-  margin: 50px auto 0;
+.dark-mode .studio-feature .u-form { background: #d3efde0c; border-color: #d3efde40; }
+.studio-feature .u-form :is(label, input, textarea, .u-btn-submit) { color: inherit; font: inherit; }
+.studio-feature .u-form label { font-weight: 700; }
+.studio-feature .u-form .u-input {
+  width: 100%;
+  border-radius: 12px;
+  background: rgba(255,255,255,.62);
+  border: 1px solid #597768;
+  padding: .6rem .8rem;
 }
-
-.u-section-1 .u-form-1 {
-  height: 339px;
-  margin: 35px 70px 0 500px;
+.dark-mode .studio-feature .u-input { background: #08261faa; border-color: #a4c5b2; }
+.studio-feature .u-form .u-btn-submit {
+  display: inline-flex;
+  border-radius: 999px;
+  padding: .65rem 2rem;
+  background: var(--nav-surface);
+  border: 1px solid #658e78;
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: inset 1px 1px 0 #ffffff66;
 }
-
-.u-section-1 .u-btn-1 {
-  padding-top: 10px;
-  padding-bottom: 10px;
+.studio-feature .u-btn-submit:hover { filter: brightness(1.12); }
+.studio-feature .u-form :is(.u-input, .u-btn-submit):focus-visible {
+  outline: 2px solid #225f48;
+  outline-offset: 3px;
 }
-
-.u-section-1 .u-text-2 {
-  font-weight: 400;
-  line-height: 2.5;
-  font-size: 1.5rem;
-  margin: -366px auto 60px 156px;
-}
-
-.u-section-1 .u-btn-2 {
-  background-image: none;
-  margin-top: 16px;
-  padding: 0;
-}
-
-@media (max-width: 1199px) {
-  .u-section-1 .u-form-1 {
-    margin-right: 0;
-    margin-left: 370px;
-  }
-
-  .u-section-1 .u-text-2 {
-    width: auto;
-    margin-top: -360px;
-    margin-left: 61px;
-  }
-}
-
-@media (max-width: 991px) {
-  .u-section-1 .u-sheet-1 {
-    min-height: 795px;
-  }
-
-  .u-section-1 .u-form-1 {
-    height: 431px;
-    width: 570px;
-    margin-top: 189px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .u-section-1 .u-text-2 {
-    font-size: 1.25rem;
-    margin-top: -581px;
-    margin-left: auto;
-  }
-}
-
-@media (max-width: 767px) {
-  .u-section-1 .u-form-1 {
-    width: 540px;
-    margin-top: 172px;
-  }
-
-  .u-section-1 .u-text-2 {
-    font-size: 1.1111111111111112rem;
-    margin-top: -564px;
-  }
-}
-
-@media (max-width: 575px) {
-  .u-section-1 .u-sheet-1 {
-    min-height: 751px;
-  }
-
-  .u-section-1 .u-text-1 {
-    margin-top: 39px;
-  }
-
-  .u-section-1 .u-form-1 {
-    width: 340px;
-  }
-}
+.dark-mode .studio-feature .u-form :is(.u-input, .u-btn-submit):focus-visible { outline-color: white; }

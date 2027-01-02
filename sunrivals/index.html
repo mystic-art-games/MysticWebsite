@@ -36,9 +36,10 @@
   <meta property="og:image:height" content="1024">
   <meta property="og:image:alt" content="Sunrivals — Wizje Aurelii. Four Patrons overlook the valley of Aurelia.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="./style.css?v=about-tagline-1">
+  <link rel="stylesheet" href="./style.css?v=glass-1">
   <link rel="stylesheet" href="./play.css?v=vestige-1">
   <link rel="stylesheet" href="./board.css">
+  <link rel="stylesheet" href="../navigation.css?v=glass-1">
   <script src="./vendor/supabase-js/supabase-2.120.0.js"></script>
   <script type="module">
     import('./app.mjs?v=about-tagline-1').catch(error => {
@@ -58,7 +59,7 @@
       <div id="mobile-menu-panel" class="mobile-menu-panel">
         <nav id="tabs" hidden aria-label="Site sections">
           <button type="button" data-tab="play">Play</button>
-          <button type="button" data-tab="about" class="active">About</button>
+          <button type="button" data-tab="about" class="active" aria-current="page">About</button>
           <button type="button" data-tab="cards">Cards</button>
           <button type="button" data-tab="decks">Decks</button>
           <button type="button" data-tab="board">Board</button>
