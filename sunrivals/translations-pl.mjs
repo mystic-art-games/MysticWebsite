@@ -1,5 +1,6 @@
 // Keep English source strings as keys and Polish copy as values.
 export const polish = {
+  "Sunrivals logo above greenhouses, solar panels, a river ferry and a lotus-shaped hall in Aurelia.": "Logo Sunrivals nad doliną Aurelii. Widać szklarnie, panele słoneczne, prom rzeczny i dom pamięci w kształcie lotosu.",
   "Choose an Entity to place on the vacated Terrain.": "Wybierz Ogniwo do umieszczenia na zwolnionym Terenie.",
   "Only Vestige Entities may be placed on adjacent Terrains.": "Na sąsiednich Terenach możesz umieszczać tylko Ogniwa Dziedzictwa.",
   "You cannot choose a protected non-Vestige Entity.": "Nie możesz wybrać chronionego Ogniwa innego niż Dziedzictwo.",
