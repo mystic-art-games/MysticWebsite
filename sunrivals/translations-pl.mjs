@@ -488,7 +488,7 @@ export const polish = {
   "Have an idea of your own?": "Masz własny pomysł?",
   "Sunrivals — Local Preview": "Sunrivals — podgląd lokalny",
   "Sunrivals could not start": "Nie udało się uruchomić Sunrivals",
-  "Sunrivals is an asymmetric solarpunk card game. You share one landscape and compete to shape the future of Aurelia.": "Sunrivals to asymetryczna karcianka solarpunkowa. Wspólnie tworzycie krajobraz i rywalizujecie o to, kto nada kierunek rozwojowi Aurelii.",
+  "A strategic card game where every move reshapes a shared world.": "Strategiczna gra karciana, w której każdy ruch zmienia wspólny świat.",
   "Horizon": "Horyzont",
   "Horizontal position": "Położenie w poziomie",
   "HOST A SESSION": "ZAŁÓŻ STÓŁ",
