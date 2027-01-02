@@ -97,13 +97,14 @@ h1 em { color: var(--forest-soft); font-weight: 500; }
   align-items: center;
   padding-block: clamp(32px, 3.2vw, 48px);
 }
+.studio-motto { container-type: inline-size; }
 .studio-motto h1 {
   margin: 12px 0 0;
-  white-space: normal;
-  font-size: clamp(2.35rem, 4.4vw, 3.85rem);
+  white-space: nowrap;
+  font-size: min(8.1cqi, 3rem);
   line-height: 1.03;
 }
-.studio-motto h1 em { display: block; color: var(--intro-accent); font-weight: 600; }
+.studio-motto h1 em { color: var(--intro-accent); font-weight: 600; }
 .studio-motto .eyebrow-line { background: var(--intro-gold); }
 .studio-intro p {
   margin: 14px 0 0;
@@ -137,7 +138,6 @@ body:not(.dark-mode) .novespera img { filter: brightness(.66) saturate(1.15); }
   .intro-layout { grid-template-columns: 1fr; gap: 18px; text-align: center; padding-block: 28px; }
   .studio-motto .eyebrow { justify-content: center; letter-spacing: .1em; }
   .studio-motto .eyebrow-line { display: none; }
-  .studio-motto h1 { font-size: clamp(2.15rem, 8.5vw, 2.85rem); }
   .studio-intro p { margin: 10px auto 0; max-width: 52ch; font-size: .98rem; }
   .studio-motto p { max-width: 42ch; }
   .intro-divider { flex-direction: row; width: min(100%, 22rem); margin-inline: auto; }
